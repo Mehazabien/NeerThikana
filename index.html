@@ -1,0 +1,227 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>NeerThikana - Smart Property & Rental Platform Bangladesh</title>
+  <meta name="description" content="Find your next home in Dhaka with transparent monthly costs including rent and utility expenses. Built by Team DuoLogic." />
+  
+  <!-- Main Stylesheet -->
+  <link rel="stylesheet" href="css/style.css" />
+</head>
+<body>
+
+  <!-- =========================================================================
+       Header & Navigation
+       ========================================================================= -->
+  <header class="site-header">
+    <div class="container nav-wrapper">
+      <a href="index.html" class="brand" aria-label="NeerThikana Home">
+        <div class="brand-icon">🏡</div>
+        <div>
+          <span class="brand-title">Neer<span>Thikana</span></span>
+          <span class="brand-sub">Smart Rental Bangladesh</span>
+        </div>
+      </a>
+
+      <!-- Mobile Hamburger Button -->
+      <button class="mobile-toggle" id="mobile-toggle" aria-label="Toggle Navigation Menu" aria-expanded="false">
+        ☰
+      </button>
+
+      <!-- Navigation Menu -->
+      <nav>
+        <ul class="nav-menu" id="nav-menu">
+          <li><a href="index.html" class="active">Home</a></li>
+          <li><a href="#featured-listings">Listings</a></li>
+          <li><a href="#calculator" class="cta-calc-btn">Calculator</a></li>
+          <li><a href="#login" class="nav-login-btn">Login</a></li>
+        </ul>
+      </nav>
+    </div>
+  </header>
+
+  <!-- =========================================================================
+       Main Content
+       ========================================================================= -->
+  <main>
+    <!-- Hero Section -->
+    <section class="hero-section">
+      <div class="container">
+        <div class="hero-badge">
+          <span>🌿</span> Smart & Transparent Living in Bangladesh
+        </div>
+        
+        <h1 class="hero-title">
+          Find your next home, with the real monthly cost
+        </h1>
+        
+        <p class="hero-subtitle">
+          Never be surprised by utility bills again. We calculate rent plus estimated 
+          gas, electricity, water, and service charges across Dhaka’s top neighborhoods.
+        </p>
+
+        <!-- Search Bar -->
+        <div class="search-container">
+          <div class="search-card">
+            <form id="search-form" class="search-form" role="search">
+              <!-- Field 1: Location/Area -->
+              <div class="form-group">
+                <label for="search-location">
+                  <span>📍</span> Location / Area
+                </label>
+                <select id="search-location" name="location">
+                  <option value="all">All Locations (Dhaka)</option>
+                  <option value="mirpur">Mirpur</option>
+                  <option value="uttara">Uttara</option>
+                  <option value="dhanmondi">Dhanmondi</option>
+                  <option value="mohammadpur">Mohammadpur</option>
+                  <option value="bashundhara">Bashundhara</option>
+                  <option value="jatrabari">Jatrabari</option>
+                </select>
+              </div>
+
+              <!-- Field 2: Rent Range -->
+              <div class="form-group">
+                <label for="search-rent">
+                  <span>💰</span> Rent Range
+                </label>
+                <select id="search-rent" name="rent">
+                  <option value="all">Any Monthly Rent</option>
+                  <option value="under-20k">Under ৳20,000</option>
+                  <option value="20k-35k">৳20,000 - ৳35,000</option>
+                  <option value="above-35k">Above ৳35,000</option>
+                </select>
+              </div>
+
+              <!-- Field 3: Number of Bedrooms -->
+              <div class="form-group">
+                <label for="search-bedrooms">
+                  <span>🛏️</span> Bedrooms
+                </label>
+                <select id="search-bedrooms" name="bedrooms">
+                  <option value="all">Any Bedrooms</option>
+                  <option value="2">2 Bedrooms</option>
+                  <option value="3">3 Bedrooms</option>
+                  <option value="4+">4+ Bedrooms</option>
+                </select>
+              </div>
+
+              <!-- Action Buttons -->
+              <button type="submit" class="btn btn-primary" id="search-btn">
+                <span>🔍</span> Search
+              </button>
+
+              <button type="button" class="btn btn-secondary" id="reset-btn" title="Reset all search filters">
+                <span>↺</span> Reset
+              </button>
+            </form>
+          </div>
+
+          <!-- Feature Highlights -->
+          <div class="features-strip">
+            <div class="feature-pill">
+              <span>✓</span> No hidden utility surprises
+            </div>
+            <div class="feature-pill">
+              <span>✓</span> Real Dhaka neighborhood estimates
+            </div>
+            <div class="feature-pill">
+              <span>✓</span> Transparent total monthly expense
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Rental Listings Section -->
+    <section class="listings-section" id="featured-listings">
+      <div class="container">
+        <div class="section-header-wrap">
+          <div>
+            <h2 class="section-title">Featured Dhaka Accommodations</h2>
+            <p class="section-desc">Hand-picked rental apartments with accurate rent & utility estimates.</p>
+          </div>
+          <div class="results-meta" id="results-count">
+            Loading properties...
+          </div>
+        </div>
+
+        <!-- Dynamic Listings Grid (Populated from js/listings-data.js via js/app.js) -->
+        <div class="listings-grid" id="listings-grid">
+          <!-- Listing cards will be injected dynamically here -->
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- =========================================================================
+       Footer
+       ========================================================================= -->
+  <footer class="site-footer">
+    <div class="container">
+      <div class="footer-top">
+        <div class="footer-brand">
+          <a href="index.html" class="brand">
+            <div class="brand-icon">🏡</div>
+            <span class="brand-title">Neer<span>Thikana</span></span>
+          </a>
+          <p class="footer-desc">
+            Bangladesh's dedicated smart property & rental accommodation platform. 
+            Empowering tenants and property owners with real, transparent monthly living costs.
+          </p>
+          <div class="badge-duologic">
+            Developed by <strong>Team DuoLogic</strong>
+          </div>
+        </div>
+
+        <div class="footer-col">
+          <h4>Popular Dhaka Hubs</h4>
+          <ul class="footer-links">
+            <li><a href="#featured-listings">Mirpur Rentals</a></li>
+            <li><a href="#featured-listings">Uttara Apartments</a></li>
+            <li><a href="#featured-listings">Dhanmondi Flats</a></li>
+            <li><a href="#featured-listings">Bashundhara R/A</a></li>
+            <li><a href="#featured-listings">Mohammadpur Homes</a></li>
+            <li><a href="#featured-listings">Jatrabari Residencies</a></li>
+          </ul>
+        </div>
+
+        <div class="footer-col">
+          <h4>Quick Navigation</h4>
+          <ul class="footer-links">
+            <li><a href="index.html">Home</a></li>
+            <li><a href="#featured-listings">All Listings</a></li>
+            <li><a href="#calculator" class="cta-calc-btn">Rent Calculator</a></li>
+            <li><a href="#login">Tenant & Landlord Login</a></li>
+          </ul>
+        </div>
+
+        <div class="footer-col">
+          <h4>About NeerThikana</h4>
+          <p class="footer-desc" style="margin-bottom: 12px;">
+            A project initiative by <strong>Team DuoLogic</strong> aiming to bring clarity, 
+            fair pricing, and smart digital rental solutions to Bangladesh.
+          </p>
+          <p class="footer-desc" style="font-size: 0.82rem; color: #107e47; font-weight: 600;">
+            📍 Dhaka, Bangladesh
+          </p>
+        </div>
+      </div>
+
+      <div class="footer-bottom">
+        <p>&copy; 2026 <strong>NeerThikana</strong>. All rights reserved.</p>
+        <p>Built with ❤️ by <strong>Team DuoLogic</strong></p>
+      </div>
+    </div>
+  </footer>
+
+  <!-- =========================================================================
+       JavaScript Modules
+       1. listings-data.js: Mock data source for rental properties
+       2. app.js: Search filter, dynamic card rendering & UI interactions
+       ========================================================================= -->
+  <script src="js/listings-data.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>
