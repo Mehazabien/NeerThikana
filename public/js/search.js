@@ -55,7 +55,7 @@ document.addEventListener('DOMContentLoaded', () => {
     if (searchGrid) {
       searchGrid.innerHTML = `
         <div style="grid-column: 1 / -1; text-align: center; padding: 40px;">
-          <p style="color: var(--color-primary); font-weight: 700;">Filtering Dhaka rental homes...</p>
+          <p style="color: var(--color-primary); font-weight: 700;">Filtering rental homes across Bangladesh...</p>
         </div>
       `;
     }
@@ -165,7 +165,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
           <div class="card-action">
             <a href="/property?id=${item.id}" class="btn btn-primary btn-block">
-              View Cost Breakdown
+              View Details & Cost Breakdown
             </a>
           </div>
         </div>

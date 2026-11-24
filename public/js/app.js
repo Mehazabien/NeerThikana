@@ -42,7 +42,7 @@ document.addEventListener('DOMContentLoaded', () => {
     if (listingsGrid) {
       listingsGrid.innerHTML = `
         <div style="grid-column: 1 / -1; text-align: center; padding: 40px;">
-          <p style="color: var(--color-primary); font-weight: 700;">Loading Dhaka rental accommodations...</p>
+          <p style="color: var(--color-primary); font-weight: 700;">Loading rental accommodations across Bangladesh...</p>
         </div>
       `;
     }
@@ -169,7 +169,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
           <div class="card-action">
             <a href="/property?id=${item.id}" class="btn btn-primary btn-block">
-              View Cost Breakdown & Details
+              View Details & Cost Breakdown
             </a>
           </div>
         </div>

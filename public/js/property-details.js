@@ -111,7 +111,7 @@ document.addEventListener('DOMContentLoaded', async () => {
     document.getElementById('cost-advance').textContent = `${formatBDT(costs.advance_amount)} (${costs.advance_deposit_months} months rent)`;
 
     // Landlord Contact
-    document.getElementById('detail-landlord-name').textContent = p.landlord_name || 'Dhaka Property Owner';
+    document.getElementById('detail-landlord-name').textContent = p.landlord_name || 'Property Owner';
     const callBtn = document.getElementById('call-landlord-btn');
     if (callBtn) {
       callBtn.href = `tel:${p.landlord_phone || '01711223344'}`;
