@@ -6,7 +6,11 @@
   <title>Property Details - NeerThikana Dhaka</title>
   <meta name="description" content="View complete itemized rent and utility breakdown for this rental home in Dhaka." />
   
+  <!-- Leaflet CSS for Mini Map -->
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin="" />
+
   <link rel="stylesheet" href="css/style.css" />
+  <link rel="stylesheet" href="css/features.css" />
 </head>
 <body>
 
@@ -29,10 +33,12 @@
         <ul class="nav-menu" id="nav-menu">
           <li><a href="/">Home</a></li>
           <li><a href="/search" class="active"><span>🔍</span> Explore</a></li>
+          <li><a href="/map"><span>🗺️</span> Map View</a></li>
           <li><a href="/messages"><span>💬</span> Messages</a></li>
           <li><a href="/appointments"><span>📅</span> Visits</a></li>
           <li><a href="/leases"><span>📄</span> Leases</a></li>
           <li><a href="/calculator"><span>🧮</span> Split Calc</a></li>
+          <li><a href="/admin"><span>⚙️</span> Admin</a></li>
           <li><a href="/inventory" class="nav-inventory-btn"><span>📋</span> Inventory</a></li>
         </ul>
       </nav>
@@ -54,11 +60,19 @@
         <div class="details-left">
           
           <div class="details-card">
-            <div style="display: flex; gap: 8px; margin-bottom: 12px;" id="detail-badges">
+            <div style="display: flex; gap: 8px; margin-bottom: 12px; align-items: center; flex-wrap: wrap;" id="detail-badges">
               <!-- Category and Dhaka tags -->
             </div>
             
             <h1 id="detail-title" style="font-size: 2rem; font-weight: 850; color: var(--color-primary); line-height: 1.25; margin-bottom: 8px;"></h1>
+            
+            <div style="display: flex; align-items: center; gap: 10px; margin-bottom: 12px;">
+              <span id="title-rating-pill" style="display: inline-flex; align-items: center; gap: 4px; background: #fef3c7; color: #92400e; border: 1px solid #fde68a; padding: 4px 10px; border-radius: 999px; font-weight: 800; font-size: 0.85rem;">
+                ⭐ <span id="title-rating-val">0.0</span> (<span id="title-rating-count">0</span> reviews)
+              </span>
+              <a href="#reviews-section" style="font-size: 0.85rem; color: var(--color-primary); font-weight: 700; text-decoration: underline;">Read Reviews</a>
+            </div>
+
             <p id="detail-address" style="color: var(--color-text-muted); font-size: 1rem; margin-bottom: 20px;"></p>
 
             <div class="card-features" style="padding: 16px; margin-bottom: 24px;">
@@ -101,6 +115,80 @@
                 <div class="label">Bachelor Allowed</div>
                 <div class="value" id="scorecard-bachelor"></div>
               </div>
+            </div>
+          </div>
+
+          <!-- Location Mini-Map -->
+          <div class="details-card">
+            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px;">
+              <h3 style="margin: 0;">📍 Location on Bangladesh Map</h3>
+              <a href="/map" id="open-full-map-btn" class="btn btn-secondary btn-sm" style="font-weight: 700;">🗺️ Full Map View</a>
+            </div>
+            <div id="property-mini-map" style="height: 220px; border-radius: var(--radius-md); overflow: hidden; border: 1px solid var(--color-border); z-index: 1;"></div>
+            <p style="font-size: 0.8rem; color: var(--color-text-muted); margin-top: 8px;">GPS Coordinates: <span id="prop-coords-text">Loading...</span></p>
+          </div>
+
+          <!-- Feature 2: Tenant Reviews & Ratings -->
+          <div class="details-card" id="reviews-section">
+            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px; border-bottom: 1.5px solid var(--color-accent-subtle); padding-bottom: 12px;">
+              <div>
+                <h3 style="margin-bottom: 4px;">Tenant Reviews & Ratings (ভাড়াটিয়ার মতামত)</h3>
+                <p style="font-size: 0.85rem; color: var(--color-text-muted); margin: 0;">Verified feedback on WASA water pressure, Titas gas, generator, and landlord cooperation.</p>
+              </div>
+              <a href="#write-review-card" class="btn btn-secondary btn-sm" style="font-weight: 700;">+ Write Review</a>
+            </div>
+
+            <!-- Rating Summary Overview -->
+            <div class="rating-overview-grid">
+              <div class="rating-score-box">
+                <div class="big-rating-number" id="review-avg-score">0.0</div>
+                <div class="star-row" id="review-stars-display">☆☆☆☆☆</div>
+                <div class="total-reviews-count" id="review-total-count">0 Reviews</div>
+              </div>
+              <div class="rating-bars-container" id="rating-bars">
+                <!-- Injected by property-details.js -->
+              </div>
+            </div>
+
+            <!-- Review Comments List -->
+            <div id="reviews-list-container" style="margin-top: 24px;">
+              <!-- Dynamic list of review cards -->
+            </div>
+
+            <!-- Submit Review Form -->
+            <div id="write-review-card" class="write-review-box" style="margin-top: 32px; background: #f8fafc; border: 1.5px solid var(--color-border); border-radius: var(--radius-lg); padding: 22px;">
+              <h4 style="font-size: 1.1rem; font-weight: 850; color: var(--color-primary); margin-bottom: 6px;">Share Your Tenancy Experience</h4>
+              <p style="font-size: 0.85rem; color: var(--color-text-muted); margin-bottom: 16px;">Help future renters understand true living conditions and landlord responsiveness.</p>
+
+              <form id="submit-review-form">
+                <div class="form-grid-2" style="margin-bottom: 14px;">
+                  <div class="form-group">
+                    <label for="review-user-name">Your Full Name *</label>
+                    <input type="text" id="review-user-name" value="Rahimul Islam" required placeholder="Enter your name" />
+                  </div>
+                  <div class="form-group">
+                    <label>Your Overall Rating (1 - 5 Stars) *</label>
+                    <div class="star-rating-selector" id="star-selector">
+                      <span class="star-btn active" data-val="1">★</span>
+                      <span class="star-btn active" data-val="2">★</span>
+                      <span class="star-btn active" data-val="3">★</span>
+                      <span class="star-btn active" data-val="4">★</span>
+                      <span class="star-btn active" data-val="5">★</span>
+                      <span class="rating-label-hint" id="rating-label-hint">5 - Excellent</span>
+                    </div>
+                    <input type="hidden" id="selected-rating-val" value="5" />
+                  </div>
+                </div>
+
+                <div class="form-group" style="margin-bottom: 16px;">
+                  <label for="review-text-input">Written Review & Feedback *</label>
+                  <textarea id="review-text-input" rows="3" required placeholder="Write your authentic feedback about water supply, gas, maintenance, cleanliness, and landlord behavior..."></textarea>
+                </div>
+
+                <button type="submit" class="btn btn-primary" id="btn-submit-review">
+                  <span>✍️</span> Submit Verified Review
+                </button>
+              </form>
             </div>
           </div>
 
@@ -192,6 +280,8 @@
     </div>
   </footer>
 
+  <!-- Leaflet JS for Mini Map -->
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin=""></script>
   <script src="js/property-details.js"></script>
 </body>
 </html>

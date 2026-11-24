@@ -1,0 +1,195 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Interactive Map of Rental Homes - NeerThikana</title>
+  <meta name="description" content="Explore rental homes across Bangladesh on an interactive map. View real total monthly costs including rent and utilities." />
+
+  <!-- Leaflet CSS -->
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin="" />
+  
+  <link rel="stylesheet" href="css/style.css" />
+  <link rel="stylesheet" href="css/map.css" />
+</head>
+<body>
+
+  <!-- Site Header -->
+  <header class="site-header">
+    <div class="container nav-wrapper">
+      <a href="/" class="brand" aria-label="NeerThikana Home">
+        <div class="brand-icon">🏡</div>
+        <div>
+          <span class="brand-title">Neer<span>Thikana</span></span>
+          <span class="brand-sub">Smart Rental Bangladesh</span>
+        </div>
+      </a>
+
+      <button class="mobile-toggle" id="mobile-toggle" aria-label="Toggle Navigation Menu">☰</button>
+
+      <nav>
+        <ul class="nav-menu" id="nav-menu">
+          <li><a href="/">Home</a></li>
+          <li><a href="/search"><span>🔍</span> Explore</a></li>
+          <li><a href="/map" class="active"><span>🗺️</span> Map View</a></li>
+          <li><a href="/messages"><span>💬</span> Messages</a></li>
+          <li><a href="/appointments"><span>📅</span> Visits</a></li>
+          <li><a href="/leases"><span>📄</span> Leases</a></li>
+          <li><a href="/calculator"><span>🧮</span> Split Calc</a></li>
+          <li><a href="/admin"><span>⚙️</span> Admin</a></li>
+          <li><a href="/inventory" class="nav-inventory-btn"><span>📋</span> Inventory</a></li>
+        </ul>
+      </nav>
+    </div>
+  </header>
+
+  <!-- Interactive Map Page -->
+  <main class="map-page-wrapper">
+    
+    <!-- Sidebar: Search & Listing Cards -->
+    <aside class="map-sidebar">
+      <div class="map-sidebar-header">
+        <div style="display: flex; justify-content: space-between; align-items: baseline; margin-bottom: 8px;">
+          <h1 style="font-size: 1.25rem; font-weight: 850; color: var(--color-primary); margin: 0;">
+            🗺️ Explore on Map
+          </h1>
+          <span id="map-counter" style="font-size: 0.82rem; font-weight: 700; color: var(--color-text-muted);">
+            Loading...
+          </span>
+        </div>
+        <p style="font-size: 0.8rem; color: var(--color-text-muted); margin: 0 0 10px 0;">
+          Click any pin on the map to see the home's name, district, and total monthly cost.
+        </p>
+
+        <!-- Quick Jump to District / Thana -->
+        <div class="form-group" style="margin-bottom: 8px;">
+          <label for="map-district-select" style="font-size: 0.78rem; font-weight: 700;">📍 Pan & Zoom to District / Thana:</label>
+          <select id="map-district-select" style="padding: 8px 12px; font-size: 0.88rem;">
+            <option value="all">🇧🇩 All Bangladesh (Nationwide)</option>
+            <optgroup label="Dhaka Major Thanas (Metro Rail)">
+              <option value="Mirpur">Dhaka - Mirpur</option>
+              <option value="Dhanmondi">Dhaka - Dhanmondi</option>
+              <option value="Uttara">Dhaka - Uttara</option>
+              <option value="Bashundhara">Dhaka - Bashundhara R/A</option>
+              <option value="Mohammadpur">Dhaka - Mohammadpur</option>
+              <option value="Gulshan">Dhaka - Gulshan</option>
+              <option value="Banani">Dhaka - Banani</option>
+              <option value="Badda">Dhaka - Badda</option>
+              <option value="Jatrabari">Dhaka - Jatrabari</option>
+              <option value="Lalbagh">Dhaka - Lalbagh (Old Dhaka)</option>
+              <option value="Motijheel">Dhaka - Motijheel Commercial</option>
+            </optgroup>
+            <optgroup label="Divisional & Major Cities">
+              <option value="Dhaka">Dhaka District</option>
+              <option value="Chattogram">Chattogram</option>
+              <option value="Khulna">Khulna</option>
+              <option value="Rajshahi">Rajshahi</option>
+              <option value="Sylhet">Sylhet</option>
+              <option value="Barishal">Barishal</option>
+              <option value="Rangpur">Rangpur</option>
+              <option value="Mymensingh">Mymensingh</option>
+              <option value="Cox's Bazar">Cox's Bazar</option>
+              <option value="Cumilla">Cumilla</option>
+              <option value="Gazipur">Gazipur</option>
+              <option value="Narayanganj">Narayanganj</option>
+            </optgroup>
+            <optgroup label="All Other 64 Districts">
+              <option value="Bagerhat">Bagerhat</option>
+              <option value="Bandarban">Bandarban</option>
+              <option value="Barguna">Barguna</option>
+              <option value="Bhola">Bhola</option>
+              <option value="Bogura">Bogura</option>
+              <option value="Brahmanbaria">Brahmanbaria</option>
+              <option value="Chandpur">Chandpur</option>
+              <option value="Chapainawabganj">Chapainawabganj</option>
+              <option value="Chuadanga">Chuadanga</option>
+              <option value="Dinajpur">Dinajpur</option>
+              <option value="Faridpur">Faridpur</option>
+              <option value="Feni">Feni</option>
+              <option value="Gaibandha">Gaibandha</option>
+              <option value="Gopalganj">Gopalganj</option>
+              <option value="Habiganj">Habiganj</option>
+              <option value="Jamalpur">Jamalpur</option>
+              <option value="Jashore">Jashore</option>
+              <option value="Jhalokati">Jhalokati</option>
+              <option value="Jhenaidah">Jhenaidah</option>
+              <option value="Joypurhat">Joypurhat</option>
+              <option value="Khagrachhari">Khagrachhari</option>
+              <option value="Kishoreganj">Kishoreganj</option>
+              <option value="Kurigram">Kurigram</option>
+              <option value="Kushtia">Kushtia</option>
+              <option value="Lakshmipur">Lakshmipur</option>
+              <option value="Lalmonirhat">Lalmonirhat</option>
+              <option value="Madaripur">Madaripur</option>
+              <option value="Magura">Magura</option>
+              <option value="Manikganj">Manikganj</option>
+              <option value="Meherpur">Meherpur</option>
+              <option value="Moulvibazar">Moulvibazar</option>
+              <option value="Munshiganj">Munshiganj</option>
+              <option value="Naogaon">Naogaon</option>
+              <option value="Narail">Narail</option>
+              <option value="Narsingdi">Narsingdi</option>
+              <option value="Natore">Natore</option>
+              <option value="Netrokona">Netrokona</option>
+              <option value="Nilphamari">Nilphamari</option>
+              <option value="Noakhali">Noakhali</option>
+              <option value="Pabna">Pabna</option>
+              <option value="Panchagarh">Panchagarh</option>
+              <option value="Patuakhali">Patuakhali</option>
+              <option value="Pirojpur">Pirojpur</option>
+              <option value="Rajbari">Rajbari</option>
+              <option value="Rangamati">Rangamati</option>
+              <option value="Satkhira">Satkhira</option>
+              <option value="Shariatpur">Shariatpur</option>
+              <option value="Sherpur">Sherpur</option>
+              <option value="Sirajganj">Sirajganj</option>
+              <option value="Sunamganj">Sunamganj</option>
+              <option value="Tangail">Tangail</option>
+              <option value="Thakurgaon">Thakurgaon</option>
+            </optgroup>
+          </select>
+        </div>
+
+        <div class="map-filter-row">
+          <div class="form-group" style="margin-bottom: 0;">
+            <label for="map-category-select" style="font-size: 0.76rem; font-weight: 700;">Category:</label>
+            <select id="map-category-select" style="padding: 6px 10px; font-size: 0.82rem;">
+              <option value="all">All Living Types</option>
+              <option value="family">Family Flat</option>
+              <option value="bachelor_male">Bachelor (Male)</option>
+              <option value="bachelor_female">Bachelor (Female)</option>
+              <option value="sublet">Sublet Room</option>
+            </select>
+          </div>
+          <div class="form-group" style="margin-bottom: 0;">
+            <label for="map-max-cost" style="font-size: 0.76rem; font-weight: 700;">Max Cost (Rent+Bills):</label>
+            <select id="map-max-cost" style="padding: 6px 10px; font-size: 0.82rem;">
+              <option value="all">Any Monthly Budget</option>
+              <option value="15000">Under ৳15,000</option>
+              <option value="25000">Under ৳25,000</option>
+              <option value="40000">Under ৳40,000</option>
+              <option value="60000">Under ৳60,000</option>
+            </select>
+          </div>
+        </div>
+
+      </div>
+
+      <!-- Scrollable list of properties matching filters -->
+      <div class="map-listings-scroll" id="map-listings-container">
+        <!-- Rendered by map.js -->
+      </div>
+    </aside>
+
+    <!-- Map View -->
+    <section class="map-container-view">
+      <div id="leaflet-map"></div>
+    </section>
+
+  </main>
+
+  <!-- Leaflet JS -->
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin=""></script>
+  <script src="js/map.js"></script>
+</body>
+</html>

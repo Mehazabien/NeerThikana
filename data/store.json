@@ -27,6 +27,13 @@
       "email": "rahim@gmail.com",
       "phone": "01671998877",
       "role": "tenant"
+    },
+    {
+      "id": 5,
+      "full_name": "NeerThikana Super Admin",
+      "email": "admin@neerthikana.com",
+      "phone": "01700000000",
+      "role": "admin"
     }
   ],
   "properties": [
@@ -53,7 +60,9 @@
       "bachelor_allowed": 0,
       "status": "available",
       "available_from": "2026-12-01",
-      "created_at": "2026-11-24T05:58:13.891Z"
+      "created_at": "2026-11-24T05:58:13.891Z",
+      "latitude": 23.8031,
+      "longitude": 90.3671
     },
     {
       "id": 2,
@@ -78,7 +87,9 @@
       "bachelor_allowed": 0,
       "status": "available",
       "available_from": "2026-12-01",
-      "created_at": "2026-11-24T04:58:13.892Z"
+      "created_at": "2026-11-24T04:58:13.892Z",
+      "latitude": 23.87995,
+      "longitude": 90.37365
     },
     {
       "id": 3,
@@ -103,7 +114,9 @@
       "bachelor_allowed": 0,
       "status": "rented",
       "available_from": "2026-12-01",
-      "created_at": "2026-11-24T03:58:13.892Z"
+      "created_at": "2026-11-24T03:58:13.892Z",
+      "latitude": 23.7357,
+      "longitude": 90.3841
     },
     {
       "id": 4,
@@ -128,7 +141,9 @@
       "bachelor_allowed": 0,
       "status": "available",
       "available_from": "2026-12-01",
-      "created_at": "2026-11-24T02:58:13.892Z"
+      "created_at": "2026-11-24T02:58:13.892Z",
+      "latitude": 23.76305,
+      "longitude": 90.35825
     },
     {
       "id": 5,
@@ -153,7 +168,9 @@
       "bachelor_allowed": 0,
       "status": "available",
       "available_from": "2026-12-01",
-      "created_at": "2026-11-24T01:58:13.892Z"
+      "created_at": "2026-11-24T01:58:13.892Z",
+      "latitude": 23.8236,
+      "longitude": 90.4436
     },
     {
       "id": 6,
@@ -178,7 +195,9 @@
       "bachelor_allowed": 0,
       "status": "available",
       "available_from": "2026-12-01",
-      "created_at": "2026-11-24T00:58:13.892Z"
+      "created_at": "2026-11-24T00:58:13.892Z",
+      "latitude": 23.70115,
+      "longitude": 90.43935
     },
     {
       "id": 7,
@@ -203,7 +222,9 @@
       "bachelor_allowed": 1,
       "status": "available",
       "available_from": "2026-12-01",
-      "created_at": "2026-11-23T23:58:13.892Z"
+      "created_at": "2026-11-23T23:58:13.892Z",
+      "latitude": 23.804,
+      "longitude": 90.3608
     },
     {
       "id": 8,
@@ -228,7 +249,9 @@
       "bachelor_allowed": 1,
       "status": "available",
       "available_from": "2026-12-01",
-      "created_at": "2026-11-23T22:58:13.892Z"
+      "created_at": "2026-11-23T22:58:13.892Z",
+      "latitude": 23.75145,
+      "longitude": 90.38635
     },
     {
       "id": 9,
@@ -253,7 +276,9 @@
       "bachelor_allowed": 0,
       "status": "available",
       "available_from": "2026-12-01",
-      "created_at": "2026-11-23T21:58:13.892Z"
+      "created_at": "2026-11-23T21:58:13.892Z",
+      "latitude": 23.7826,
+      "longitude": 90.4096
     },
     {
       "id": 10,
@@ -278,7 +303,9 @@
       "bachelor_allowed": 1,
       "status": "available",
       "available_from": "2026-12-01",
-      "created_at": "2026-11-23T20:58:13.892Z"
+      "created_at": "2026-11-23T20:58:13.892Z",
+      "latitude": 23.79145,
+      "longitude": 90.39985
     },
     {
       "id": 11,
@@ -303,7 +330,9 @@
       "bachelor_allowed": 0,
       "status": "available",
       "available_from": "2026-12-01",
-      "created_at": "2026-11-23T19:58:13.892Z"
+      "created_at": "2026-11-23T19:58:13.892Z",
+      "latitude": 23.786,
+      "longitude": 90.4339
     },
     {
       "id": 12,
@@ -328,7 +357,9 @@
       "bachelor_allowed": 0,
       "status": "available",
       "available_from": "2026-12-01",
-      "created_at": "2026-11-23T18:58:13.892Z"
+      "created_at": "2026-11-23T18:58:13.892Z",
+      "latitude": 23.70815,
+      "longitude": 90.41685
     },
     {
       "id": 13,
@@ -353,7 +384,9 @@
       "bachelor_allowed": 0,
       "status": "available",
       "available_from": "2026-12-01",
-      "created_at": "2026-11-23T17:58:13.892Z"
+      "created_at": "2026-11-23T17:58:13.892Z",
+      "latitude": 23.8085,
+      "longitude": 90.4026
     },
     {
       "id": 14,
@@ -378,7 +411,9 @@
       "bachelor_allowed": 0,
       "status": "available",
       "available_from": "2026-12-01",
-      "created_at": "2026-11-23T16:58:13.892Z"
+      "created_at": "2026-11-23T16:58:13.892Z",
+      "latitude": 23.81615,
+      "longitude": 90.41655
     },
     {
       "id": 15,
@@ -403,7 +438,9 @@
       "bachelor_allowed": 0,
       "status": "available",
       "available_from": "2026-12-01",
-      "created_at": "2026-11-23T15:58:13.892Z"
+      "created_at": "2026-11-23T15:58:13.892Z",
+      "latitude": 23.724,
+      "longitude": 90.4127
     },
     {
       "id": 16,
@@ -428,7 +465,9 @@
       "bachelor_allowed": 0,
       "status": "available",
       "available_from": "2026-12-01",
-      "created_at": "2026-11-23T14:58:13.892Z"
+      "created_at": "2026-11-23T14:58:13.892Z",
+      "latitude": 23.99855,
+      "longitude": 90.42975
     },
     {
       "id": 17,
@@ -453,7 +492,9 @@
       "bachelor_allowed": 1,
       "status": "available",
       "available_from": "2026-12-01",
-      "created_at": "2026-11-23T13:58:13.892Z"
+      "created_at": "2026-11-23T13:58:13.892Z",
+      "latitude": 24.0062,
+      "longitude": 90.4212
     },
     {
       "id": 18,
@@ -478,7 +519,9 @@
       "bachelor_allowed": 0,
       "status": "available",
       "available_from": "2026-12-01",
-      "created_at": "2026-11-23T12:58:13.892Z"
+      "created_at": "2026-11-23T12:58:13.892Z",
+      "latitude": 23.99135,
+      "longitude": 90.41265
     },
     {
       "id": 19,
@@ -503,7 +546,9 @@
       "bachelor_allowed": 0,
       "status": "available",
       "available_from": "2026-12-01",
-      "created_at": "2026-11-23T11:58:13.892Z"
+      "created_at": "2026-11-23T11:58:13.892Z",
+      "latitude": 23.6229,
+      "longitude": 90.5063
     },
     {
       "id": 20,
@@ -528,7 +573,9 @@
       "bachelor_allowed": 0,
       "status": "available",
       "available_from": "2026-12-01",
-      "created_at": "2026-11-23T10:58:13.892Z"
+      "created_at": "2026-11-23T10:58:13.892Z",
+      "latitude": 23.63055,
+      "longitude": 90.49775
     },
     {
       "id": 21,
@@ -553,7 +600,9 @@
       "bachelor_allowed": 1,
       "status": "available",
       "available_from": "2026-12-01",
-      "created_at": "2026-11-23T09:58:13.892Z"
+      "created_at": "2026-11-23T09:58:13.892Z",
+      "latitude": 23.6157,
+      "longitude": 90.4892
     },
     {
       "id": 22,
@@ -578,7 +627,9 @@
       "bachelor_allowed": 0,
       "status": "available",
       "available_from": "2026-12-01",
-      "created_at": "2026-11-23T08:58:13.892Z"
+      "created_at": "2026-11-23T08:58:13.892Z",
+      "latitude": 24.25085,
+      "longitude": 89.91985
     },
     {
       "id": 23,
@@ -603,7 +654,9 @@
       "bachelor_allowed": 0,
       "status": "available",
       "available_from": "2026-12-01",
-      "created_at": "2026-11-23T07:58:13.892Z"
+      "created_at": "2026-11-23T07:58:13.892Z",
+      "latitude": 23.6143,
+      "longitude": 89.8375
     },
     {
       "id": 24,
@@ -628,7 +681,9 @@
       "bachelor_allowed": 0,
       "status": "available",
       "available_from": "2026-12-01",
-      "created_at": "2026-11-23T06:58:13.892Z"
+      "created_at": "2026-11-23T06:58:13.892Z",
+      "latitude": 24.43725,
+      "longitude": 90.78515
     },
     {
       "id": 25,
@@ -653,7 +708,9 @@
       "bachelor_allowed": 0,
       "status": "available",
       "available_from": "2026-12-01",
-      "created_at": "2026-11-23T05:58:13.892Z"
+      "created_at": "2026-11-23T05:58:13.892Z",
+      "latitude": 23.8596,
+      "longitude": 90.0051
     },
     {
       "id": 26,
@@ -678,7 +735,9 @@
       "bachelor_allowed": 0,
       "status": "available",
       "available_from": "2026-12-01",
-      "created_at": "2026-11-23T04:58:13.892Z"
+      "created_at": "2026-11-23T04:58:13.892Z",
+      "latitude": 23.54985,
+      "longitude": 90.52195
     },
     {
       "id": 27,
@@ -703,7 +762,9 @@
       "bachelor_allowed": 0,
       "status": "available",
       "available_from": "2026-12-01",
-      "created_at": "2026-11-23T03:58:13.892Z"
+      "created_at": "2026-11-23T03:58:13.892Z",
+      "latitude": 23.9121,
+      "longitude": 90.7256
     },
     {
       "id": 28,
@@ -728,7 +789,9 @@
       "bachelor_allowed": 0,
       "status": "available",
       "available_from": "2026-12-01",
-      "created_at": "2026-11-23T02:58:13.892Z"
+      "created_at": "2026-11-23T02:58:13.892Z",
+      "latitude": 23.00555,
+      "longitude": 89.82345
     },
     {
       "id": 29,
@@ -753,7 +816,9 @@
       "bachelor_allowed": 0,
       "status": "available",
       "available_from": "2026-12-01",
-      "created_at": "2026-11-23T01:58:13.892Z"
+      "created_at": "2026-11-23T01:58:13.892Z",
+      "latitude": 23.1722,
+      "longitude": 90.2005
     },
     {
       "id": 30,
@@ -778,7 +843,9 @@
       "bachelor_allowed": 0,
       "status": "available",
       "available_from": "2026-12-01",
-      "created_at": "2026-11-23T00:58:13.892Z"
+      "created_at": "2026-11-23T00:58:13.892Z",
+      "latitude": 23.75065,
+      "longitude": 89.64675
     },
     {
       "id": 31,
@@ -803,7 +870,9 @@
       "bachelor_allowed": 0,
       "status": "available",
       "available_from": "2026-12-01",
-      "created_at": "2026-11-22T23:58:13.892Z"
+      "created_at": "2026-11-22T23:58:13.892Z",
+      "latitude": 23.2432,
+      "longitude": 90.4285
     },
     {
       "id": 32,
@@ -828,7 +897,9 @@
       "bachelor_allowed": 0,
       "status": "available",
       "available_from": "2026-12-01",
-      "created_at": "2026-11-22T22:58:13.892Z"
+      "created_at": "2026-11-22T22:58:13.892Z",
+      "latitude": 22.36545,
+      "longitude": 91.79085
     },
     {
       "id": 33,
@@ -853,7 +924,9 @@
       "bachelor_allowed": 0,
       "status": "available",
       "available_from": "2026-12-01",
-      "created_at": "2026-11-22T21:58:13.892Z"
+      "created_at": "2026-11-22T21:58:13.892Z",
+      "latitude": 22.3506,
+      "longitude": 91.7823
     },
     {
       "id": 34,
@@ -878,7 +951,9 @@
       "bachelor_allowed": 0,
       "status": "available",
       "available_from": "2026-12-01",
-      "created_at": "2026-11-22T20:58:13.892Z"
+      "created_at": "2026-11-22T20:58:13.892Z",
+      "latitude": 22.35825,
+      "longitude": 91.77375
     },
     {
       "id": 35,
@@ -903,7 +978,9 @@
       "bachelor_allowed": 0,
       "status": "available",
       "available_from": "2026-12-01",
-      "created_at": "2026-11-22T19:58:13.892Z"
+      "created_at": "2026-11-22T19:58:13.892Z",
+      "latitude": 22.3659,
+      "longitude": 91.7877
     },
     {
       "id": 36,
@@ -928,7 +1005,9 @@
       "bachelor_allowed": 1,
       "status": "available",
       "available_from": "2026-12-01",
-      "created_at": "2026-11-22T18:58:13.892Z"
+      "created_at": "2026-11-22T18:58:13.892Z",
+      "latitude": 22.35105,
+      "longitude": 91.77915
     },
     {
       "id": 37,
@@ -953,7 +1032,9 @@
       "bachelor_allowed": 0,
       "status": "available",
       "available_from": "2026-12-01",
-      "created_at": "2026-11-22T17:58:13.892Z"
+      "created_at": "2026-11-22T17:58:13.892Z",
+      "latitude": 22.3587,
+      "longitude": 91.7931
     },
     {
       "id": 38,
@@ -978,7 +1059,9 @@
       "bachelor_allowed": 0,
       "status": "available",
       "available_from": "2026-12-01",
-      "created_at": "2026-11-22T16:58:13.892Z"
+      "created_at": "2026-11-22T16:58:13.892Z",
+      "latitude": 22.36635,
+      "longitude": 91.78455
     },
     {
       "id": 39,
@@ -1003,7 +1086,9 @@
       "bachelor_allowed": 1,
       "status": "available",
       "available_from": "2026-12-01",
-      "created_at": "2026-11-22T15:58:13.892Z"
+      "created_at": "2026-11-22T15:58:13.892Z",
+      "latitude": 22.3515,
+      "longitude": 91.776
     },
     {
       "id": 40,
@@ -1028,7 +1113,9 @@
       "bachelor_allowed": 0,
       "status": "available",
       "available_from": "2026-12-01",
-      "created_at": "2026-11-22T14:58:13.892Z"
+      "created_at": "2026-11-22T14:58:13.892Z",
+      "latitude": 21.42945,
+      "longitude": 92.01255
     },
     {
       "id": 41,
@@ -1053,7 +1140,9 @@
       "bachelor_allowed": 0,
       "status": "available",
       "available_from": "2026-12-01",
-      "created_at": "2026-11-22T13:58:13.892Z"
+      "created_at": "2026-11-22T13:58:13.892Z",
+      "latitude": 21.4371,
+      "longitude": 92.004
     },
     {
       "id": 42,
@@ -1078,7 +1167,9 @@
       "bachelor_allowed": 1,
       "status": "available",
       "available_from": "2026-12-01",
-      "created_at": "2026-11-22T12:58:13.892Z"
+      "created_at": "2026-11-22T12:58:13.892Z",
+      "latitude": 21.42225,
+      "longitude": 91.99545
     },
     {
       "id": 43,
@@ -1103,7 +1194,9 @@
       "bachelor_allowed": 0,
       "status": "available",
       "available_from": "2026-12-01",
-      "created_at": "2026-11-22T11:58:13.892Z"
+      "created_at": "2026-11-22T11:58:13.892Z",
+      "latitude": 23.4634,
+      "longitude": 91.1845
     },
     {
       "id": 44,
@@ -1128,7 +1221,9 @@
       "bachelor_allowed": 0,
       "status": "available",
       "available_from": "2026-12-01",
-      "created_at": "2026-11-22T10:58:13.892Z"
+      "created_at": "2026-11-22T10:58:13.892Z",
+      "latitude": 23.47105,
+      "longitude": 91.17595
     },
     {
       "id": 45,
@@ -1153,7 +1248,9 @@
       "bachelor_allowed": 1,
       "status": "available",
       "available_from": "2026-12-01",
-      "created_at": "2026-11-22T09:58:13.892Z"
+      "created_at": "2026-11-22T09:58:13.892Z",
+      "latitude": 23.4562,
+      "longitude": 91.1899
     },
     {
       "id": 46,
@@ -1178,7 +1275,9 @@
       "bachelor_allowed": 0,
       "status": "available",
       "available_from": "2026-12-01",
-      "created_at": "2026-11-22T08:58:13.892Z"
+      "created_at": "2026-11-22T08:58:13.892Z",
+      "latitude": 23.01905,
+      "longitude": 91.39805
     },
     {
       "id": 47,
@@ -1203,7 +1302,9 @@
       "bachelor_allowed": 0,
       "status": "available",
       "available_from": "2026-12-01",
-      "created_at": "2026-11-22T07:58:13.892Z"
+      "created_at": "2026-11-22T07:58:13.892Z",
+      "latitude": 23.9679,
+      "longitude": 91.1038
     },
     {
       "id": 48,
@@ -1228,7 +1329,9 @@
       "bachelor_allowed": 0,
       "status": "available",
       "available_from": "2026-12-01",
-      "created_at": "2026-11-22T06:58:13.892Z"
+      "created_at": "2026-11-22T06:58:13.892Z",
+      "latitude": 22.86555,
+      "longitude": 91.10525
     },
     {
       "id": 49,
@@ -1253,7 +1356,9 @@
       "bachelor_allowed": 0,
       "status": "available",
       "available_from": "2026-12-01",
-      "created_at": "2026-11-22T05:58:13.892Z"
+      "created_at": "2026-11-22T05:58:13.892Z",
+      "latitude": 22.9461,
+      "longitude": 90.8385
     },
     {
       "id": 50,
@@ -1278,7 +1383,9 @@
       "bachelor_allowed": 0,
       "status": "available",
       "available_from": "2026-12-01",
-      "created_at": "2026-11-22T04:58:13.892Z"
+      "created_at": "2026-11-22T04:58:13.892Z",
+      "latitude": 23.22205,
+      "longitude": 90.65545
     },
     {
       "id": 51,
@@ -1303,7 +1410,9 @@
       "bachelor_allowed": 0,
       "status": "available",
       "available_from": "2026-12-01",
-      "created_at": "2026-11-22T03:58:13.892Z"
+      "created_at": "2026-11-22T03:58:13.892Z",
+      "latitude": 23.1157,
+      "longitude": 91.9874
     },
     {
       "id": 52,
@@ -1328,7 +1437,9 @@
       "bachelor_allowed": 0,
       "status": "available",
       "available_from": "2026-12-01",
-      "created_at": "2026-11-22T02:58:13.892Z"
+      "created_at": "2026-11-22T02:58:13.892Z",
+      "latitude": 22.73645,
+      "longitude": 92.29265
     },
     {
       "id": 53,
@@ -1353,7 +1464,9 @@
       "bachelor_allowed": 0,
       "status": "available",
       "available_from": "2026-12-01",
-      "created_at": "2026-11-22T01:58:13.892Z"
+      "created_at": "2026-11-22T01:58:13.892Z",
+      "latitude": 22.1845,
+      "longitude": 92.2265
     },
     {
       "id": 54,
@@ -1378,7 +1491,9 @@
       "bachelor_allowed": 0,
       "status": "available",
       "available_from": "2026-12-01",
-      "created_at": "2026-11-22T00:58:13.892Z"
+      "created_at": "2026-11-22T00:58:13.892Z",
+      "latitude": 24.89175,
+      "longitude": 91.86825
     },
     {
       "id": 55,
@@ -1403,7 +1518,9 @@
       "bachelor_allowed": 0,
       "status": "available",
       "available_from": "2026-12-01",
-      "created_at": "2026-11-21T23:58:13.892Z"
+      "created_at": "2026-11-21T23:58:13.892Z",
+      "latitude": 24.8994,
+      "longitude": 91.8597
     },
     {
       "id": 56,
@@ -1428,7 +1545,9 @@
       "bachelor_allowed": 0,
       "status": "available",
       "available_from": "2026-12-01",
-      "created_at": "2026-11-21T22:58:13.892Z"
+      "created_at": "2026-11-21T22:58:13.892Z",
+      "latitude": 24.88455,
+      "longitude": 91.87365
     },
     {
       "id": 57,
@@ -1453,7 +1572,9 @@
       "bachelor_allowed": 1,
       "status": "available",
       "available_from": "2026-12-01",
-      "created_at": "2026-11-21T21:58:13.892Z"
+      "created_at": "2026-11-21T21:58:13.892Z",
+      "latitude": 24.8922,
+      "longitude": 91.8651
     },
     {
       "id": 58,
@@ -1478,7 +1599,9 @@
       "bachelor_allowed": 1,
       "status": "available",
       "available_from": "2026-12-01",
-      "created_at": "2026-11-21T20:58:13.892Z"
+      "created_at": "2026-11-21T20:58:13.892Z",
+      "latitude": 24.89985,
+      "longitude": 91.87905
     },
     {
       "id": 59,
@@ -1503,7 +1626,9 @@
       "bachelor_allowed": 0,
       "status": "available",
       "available_from": "2026-12-01",
-      "created_at": "2026-11-21T19:58:13.892Z"
+      "created_at": "2026-11-21T19:58:13.892Z",
+      "latitude": 24.473,
+      "longitude": 91.7792
     },
     {
       "id": 60,
@@ -1528,7 +1653,9 @@
       "bachelor_allowed": 0,
       "status": "available",
       "available_from": "2026-12-01",
-      "created_at": "2026-11-21T18:58:13.892Z"
+      "created_at": "2026-11-21T18:58:13.892Z",
+      "latitude": 24.37265,
+      "longitude": 91.40875
     },
     {
       "id": 61,
@@ -1553,7 +1680,9 @@
       "bachelor_allowed": 0,
       "status": "available",
       "available_from": "2026-12-01",
-      "created_at": "2026-11-21T17:58:13.892Z"
+      "created_at": "2026-11-21T17:58:13.892Z",
+      "latitude": 25.0712,
+      "longitude": 91.4022
     },
     {
       "id": 62,
@@ -1578,7 +1707,9 @@
       "bachelor_allowed": 0,
       "status": "available",
       "available_from": "2026-12-01",
-      "created_at": "2026-11-21T16:58:13.892Z"
+      "created_at": "2026-11-21T16:58:13.892Z",
+      "latitude": 24.35415,
+      "longitude": 88.62275
     },
     {
       "id": 63,
@@ -1603,7 +1734,9 @@
       "bachelor_allowed": 1,
       "status": "available",
       "available_from": "2026-12-01",
-      "created_at": "2026-11-21T15:58:13.892Z"
+      "created_at": "2026-11-21T15:58:13.892Z",
+      "latitude": 24.3618,
+      "longitude": 88.6142
     },
     {
       "id": 64,
@@ -1628,7 +1761,9 @@
       "bachelor_allowed": 0,
       "status": "available",
       "available_from": "2026-12-01",
-      "created_at": "2026-11-21T14:58:13.892Z"
+      "created_at": "2026-11-21T14:58:13.892Z",
+      "latitude": 24.36945,
+      "longitude": 88.62815
     },
     {
       "id": 65,
@@ -1653,7 +1788,9 @@
       "bachelor_allowed": 0,
       "status": "available",
       "available_from": "2026-12-01",
-      "created_at": "2026-11-21T13:58:13.892Z"
+      "created_at": "2026-11-21T13:58:13.892Z",
+      "latitude": 24.3546,
+      "longitude": 88.6196
     },
     {
       "id": 66,
@@ -1678,7 +1815,9 @@
       "bachelor_allowed": 0,
       "status": "available",
       "available_from": "2026-12-01",
-      "created_at": "2026-11-21T12:58:13.892Z"
+      "created_at": "2026-11-21T12:58:13.892Z",
+      "latitude": 24.84515,
+      "longitude": 89.38715
     },
     {
       "id": 67,
@@ -1703,7 +1842,9 @@
       "bachelor_allowed": 0,
       "status": "available",
       "available_from": "2026-12-01",
-      "created_at": "2026-11-21T11:58:13.892Z"
+      "created_at": "2026-11-21T11:58:13.892Z",
+      "latitude": 24.8528,
+      "longitude": 89.3786
     },
     {
       "id": 68,
@@ -1728,7 +1869,9 @@
       "bachelor_allowed": 0,
       "status": "available",
       "available_from": "2026-12-01",
-      "created_at": "2026-11-21T10:58:13.892Z"
+      "created_at": "2026-11-21T10:58:13.892Z",
+      "latitude": 23.99785,
+      "longitude": 89.22955
     },
     {
       "id": 69,
@@ -1753,7 +1896,9 @@
       "bachelor_allowed": 0,
       "status": "available",
       "available_from": "2026-12-01",
-      "created_at": "2026-11-21T09:58:13.892Z"
+      "created_at": "2026-11-21T09:58:13.892Z",
+      "latitude": 24.4525,
+      "longitude": 89.707
     },
     {
       "id": 70,
@@ -1778,7 +1923,9 @@
       "bachelor_allowed": 0,
       "status": "available",
       "available_from": "2026-12-01",
-      "created_at": "2026-11-21T08:58:13.892Z"
+      "created_at": "2026-11-21T08:58:13.892Z",
+      "latitude": 24.42735,
+      "longitude": 88.99805
     },
     {
       "id": 71,
@@ -1803,7 +1950,9 @@
       "bachelor_allowed": 0,
       "status": "available",
       "available_from": "2026-12-01",
-      "created_at": "2026-11-21T07:58:13.892Z"
+      "created_at": "2026-11-21T07:58:13.892Z",
+      "latitude": 24.7855,
+      "longitude": 88.921
     },
     {
       "id": 72,
@@ -1828,7 +1977,9 @@
       "bachelor_allowed": 0,
       "status": "available",
       "available_from": "2026-12-01",
-      "created_at": "2026-11-21T06:58:13.892Z"
+      "created_at": "2026-11-21T06:58:13.892Z",
+      "latitude": 24.59605,
+      "longitude": 88.28065
     },
     {
       "id": 73,
@@ -1853,7 +2004,9 @@
       "bachelor_allowed": 0,
       "status": "available",
       "available_from": "2026-12-01",
-      "created_at": "2026-11-21T05:58:13.892Z"
+      "created_at": "2026-11-21T05:58:13.892Z",
+      "latitude": 25.104,
+      "longitude": 89.0173
     },
     {
       "id": 74,
@@ -1878,7 +2031,9 @@
       "bachelor_allowed": 0,
       "status": "available",
       "available_from": "2026-12-01",
-      "created_at": "2026-11-21T04:58:13.892Z"
+      "created_at": "2026-11-21T04:58:13.892Z",
+      "latitude": 22.83795,
+      "longitude": 89.54885
     },
     {
       "id": 75,
@@ -1903,7 +2058,9 @@
       "bachelor_allowed": 0,
       "status": "available",
       "available_from": "2026-12-01",
-      "created_at": "2026-11-21T03:58:13.892Z"
+      "created_at": "2026-11-21T03:58:13.892Z",
+      "latitude": 22.8456,
+      "longitude": 89.5403
     },
     {
       "id": 76,
@@ -1928,7 +2085,9 @@
       "bachelor_allowed": 0,
       "status": "available",
       "available_from": "2026-12-01",
-      "created_at": "2026-11-21T02:58:13.892Z"
+      "created_at": "2026-11-21T02:58:13.892Z",
+      "latitude": 22.85325,
+      "longitude": 89.53175
     },
     {
       "id": 77,
@@ -1953,7 +2112,9 @@
       "bachelor_allowed": 1,
       "status": "available",
       "available_from": "2026-12-01",
-      "created_at": "2026-11-21T01:58:13.892Z"
+      "created_at": "2026-11-21T01:58:13.892Z",
+      "latitude": 22.8384,
+      "longitude": 89.5457
     },
     {
       "id": 78,
@@ -1978,7 +2139,9 @@
       "bachelor_allowed": 0,
       "status": "available",
       "available_from": "2026-12-01",
-      "created_at": "2026-11-21T00:58:13.892Z"
+      "created_at": "2026-11-21T00:58:13.892Z",
+      "latitude": 23.16685,
+      "longitude": 89.20495
     },
     {
       "id": 79,
@@ -2003,7 +2166,9 @@
       "bachelor_allowed": 0,
       "status": "available",
       "available_from": "2026-12-01",
-      "created_at": "2026-11-20T23:58:13.892Z"
+      "created_at": "2026-11-20T23:58:13.892Z",
+      "latitude": 23.9094,
+      "longitude": 89.1313
     },
     {
       "id": 80,
@@ -2028,7 +2193,9 @@
       "bachelor_allowed": 0,
       "status": "available",
       "available_from": "2026-12-01",
-      "created_at": "2026-11-20T22:58:13.892Z"
+      "created_at": "2026-11-20T22:58:13.892Z",
+      "latitude": 22.71175,
+      "longitude": 89.07275
     },
     {
       "id": 81,
@@ -2053,7 +2220,9 @@
       "bachelor_allowed": 0,
       "status": "available",
       "available_from": "2026-12-01",
-      "created_at": "2026-11-20T21:58:13.892Z"
+      "created_at": "2026-11-20T21:58:13.892Z",
+      "latitude": 22.6525,
+      "longitude": 89.7796
     },
     {
       "id": 82,
@@ -2078,7 +2247,9 @@
       "bachelor_allowed": 0,
       "status": "available",
       "available_from": "2026-12-01",
-      "created_at": "2026-11-20T20:58:13.892Z"
+      "created_at": "2026-11-20T20:58:13.892Z",
+      "latitude": 23.64875,
+      "longitude": 88.84945
     },
     {
       "id": 83,
@@ -2103,7 +2274,9 @@
       "bachelor_allowed": 0,
       "status": "available",
       "available_from": "2026-12-01",
-      "created_at": "2026-11-20T19:58:13.892Z"
+      "created_at": "2026-11-20T19:58:13.892Z",
+      "latitude": 23.7559,
+      "longitude": 88.6309
     },
     {
       "id": 84,
@@ -2128,7 +2301,9 @@
       "bachelor_allowed": 0,
       "status": "available",
       "available_from": "2026-12-01",
-      "created_at": "2026-11-20T18:58:13.892Z"
+      "created_at": "2026-11-20T18:58:13.892Z",
+      "latitude": 23.17385,
+      "longitude": 89.50325
     },
     {
       "id": 85,
@@ -2153,7 +2328,9 @@
       "bachelor_allowed": 0,
       "status": "available",
       "available_from": "2026-12-01",
-      "created_at": "2026-11-20T17:58:13.892Z"
+      "created_at": "2026-11-20T17:58:13.892Z",
+      "latitude": 23.4963,
+      "longitude": 89.4243
     },
     {
       "id": 86,
@@ -2178,7 +2355,9 @@
       "bachelor_allowed": 0,
       "status": "available",
       "available_from": "2026-12-01",
-      "created_at": "2026-11-20T16:58:13.892Z"
+      "created_at": "2026-11-20T16:58:13.892Z",
+      "latitude": 23.53895,
+      "longitude": 89.14985
     },
     {
       "id": 87,
@@ -2203,7 +2382,9 @@
       "bachelor_allowed": 0,
       "status": "available",
       "available_from": "2026-12-01",
-      "created_at": "2026-11-20T15:58:13.892Z"
+      "created_at": "2026-11-20T15:58:13.892Z",
+      "latitude": 22.7028,
+      "longitude": 90.3634
     },
     {
       "id": 88,
@@ -2228,7 +2409,9 @@
       "bachelor_allowed": 0,
       "status": "available",
       "available_from": "2026-12-01",
-      "created_at": "2026-11-20T14:58:13.892Z"
+      "created_at": "2026-11-20T14:58:13.892Z",
+      "latitude": 22.71045,
+      "longitude": 90.35485
     },
     {
       "id": 89,
@@ -2253,7 +2436,9 @@
       "bachelor_allowed": 0,
       "status": "available",
       "available_from": "2026-12-01",
-      "created_at": "2026-11-20T13:58:13.892Z"
+      "created_at": "2026-11-20T13:58:13.892Z",
+      "latitude": 22.3542,
+      "longitude": 90.3227
     },
     {
       "id": 90,
@@ -2278,7 +2463,9 @@
       "bachelor_allowed": 0,
       "status": "available",
       "available_from": "2026-12-01",
-      "created_at": "2026-11-20T12:58:13.892Z"
+      "created_at": "2026-11-20T12:58:13.892Z",
+      "latitude": 22.68815,
+      "longitude": 90.65485
     },
     {
       "id": 91,
@@ -2303,7 +2490,9 @@
       "bachelor_allowed": 0,
       "status": "available",
       "available_from": "2026-12-01",
-      "created_at": "2026-11-20T11:58:13.892Z"
+      "created_at": "2026-11-20T11:58:13.892Z",
+      "latitude": 22.594,
+      "longitude": 89.9702
     },
     {
       "id": 92,
@@ -2328,7 +2517,9 @@
       "bachelor_allowed": 0,
       "status": "available",
       "available_from": "2026-12-01",
-      "created_at": "2026-11-20T10:58:13.892Z"
+      "created_at": "2026-11-20T10:58:13.892Z",
+      "latitude": 22.09035,
+      "longitude": 90.10175
     },
     {
       "id": 93,
@@ -2353,7 +2544,9 @@
       "bachelor_allowed": 0,
       "status": "available",
       "available_from": "2026-12-01",
-      "created_at": "2026-11-20T09:58:13.892Z"
+      "created_at": "2026-11-20T09:58:13.892Z",
+      "latitude": 22.6433,
+      "longitude": 90.2023
     },
     {
       "id": 94,
@@ -2378,7 +2571,9 @@
       "bachelor_allowed": 0,
       "status": "available",
       "available_from": "2026-12-01",
-      "created_at": "2026-11-20T08:58:13.892Z"
+      "created_at": "2026-11-20T08:58:13.892Z",
+      "latitude": 25.75425,
+      "longitude": 89.27025
     },
     {
       "id": 95,
@@ -2403,7 +2598,9 @@
       "bachelor_allowed": 1,
       "status": "available",
       "available_from": "2026-12-01",
-      "created_at": "2026-11-20T07:58:13.892Z"
+      "created_at": "2026-11-20T07:58:13.892Z",
+      "latitude": 25.7394,
+      "longitude": 89.2842
     },
     {
       "id": 96,
@@ -2428,7 +2625,9 @@
       "bachelor_allowed": 0,
       "status": "available",
       "available_from": "2026-12-01",
-      "created_at": "2026-11-20T06:58:13.892Z"
+      "created_at": "2026-11-20T06:58:13.892Z",
+      "latitude": 25.62485,
+      "longitude": 88.63595
     },
     {
       "id": 97,
@@ -2453,7 +2652,9 @@
       "bachelor_allowed": 0,
       "status": "available",
       "available_from": "2026-12-01",
-      "created_at": "2026-11-20T05:58:13.892Z"
+      "created_at": "2026-11-20T05:58:13.892Z",
+      "latitude": 25.3396,
+      "longitude": 89.5349
     },
     {
       "id": 98,
@@ -2478,7 +2679,9 @@
       "bachelor_allowed": 0,
       "status": "available",
       "available_from": "2026-12-01",
-      "created_at": "2026-11-20T04:58:13.892Z"
+      "created_at": "2026-11-20T04:58:13.892Z",
+      "latitude": 25.80135,
+      "longitude": 89.64205
     },
     {
       "id": 99,
@@ -2503,7 +2706,9 @@
       "bachelor_allowed": 0,
       "status": "available",
       "available_from": "2026-12-01",
-      "created_at": "2026-11-20T03:58:13.892Z"
+      "created_at": "2026-11-20T03:58:13.892Z",
+      "latitude": 25.9959,
+      "longitude": 89.282
     },
     {
       "id": 100,
@@ -2528,7 +2733,9 @@
       "bachelor_allowed": 0,
       "status": "available",
       "available_from": "2026-12-01",
-      "created_at": "2026-11-20T02:58:13.892Z"
+      "created_at": "2026-11-20T02:58:13.892Z",
+      "latitude": 25.92055,
+      "longitude": 88.84475
     },
     {
       "id": 101,
@@ -2553,7 +2760,9 @@
       "bachelor_allowed": 0,
       "status": "available",
       "available_from": "2026-12-01",
-      "created_at": "2026-11-20T01:58:13.892Z"
+      "created_at": "2026-11-20T01:58:13.892Z",
+      "latitude": 26.3375,
+      "longitude": 88.5569
     },
     {
       "id": 102,
@@ -2578,7 +2787,9 @@
       "bachelor_allowed": 0,
       "status": "available",
       "available_from": "2026-12-01",
-      "created_at": "2026-11-20T00:58:13.892Z"
+      "created_at": "2026-11-20T00:58:13.892Z",
+      "latitude": 26.03775,
+      "longitude": 88.45585
     },
     {
       "id": 103,
@@ -2603,7 +2814,9 @@
       "bachelor_allowed": 0,
       "status": "available",
       "available_from": "2026-12-01",
-      "created_at": "2026-11-19T23:58:13.892Z"
+      "created_at": "2026-11-19T23:58:13.892Z",
+      "latitude": 24.7363,
+      "longitude": 90.4284
     },
     {
       "id": 104,
@@ -2628,7 +2841,9 @@
       "bachelor_allowed": 1,
       "status": "available",
       "available_from": "2026-12-01",
-      "created_at": "2026-11-19T22:58:13.892Z"
+      "created_at": "2026-11-19T22:58:13.892Z",
+      "latitude": 24.74395,
+      "longitude": 90.41985
     },
     {
       "id": 105,
@@ -2653,7 +2868,9 @@
       "bachelor_allowed": 0,
       "status": "available",
       "available_from": "2026-12-01",
-      "created_at": "2026-11-19T21:58:13.892Z"
+      "created_at": "2026-11-19T21:58:13.892Z",
+      "latitude": 24.942,
+      "longitude": 89.9288
     },
     {
       "id": 106,
@@ -2678,7 +2895,9 @@
       "bachelor_allowed": 0,
       "status": "available",
       "available_from": "2026-12-01",
-      "created_at": "2026-11-19T20:58:13.892Z"
+      "created_at": "2026-11-19T20:58:13.892Z",
+      "latitude": 24.86055,
+      "longitude": 90.73285
     },
     {
       "id": 107,
@@ -2703,7 +2922,9 @@
       "bachelor_allowed": 0,
       "status": "available",
       "available_from": "2026-12-01",
-      "created_at": "2026-11-19T19:58:13.892Z"
+      "created_at": "2026-11-19T19:58:13.892Z",
+      "latitude": 25.0178,
+      "longitude": 90.0117
     }
   ],
   "property_costs": [
@@ -4847,6 +5068,71 @@
       ],
       "total_expense": 34400,
       "created_at": "2026-11-24T12:00:00.000Z"
+    }
+  ],
+  "reviews": [
+    {
+      "id": 1,
+      "property_id": 1,
+      "user_name": "Nafis Fuad",
+      "user_role": "Verified Tenant",
+      "rating": 5,
+      "review_text": "Living here since last 8 months. Titas line gas works 24/7 with zero pressure drops even in winter. Kabir Chowdhury is a very responsive landlord and bills are exactly what is advertised—no hidden surprises!",
+      "created_at": "2026-11-05T10:15:00.000Z"
+    },
+    {
+      "id": 2,
+      "property_id": 1,
+      "user_name": "Sabbir Hossain",
+      "user_role": "Verified Tenant",
+      "rating": 4,
+      "review_text": "Great flat with natural sunlight and wide balconies. Security guards at gate are polite and WASA water is clear. Highly recommended for small families.",
+      "created_at": "2026-11-12T14:30:00.000Z"
+    },
+    {
+      "id": 3,
+      "property_id": 2,
+      "user_name": "Dr. Zubair Rahman",
+      "user_role": "Verified Tenant",
+      "rating": 5,
+      "review_text": "Quiet, peaceful residential pocket near Dhanmondi 27. Generator backup powers lights and fans during any load shedding. Very transparent utility accounting.",
+      "created_at": "2026-11-08T09:40:00.000Z"
+    },
+    {
+      "id": 4,
+      "property_id": 3,
+      "user_name": "Tariqul Islam",
+      "user_role": "Verified Tenant",
+      "rating": 5,
+      "review_text": "Unbeatable location! Just a 3-minute walk to Mirpur-10 metro rail station. DESCO prepaid meter card is inside the flat so we only pay what we use.",
+      "created_at": "2026-11-15T18:20:00.000Z"
+    },
+    {
+      "id": 5,
+      "property_id": 4,
+      "user_name": "Fahim Morshed",
+      "user_role": "Verified Tenant",
+      "rating": 4,
+      "review_text": "Spacious 3-bedroom flat in Uttara Sector 7. Close to schools and supermarket. LPG cylinder delivery is arranged by building caretaker.",
+      "created_at": "2026-11-17T11:10:00.000Z"
+    },
+    {
+      "id": 6,
+      "property_id": 9,
+      "user_name": "Mehedi Hasan",
+      "user_role": "Verified Tenant",
+      "rating": 5,
+      "review_text": "Agrabad commercial area is right next door. Ideal for maritime and corporate professionals in Chattogram. Building has dedicated elevator and generator.",
+      "created_at": "2026-11-19T13:00:00.000Z"
+    },
+    {
+      "id": 7,
+      "property_id": 15,
+      "user_name": "Tanvir Hossain",
+      "user_role": "Verified Tenant",
+      "rating": 5,
+      "review_text": "Very calm residential atmosphere in Sylhet Kumarpara. Water from deep tubewell is very sweet. Landlord is wonderful.",
+      "created_at": "2026-11-20T16:45:00.000Z"
     }
   ]
 }

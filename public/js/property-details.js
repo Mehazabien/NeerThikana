@@ -128,7 +128,214 @@ document.addEventListener('DOMContentLoaded', async () => {
       visitBtn.href = `/appointments?book_property_id=${p.id}`;
     }
 
+    // Mini Map
+    if (p.latitude && p.longitude && typeof L !== 'undefined') {
+      try {
+        const miniMap = L.map('property-mini-map', { zoomControl: true, scrollWheelZoom: false }).setView([p.latitude, p.longitude], 15);
+        L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+          maxZoom: 19,
+          attribution: '&copy; OpenStreetMap'
+        }).addTo(miniMap);
+
+        L.marker([p.latitude, p.longitude]).addTo(miniMap)
+          .bindPopup(`<strong>${p.title}</strong><br>Total Monthly Cost: ${formatBDT(costs.total_monthly_cost)}/mo`)
+          .openPopup();
+
+        document.getElementById('prop-coords-text').textContent = `${p.latitude}, ${p.longitude}`;
+        const fullMapBtn = document.getElementById('open-full-map-btn');
+        if (fullMapBtn) {
+          fullMapBtn.href = `/map?id=${p.id}`;
+        }
+      } catch (mapErr) {
+        console.warn('Mini-map initialization notice:', mapErr);
+      }
+    }
+
+    // Load Reviews
+    loadPropertyReviews(propertyId);
+    setupReviewForm(propertyId);
+
   } catch (err) {
     console.error('Error fetching property details:', err);
   }
 });
+
+// Load and render reviews for this property
+async function loadPropertyReviews(propId) {
+  try {
+    const res = await fetch(`/api/reviews/property/${propId}`);
+    const json = await res.json();
+
+    if (!json.success || !json.data) return;
+
+    const { average_rating, total_reviews, rating_breakdown, reviews } = json.data;
+
+    // Title rating pill
+    const titleRatingVal = document.getElementById('title-rating-val');
+    const titleRatingCount = document.getElementById('title-rating-count');
+    if (titleRatingVal && titleRatingCount) {
+      titleRatingVal.textContent = average_rating > 0 ? average_rating : 'New';
+      titleRatingCount.textContent = total_reviews;
+    }
+
+    // Summary Score Box
+    const avgScoreEl = document.getElementById('review-avg-score');
+    const starsDisplayEl = document.getElementById('review-stars-display');
+    const totalCountEl = document.getElementById('review-total-count');
+
+    if (avgScoreEl) avgScoreEl.textContent = average_rating > 0 ? average_rating : '0.0';
+    if (totalCountEl) totalCountEl.textContent = `${total_reviews} ${total_reviews === 1 ? 'Review' : 'Reviews'}`;
+
+    if (starsDisplayEl) {
+      let stars = '';
+      for (let i = 1; i <= 5; i++) {
+        stars += i <= Math.round(average_rating) ? '★' : '☆';
+      }
+      starsDisplayEl.textContent = stars;
+    }
+
+    // Rating Breakdown Bars
+    const barsContainer = document.getElementById('rating-bars');
+    if (barsContainer) {
+      barsContainer.innerHTML = '';
+      for (let star = 5; star >= 1; star--) {
+        const count = rating_breakdown[star] || 0;
+        const pct = total_reviews > 0 ? Math.round((count / total_reviews) * 100) : 0;
+        const row = document.createElement('div');
+        row.className = 'rating-bar-row';
+        row.innerHTML = `
+          <span style="width: 45px; font-weight: 700;">${star} star</span>
+          <div class="rating-bar-track">
+            <div class="rating-bar-fill" style="width: ${pct}%;"></div>
+          </div>
+          <span style="width: 30px; text-align: right; color: var(--color-text-muted); font-size: 0.75rem;">${count}</span>
+        `;
+        barsContainer.appendChild(row);
+      }
+    }
+
+    // Reviews List
+    const listContainer = document.getElementById('reviews-list-container');
+    if (listContainer) {
+      listContainer.innerHTML = '';
+
+      if (reviews.length === 0) {
+        listContainer.innerHTML = `
+          <div style="padding: 24px; text-align: center; background: #f8fafc; border-radius: var(--radius-md); border: 1px dashed var(--color-border); color: var(--color-text-muted);">
+            <p style="font-weight: 700; color: var(--color-text-main); margin-bottom: 4px;">No reviews yet for this home</p>
+            <p style="font-size: 0.85rem; margin: 0;">Be the first verified tenant to share your experience!</p>
+          </div>
+        `;
+        return;
+      }
+
+      reviews.forEach(r => {
+        const dateStr = new Date(r.created_at).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' });
+        let stars = '';
+        for (let i = 1; i <= 5; i++) {
+          stars += i <= r.rating ? '★' : '☆';
+        }
+
+        const card = document.createElement('div');
+        card.className = 'review-item-card';
+        card.innerHTML = `
+          <div class="review-top">
+            <div>
+              <span class="reviewer-name">${r.user_name}</span>
+              <span class="review-badge-verified">✓ Verified Tenant</span>
+            </div>
+            <span class="review-date">${dateStr}</span>
+          </div>
+          <div class="review-stars">${stars} (${r.rating}/5)</div>
+          <div class="review-content">${r.review_text}</div>
+        `;
+        listContainer.appendChild(card);
+      });
+    }
+
+  } catch (err) {
+    console.error('Error loading reviews:', err);
+  }
+}
+
+// Setup Interactive Review Form
+function setupReviewForm(propId) {
+  const form = document.getElementById('submit-review-form');
+  const starBtns = document.querySelectorAll('.star-btn');
+  const ratingInput = document.getElementById('selected-rating-val');
+  const hintEl = document.getElementById('rating-label-hint');
+
+  const ratingHints = {
+    1: '1 - Poor living conditions',
+    2: '2 - Below average',
+    3: '3 - Average living experience',
+    4: '4 - Good & well-maintained',
+    5: '5 - Excellent & highly recommended'
+  };
+
+  starBtns.forEach(btn => {
+    btn.addEventListener('click', () => {
+      const val = parseInt(btn.getAttribute('data-val'), 10);
+      ratingInput.value = val;
+      if (hintEl) hintEl.textContent = ratingHints[val] || `${val} Stars`;
+
+      starBtns.forEach(b => {
+        const bVal = parseInt(b.getAttribute('data-val'), 10);
+        if (bVal <= val) {
+          b.classList.add('active');
+        } else {
+          b.classList.remove('active');
+        }
+      });
+    });
+  });
+
+  if (form) {
+    form.addEventListener('submit', async (e) => {
+      e.preventDefault();
+
+      const userName = document.getElementById('review-user-name').value.trim();
+      const rating = parseInt(ratingInput.value, 10);
+      const text = document.getElementById('review-text-input').value.trim();
+
+      if (!text) {
+        alert('Please write your review feedback.');
+        return;
+      }
+
+      const submitBtn = document.getElementById('btn-submit-review');
+      submitBtn.disabled = true;
+      submitBtn.textContent = 'Submitting Review...';
+
+      try {
+        const res = await fetch('/api/reviews', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            property_id: propId,
+            user_name: userName,
+            rating: rating,
+            review_text: text
+          })
+        });
+
+        const json = await res.json();
+        if (json.success) {
+          alert('✅ Review Published!\n\nThank you for helping other renters in Bangladesh.');
+          document.getElementById('review-text-input').value = '';
+          // Reload reviews
+          loadPropertyReviews(propId);
+        } else {
+          alert('Error: ' + (json.message || 'Failed to submit review'));
+        }
+      } catch (err) {
+        console.error('Error submitting review:', err);
+        alert('Error submitting review.');
+      } finally {
+        submitBtn.disabled = false;
+        submitBtn.innerHTML = `<span>✍️</span> Submit Verified Review`;
+      }
+    });
+  }
+}
+

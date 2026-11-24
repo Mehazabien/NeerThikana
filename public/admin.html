@@ -1,0 +1,227 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>System Admin Panel - NeerThikana</title>
+  <meta name="description" content="NeerThikana administrative control dashboard. Monitor listings, users, reviews, and moderate content." />
+  
+  <link rel="stylesheet" href="css/style.css" />
+  <link rel="stylesheet" href="css/admin.css" />
+</head>
+<body>
+
+  <!-- Site Header -->
+  <header class="site-header">
+    <div class="container nav-wrapper">
+      <a href="/" class="brand" aria-label="NeerThikana Home">
+        <div class="brand-icon">🏡</div>
+        <div>
+          <span class="brand-title">Neer<span>Thikana</span></span>
+          <span class="brand-sub">Smart Rental Bangladesh</span>
+        </div>
+      </a>
+
+      <button class="mobile-toggle" id="mobile-toggle" aria-label="Toggle Navigation Menu">☰</button>
+
+      <nav>
+        <ul class="nav-menu" id="nav-menu">
+          <li><a href="/">Home</a></li>
+          <li><a href="/search"><span>🔍</span> Explore</a></li>
+          <li><a href="/map"><span>🗺️</span> Map View</a></li>
+          <li><a href="/messages"><span>💬</span> Messages</a></li>
+          <li><a href="/appointments"><span>📅</span> Visits</a></li>
+          <li><a href="/leases"><span>📄</span> Leases</a></li>
+          <li><a href="/calculator"><span>🧮</span> Split Calc</a></li>
+          <li><a href="/admin" class="active"><span>⚙️</span> Admin</a></li>
+          <li><a href="/inventory" class="nav-inventory-btn"><span>📋</span> Inventory</a></li>
+        </ul>
+      </nav>
+    </div>
+  </header>
+
+  <!-- Admin Main Dashboard -->
+  <main class="container" style="padding: 36px 20px 80px 20px;">
+    
+    <!-- Admin Header Banner -->
+    <div class="admin-header-bar">
+      <div>
+        <div style="display: flex; align-items: center; gap: 10px;">
+          <span style="background: #eff6ff; color: #1e40af; border: 1px solid #bfdbfe; font-size: 0.75rem; font-weight: 800; padding: 4px 10px; border-radius: 999px; text-transform: uppercase;">
+            Admin Portal
+          </span>
+          <span style="font-size: 0.85rem; color: var(--color-text-muted);">Signed in as <strong>Super Admin</strong></span>
+        </div>
+        <h1 style="font-size: 1.85rem; font-weight: 850; color: var(--color-primary); margin: 6px 0 0 0;">
+          System Overview & Content Moderation
+        </h1>
+      </div>
+      <div>
+        <a href="/post-property" class="btn btn-primary btn-sm">+ Post Official Listing</a>
+      </div>
+    </div>
+
+    <!-- 5 KPI Stat Cards (Requirement 3: See total homes, total users, etc.) -->
+    <div class="admin-kpi-grid">
+      <div class="admin-kpi-card">
+        <div class="admin-kpi-icon">🏠</div>
+        <div class="admin-kpi-val" id="kpi-total-homes">107</div>
+        <div class="admin-kpi-label">Total Homes Listed</div>
+      </div>
+
+      <div class="admin-kpi-card">
+        <div class="admin-kpi-icon">👥</div>
+        <div class="admin-kpi-val" id="kpi-total-users">5</div>
+        <div class="admin-kpi-label">Total Registered Users</div>
+      </div>
+
+      <div class="admin-kpi-card">
+        <div class="admin-kpi-icon">⭐</div>
+        <div class="admin-kpi-val" id="kpi-total-reviews">7</div>
+        <div class="admin-kpi-label">Tenant Reviews</div>
+      </div>
+
+      <div class="admin-kpi-card">
+        <div class="admin-kpi-icon">📍</div>
+        <div class="admin-kpi-val" id="kpi-districts">64</div>
+        <div class="admin-kpi-label">Districts Active</div>
+      </div>
+
+      <div class="admin-kpi-card">
+        <div class="admin-kpi-icon">💰</div>
+        <div class="admin-kpi-val" id="kpi-rent-volume">৳2.8M</div>
+        <div class="admin-kpi-label">Monthly Rent Volume</div>
+      </div>
+    </div>
+
+    <!-- Section 1: Listings Management & Moderation (Requirement 3: See all listings, delete any bad listing) -->
+    <div class="admin-section-card">
+      <div class="admin-section-header">
+        <div>
+          <h2 style="font-size: 1.35rem; font-weight: 850; color: var(--color-primary); margin: 0 0 4px 0;">
+            All Rental Listings & Moderation
+          </h2>
+          <p style="font-size: 0.85rem; color: var(--color-text-muted); margin: 0;">
+            Review any listing across Bangladesh and delete bad, fraudulent, or outdated properties immediately.
+          </p>
+        </div>
+        <span id="admin-listings-count" style="font-weight: 800; color: var(--color-primary); font-size: 0.95rem;">
+          Showing 107 listings
+        </span>
+      </div>
+
+      <!-- Filter Controls -->
+      <div class="admin-filter-bar">
+        <div class="form-group" style="margin-bottom: 0;">
+          <label for="admin-search-input" style="font-size: 0.75rem; font-weight: 700;">Search Listings:</label>
+          <input type="text" id="admin-search-input" placeholder="Search by ID, property title, area or district..." />
+        </div>
+
+        <div class="form-group" style="margin-bottom: 0;">
+          <label for="admin-district-filter" style="font-size: 0.75rem; font-weight: 700;">Filter by District:</label>
+          <select id="admin-district-filter">
+            <option value="all">All 64 Districts</option>
+            <option value="Dhaka">Dhaka</option>
+            <option value="Chattogram">Chattogram</option>
+            <option value="Khulna">Khulna</option>
+            <option value="Rajshahi">Rajshahi</option>
+            <option value="Sylhet">Sylhet</option>
+            <option value="Barishal">Barishal</option>
+            <option value="Rangpur">Rangpur</option>
+            <option value="Mymensingh">Mymensingh</option>
+            <option value="Cumilla">Cumilla</option>
+            <option value="Cox's Bazar">Cox's Bazar</option>
+            <option value="Bogura">Bogura</option>
+            <option value="Gazipur">Gazipur</option>
+            <option value="Narayanganj">Narayanganj</option>
+          </select>
+        </div>
+
+        <div class="form-group" style="margin-bottom: 0;">
+          <label for="admin-category-filter" style="font-size: 0.75rem; font-weight: 700;">Living Category:</label>
+          <select id="admin-category-filter">
+            <option value="all">All Living Types</option>
+            <option value="family">Family Flat</option>
+            <option value="bachelor_male">Bachelor (Male)</option>
+            <option value="bachelor_female">Bachelor (Female)</option>
+            <option value="sublet">Sublet Room</option>
+          </select>
+        </div>
+      </div>
+
+      <!-- Listings Table -->
+      <div style="overflow-x: auto;">
+        <table class="admin-table">
+          <thead>
+            <tr>
+              <th style="width: 50px;">ID</th>
+              <th style="width: 70px;">Photo</th>
+              <th>Property Title & Location</th>
+              <th>Category</th>
+              <th>Total Cost (Rent+Bills)</th>
+              <th>Landlord</th>
+              <th>Status</th>
+              <th>Rating</th>
+              <th style="text-align: right;">Moderation Action</th>
+            </tr>
+          </thead>
+          <tbody id="admin-listings-tbody">
+            <tr>
+              <td colspan="9" style="text-align: center; padding: 30px; color: var(--color-text-muted);">
+                Loading listings...
+              </td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- Section 2: Platform Users Directory (Requirement 3: See total users) -->
+    <div class="admin-section-card">
+      <div class="admin-section-header">
+        <div>
+          <h2 style="font-size: 1.35rem; font-weight: 850; color: var(--color-primary); margin: 0 0 4px 0;">
+            Platform Users Directory
+          </h2>
+          <p style="font-size: 0.85rem; color: var(--color-text-muted); margin: 0;">
+            Registered landlords, verified tenants, and administrative staff accounts.
+          </p>
+        </div>
+      </div>
+
+      <div style="overflow-x: auto;">
+        <table class="admin-table">
+          <thead>
+            <tr>
+              <th style="width: 60px;">User ID</th>
+              <th>Full Name</th>
+              <th>Role</th>
+              <th>Email Address</th>
+              <th>Phone Number</th>
+              <th>Account Status</th>
+            </tr>
+          </thead>
+          <tbody id="admin-users-tbody">
+            <tr>
+              <td colspan="6" style="text-align: center; padding: 24px; color: var(--color-text-muted);">
+                Loading users...
+              </td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+  </main>
+
+  <!-- Footer -->
+  <footer class="site-footer">
+    <div class="container footer-bottom">
+      <p>&copy; 2026 <strong>NeerThikana</strong>. Smart Rental Bangladesh.</p>
+      <p>Built with ❤️ by <strong>Team DuoLogic</strong></p>
+    </div>
+  </footer>
+
+  <script src="js/admin.js"></script>
+</body>
+</html>

@@ -15,6 +15,8 @@ const messagesRouter = require('./routes/messages');
 const appointmentsRouter = require('./routes/appointments');
 const leasesRouter = require('./routes/leases');
 const calculatorRouter = require('./routes/calculator');
+const reviewsRouter = require('./routes/reviews');
+const adminRouter = require('./routes/admin');
 
 const app = express();
 const PORT = process.env.PORT || 3000;
@@ -34,6 +36,8 @@ app.use('/api/messages', messagesRouter);
 app.use('/api/appointments', appointmentsRouter);
 app.use('/api/leases', leasesRouter);
 app.use('/api/calculator', calculatorRouter);
+app.use('/api/reviews', reviewsRouter);
+app.use('/api/admin', adminRouter);
 
 // Health check & DB mode status
 app.get('/api/health', (req, res) => {
@@ -86,6 +90,14 @@ app.get('/lease-view', (req, res) => {
 
 app.get('/calculator', (req, res) => {
   res.sendFile(path.join(__dirname, 'public', 'calculator.html'));
+});
+
+app.get('/map', (req, res) => {
+  res.sendFile(path.join(__dirname, 'public', 'map.html'));
+});
+
+app.get('/admin', (req, res) => {
+  res.sendFile(path.join(__dirname, 'public', 'admin.html'));
 });
 
 // Start Server and Initialize Database
