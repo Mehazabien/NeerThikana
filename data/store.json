@@ -5,7 +5,9 @@
       "full_name": "Kabir Chowdhury",
       "email": "kabir@dhakahomes.com",
       "phone": "01711223344",
-      "role": "landlord"
+      "role": "landlord",
+      "subscription_plan": "Pro Landlord",
+      "plan_updated_at": "2026-11-24T09:31:57.682Z"
     },
     {
       "id": 2,
@@ -34,6 +36,15 @@
       "email": "admin@neerthikana.com",
       "phone": "01700000000",
       "role": "admin"
+    },
+    {
+      "id": 6,
+      "full_name": "User 8877",
+      "phone": "01711998877",
+      "email": "01711998877@neerthikana.com",
+      "role": "tenant",
+      "subscription_plan": "Free Starter",
+      "created_at": "2026-11-24T09:29:30.235Z"
     }
   ],
   "properties": [
@@ -62,7 +73,9 @@
       "available_from": "2026-12-01",
       "created_at": "2026-11-24T05:58:13.891Z",
       "latitude": 23.8031,
-      "longitude": 90.3671
+      "longitude": 90.3671,
+      "is_featured": 1,
+      "promoted_at": "2026-11-24T09:31:57.673Z"
     },
     {
       "id": 2,
@@ -112,7 +125,7 @@
       "electricity_type": "prepaid",
       "generator_backup": "partial",
       "bachelor_allowed": 0,
-      "status": "rented",
+      "status": "available",
       "available_from": "2026-12-01",
       "created_at": "2026-11-24T03:58:13.892Z",
       "latitude": 23.7357,
@@ -5142,6 +5155,244 @@
       "rating": 5,
       "review_text": "Very calm residential atmosphere in Sylhet Kumarpara. Water from deep tubewell is very sweet. Landlord is wonderful.",
       "created_at": "2026-11-20T16:45:00.000Z"
+    }
+  ],
+  "dmp_forms": [
+    {
+      "id": 3,
+      "ref_code": "DMP-CIMS-2026-0003",
+      "tenant_name": "Test Tenant Rahim",
+      "father_name": "Father Rafiq",
+      "mother_name": "Mother Rokeya",
+      "dob": "1995-01-01",
+      "marital_status": "Married",
+      "religion": "Islam",
+      "nid_number": "19951234567890123",
+      "passport_number": "",
+      "phone": "01799887766",
+      "email": "",
+      "occupation": "",
+      "workplace_address": "",
+      "permanent_address": {
+        "village_road": "Test Village",
+        "post_office": "Test Post",
+        "thana": "Sadar",
+        "district": "Bogura"
+      },
+      "rented_address": {
+        "flat_floor": "Flat 3A",
+        "holding_no": "House 12",
+        "road_block": "Road 5",
+        "thana": "Mirpur",
+        "district": "Dhaka",
+        "landlord_name": "Karim Ullah",
+        "landlord_phone": "01711223344"
+      },
+      "emergency_contact": {
+        "name": "",
+        "relation": "",
+        "address": "",
+        "phone": ""
+      },
+      "family_members": [
+        {
+          "name": "Nusrat Test",
+          "age": "26",
+          "relation": "Wife",
+          "occupation": "Teacher",
+          "phone": "01712000000"
+        }
+      ],
+      "housemaid": {
+        "name": "",
+        "nid": "",
+        "phone": "",
+        "address": ""
+      },
+      "driver": {
+        "name": "",
+        "nid": "",
+        "phone": "",
+        "license": ""
+      },
+      "previous_landlord": {
+        "name": "",
+        "phone": "",
+        "address": ""
+      },
+      "created_at": "2026-11-24T09:31:57.668Z"
+    },
+    {
+      "id": 2,
+      "ref_code": "DMP-CIMS-2026-0002",
+      "tenant_name": "Test Tenant Rahim",
+      "father_name": "Father Rafiq",
+      "mother_name": "Mother Rokeya",
+      "dob": "1995-01-01",
+      "marital_status": "Married",
+      "religion": "Islam",
+      "nid_number": "19951234567890123",
+      "passport_number": "",
+      "phone": "01799887766",
+      "email": "",
+      "occupation": "",
+      "workplace_address": "",
+      "permanent_address": {
+        "village_road": "Test Village",
+        "post_office": "Test Post",
+        "thana": "Sadar",
+        "district": "Bogura"
+      },
+      "rented_address": {
+        "flat_floor": "Flat 3A",
+        "holding_no": "House 12",
+        "road_block": "Road 5",
+        "thana": "Mirpur",
+        "district": "Dhaka",
+        "landlord_name": "Karim Ullah",
+        "landlord_phone": "01711223344"
+      },
+      "emergency_contact": {
+        "name": "",
+        "relation": "",
+        "address": "",
+        "phone": ""
+      },
+      "family_members": [
+        {
+          "name": "Nusrat Test",
+          "age": "26",
+          "relation": "Wife",
+          "occupation": "Teacher",
+          "phone": "01712000000"
+        }
+      ],
+      "housemaid": {
+        "name": "",
+        "nid": "",
+        "phone": "",
+        "address": ""
+      },
+      "driver": {
+        "name": "",
+        "nid": "",
+        "phone": "",
+        "license": ""
+      },
+      "previous_landlord": {
+        "name": "",
+        "phone": "",
+        "address": ""
+      },
+      "created_at": "2026-11-24T09:30:49.199Z"
+    },
+    {
+      "id": 1,
+      "ref_code": "DMP-CIMS-2026-0001",
+      "tenant_name": "Test Tenant Rahim",
+      "father_name": "Father Rafiq",
+      "mother_name": "Mother Rokeya",
+      "dob": "1995-01-01",
+      "marital_status": "Married",
+      "religion": "Islam",
+      "nid_number": "19951234567890123",
+      "passport_number": "",
+      "phone": "01799887766",
+      "email": "",
+      "occupation": "",
+      "workplace_address": "",
+      "permanent_address": {
+        "village_road": "Test Village",
+        "post_office": "Test Post",
+        "thana": "Sadar",
+        "district": "Bogura"
+      },
+      "rented_address": {
+        "flat_floor": "Flat 3A",
+        "holding_no": "House 12",
+        "road_block": "Road 5",
+        "thana": "Mirpur",
+        "district": "Dhaka",
+        "landlord_name": "Karim Ullah",
+        "landlord_phone": "01711223344"
+      },
+      "emergency_contact": {
+        "name": "",
+        "relation": "",
+        "address": "",
+        "phone": ""
+      },
+      "family_members": [
+        {
+          "name": "Nusrat Test",
+          "age": "26",
+          "relation": "Wife",
+          "occupation": "Teacher",
+          "phone": "01712000000"
+        }
+      ],
+      "housemaid": {
+        "name": "",
+        "nid": "",
+        "phone": "",
+        "address": ""
+      },
+      "driver": {
+        "name": "",
+        "nid": "",
+        "phone": "",
+        "license": ""
+      },
+      "previous_landlord": {
+        "name": "",
+        "phone": "",
+        "address": ""
+      },
+      "created_at": "2026-11-24T09:29:30.226Z"
+    }
+  ],
+  "payments": [
+    {
+      "id": 3,
+      "trx_id": "BKHIHFI8JM",
+      "property_id": 1,
+      "package_name": "Featured Listing Promotion (14 Days)",
+      "amount": 499,
+      "payment_method": "bkash",
+      "account_number": "01711223344",
+      "customer_name": "Valued Landlord",
+      "customer_phone": "01711223344",
+      "status": "completed",
+      "demo_mode": true,
+      "created_at": "2026-11-24T09:31:57.673Z"
+    },
+    {
+      "id": 2,
+      "trx_id": "BKHV252IB3",
+      "property_id": 1,
+      "package_name": "Featured Listing Promotion (14 Days)",
+      "amount": 499,
+      "payment_method": "bkash",
+      "account_number": "01711223344",
+      "customer_name": "Valued Landlord",
+      "customer_phone": "01711223344",
+      "status": "completed",
+      "demo_mode": true,
+      "created_at": "2026-11-24T09:30:49.204Z"
+    },
+    {
+      "id": 1,
+      "trx_id": "BKHETQUTG7",
+      "property_id": 1,
+      "package_name": "Featured Listing Promotion (14 Days)",
+      "amount": 499,
+      "payment_method": "bkash",
+      "account_number": "01711223344",
+      "customer_name": "Valued Landlord",
+      "customer_phone": "01711223344",
+      "status": "completed",
+      "demo_mode": true,
+      "created_at": "2026-11-24T09:29:30.231Z"
     }
   ]
 }

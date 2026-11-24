@@ -1,0 +1,104 @@
+/**
+ * NeerThikana - Demo Phone OTP Login Styles
+ */
+
+.auth-wrapper {
+  max-width: 480px;
+  margin: 40px auto;
+  padding: 0 16px;
+}
+
+.auth-card {
+  background: #ffffff;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  padding: 36px 32px;
+  box-shadow: var(--shadow-md);
+}
+
+.auth-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  background: #ecfdf5;
+  color: #065f46;
+  border: 1px solid #a7f3d0;
+  font-size: 0.78rem;
+  font-weight: 750;
+  padding: 3px 10px;
+  border-radius: 20px;
+  margin-bottom: 12px;
+}
+
+.otp-screen-box {
+  background: #eff6ff;
+  border: 1.5px dashed #3b82f6;
+  border-radius: var(--radius-sm);
+  padding: 16px;
+  margin: 18px 0;
+  text-align: center;
+}
+
+.otp-screen-code {
+  font-size: 2.2rem;
+  font-family: monospace;
+  font-weight: 900;
+  letter-spacing: 6px;
+  color: #1d4ed8;
+  margin: 8px 0;
+}
+
+.otp-input-group {
+  display: flex;
+  justify-content: center;
+  gap: 8px;
+  margin: 20px 0;
+}
+
+.otp-digit {
+  width: 48px;
+  height: 54px;
+  font-size: 1.6rem;
+  font-weight: 800;
+  text-align: center;
+  border: 2px solid #cbd5e1;
+  border-radius: var(--radius-sm);
+  transition: all 0.15s ease;
+  font-family: monospace;
+}
+
+.otp-digit:focus {
+  border-color: var(--color-primary);
+  outline: none;
+  box-shadow: 0 0 0 3px rgba(15, 81, 50, 0.15);
+}
+
+.role-radio-group {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+  margin-top: 6px;
+}
+
+.role-radio-label {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 14px;
+  border: 1.5px solid #cbd5e1;
+  border-radius: var(--radius-sm);
+  cursor: pointer;
+  font-size: 0.88rem;
+  font-weight: 600;
+  transition: all 0.15s;
+}
+
+.role-radio-label:hover {
+  border-color: var(--color-primary);
+}
+
+.role-radio-label.active {
+  border-color: var(--color-primary);
+  background: var(--color-accent-subtle);
+  color: var(--color-primary);
+}

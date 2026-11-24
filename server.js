@@ -17,6 +17,10 @@ const leasesRouter = require('./routes/leases');
 const calculatorRouter = require('./routes/calculator');
 const reviewsRouter = require('./routes/reviews');
 const adminRouter = require('./routes/admin');
+const dmpRouter = require('./routes/dmp');
+const paymentsRouter = require('./routes/payments');
+const authRouter = require('./routes/auth');
+const subscriptionsRouter = require('./routes/subscriptions');
 
 const app = express();
 const PORT = process.env.PORT || 3000;
@@ -38,6 +42,10 @@ app.use('/api/leases', leasesRouter);
 app.use('/api/calculator', calculatorRouter);
 app.use('/api/reviews', reviewsRouter);
 app.use('/api/admin', adminRouter);
+app.use('/api/dmp', dmpRouter);
+app.use('/api/payments', paymentsRouter);
+app.use('/api/auth', authRouter);
+app.use('/api/subscriptions', subscriptionsRouter);
 
 // Health check & DB mode status
 app.get('/api/health', (req, res) => {
@@ -98,6 +106,30 @@ app.get('/map', (req, res) => {
 
 app.get('/admin', (req, res) => {
   res.sendFile(path.join(__dirname, 'public', 'admin.html'));
+});
+
+app.get('/dmp-form', (req, res) => {
+  res.sendFile(path.join(__dirname, 'public', 'dmp-form.html'));
+});
+
+app.get('/dmp-view', (req, res) => {
+  res.sendFile(path.join(__dirname, 'public', 'dmp-view.html'));
+});
+
+app.get('/checkout', (req, res) => {
+  res.sendFile(path.join(__dirname, 'public', 'checkout.html'));
+});
+
+app.get('/payment-success', (req, res) => {
+  res.sendFile(path.join(__dirname, 'public', 'payment-success.html'));
+});
+
+app.get('/login', (req, res) => {
+  res.sendFile(path.join(__dirname, 'public', 'login.html'));
+});
+
+app.get('/pricing', (req, res) => {
+  res.sendFile(path.join(__dirname, 'public', 'pricing.html'));
 });
 
 // Start Server and Initialize Database

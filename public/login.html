@@ -1,0 +1,173 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>OTP Phone Login - NeerThikana</title>
+  <meta name="description" content="Passwordless mobile phone OTP login for tenants and landlords across Bangladesh." />
+  
+  <link rel="stylesheet" href="css/style.css" />
+  <link rel="stylesheet" href="css/features.css" />
+  <link rel="stylesheet" href="css/auth.css" />
+</head>
+<body style="background: #f8fafc; min-height: 100vh; display: flex; flex-direction: column;">
+
+  <!-- Site Header -->
+  <header class="site-header">
+    <div class="container nav-wrapper">
+      <a href="/" class="brand" aria-label="NeerThikana Home">
+        <div class="brand-icon">🏡</div>
+        <div>
+          <span class="brand-title">Neer<span>Thikana</span></span>
+          <span class="brand-sub">Smart Rental Bangladesh</span>
+        </div>
+      </a>
+
+      <button class="mobile-toggle" id="mobile-toggle" aria-label="Toggle Navigation Menu">☰</button>
+
+      <nav>
+        <ul class="nav-menu" id="nav-menu">
+          <li><a href="/">Home</a></li>
+          <li><a href="/search"><span>🔍</span> Explore</a></li>
+          <li><a href="/map"><span>🗺️</span> Map View</a></li>
+          <li><a href="/messages"><span>💬</span> Messages</a></li>
+          <li><a href="/appointments"><span>📅</span> Visits</a></li>
+          <li><a href="/leases"><span>📄</span> Leases</a></li>
+          <li><a href="/calculator"><span>🧮</span> Split Calc</a></li>
+          <li><a href="/dmp-form"><span>👮</span> DMP Form</a></li>
+          <li><a href="/pricing"><span>💎</span> Pricing</a></li>
+          <li><a href="/admin"><span>⚙️</span> Admin</a></li>
+          <li><a href="/login" class="active" id="nav-login-btn"><span>🔑</span> Login</a></li>
+          <li><a href="/inventory" class="nav-inventory-btn"><span>📋</span> Inventory</a></li>
+        </ul>
+      </nav>
+    </div>
+  </header>
+
+  <!-- Main Auth Container -->
+  <main class="auth-wrapper" style="flex: 1;">
+    
+    <!-- State 1: Already Signed In Box -->
+    <div id="already-logged-card" class="auth-card" style="display: none; text-align: center;">
+      <div style="font-size: 2.5rem; margin-bottom: 8px;">👤</div>
+      <h2 style="font-size: 1.4rem; font-weight: 850; color: #0f172a; margin-bottom: 4px;">Welcome Back!</h2>
+      <div id="user-display-name" style="font-weight: 750; color: var(--color-primary); font-size: 1.1rem; margin-bottom: 4px;">Rahimul Islam</div>
+      <div id="user-display-phone" style="color: #64748b; font-size: 0.9rem; margin-bottom: 12px;">01671998877</div>
+      
+      <div style="background: #f1f5f9; padding: 12px; border-radius: var(--radius-sm); margin-bottom: 20px; text-align: left; font-size: 0.85rem;">
+        <div style="display: flex; justify-content: space-between; margin-bottom: 4px;">
+          <span>Account Role:</span> <strong id="user-display-role" style="text-transform: capitalize;">Tenant</strong>
+        </div>
+        <div style="display: flex; justify-content: space-between;">
+          <span>Subscription Plan:</span> <strong id="user-display-plan" style="color: #059669;">Free Starter</strong>
+        </div>
+      </div>
+
+      <div style="display: flex; gap: 10px; justify-content: center;">
+        <a href="/inventory" class="btn btn-primary" style="padding: 10px 18px;"><span>📋</span> My Listings</a>
+        <button id="logout-btn" class="btn btn-secondary" style="padding: 10px 18px;">Sign Out</button>
+      </div>
+    </div>
+
+    <!-- State 2: Login / Verification Card -->
+    <div id="login-card" class="auth-card">
+      
+      <div class="auth-badge">
+        <span>🔒 Demo OTP Login</span> &bull; <span>Passwordless</span>
+      </div>
+
+      <h1 style="font-size: 1.55rem; font-weight: 850; color: var(--color-primary); margin: 0 0 6px 0;">
+        Sign In with Mobile OTP
+      </h1>
+      <p style="color: var(--color-text-muted); font-size: 0.88rem; margin-bottom: 20px;">
+        Fast & secure login for Bangladesh tenants and landlords.
+      </p>
+
+      <!-- Step 1 Form: Enter Phone Number -->
+      <form id="step1-form">
+        <div style="margin-bottom: 16px;">
+          <label class="form-label" for="phone-input">Mobile Phone Number (মোবাইল নম্বর) *</label>
+          <div style="position: relative;">
+            <input type="tel" id="phone-input" class="form-control" placeholder="01711223344" required value="01711223344" style="font-size: 1.05rem; letter-spacing: 0.5px; font-weight: 600;" />
+          </div>
+          <small style="color: #64748b; font-size: 0.78rem;">Enter any 11-digit Bangladeshi mobile number</small>
+        </div>
+
+        <div style="margin-bottom: 20px;">
+          <label class="form-label">I am signing in as:</label>
+          <div class="role-radio-group">
+            <label class="role-radio-label active" id="label-role-tenant">
+              <input type="radio" name="auth_role" value="tenant" checked style="accent-color: var(--color-primary);" />
+              <span>👤 Tenant (ভাড়াটিয়া)</span>
+            </label>
+            <label class="role-radio-label" id="label-role-landlord">
+              <input type="radio" name="auth_role" value="landlord" style="accent-color: var(--color-primary);" />
+              <span>🏡 Landlord (মালিক)</span>
+            </label>
+          </div>
+        </div>
+
+        <button type="submit" id="send-otp-btn" class="btn btn-primary" style="width: 100%; padding: 12px; font-size: 1rem; font-weight: 750;">
+          <span>📲</span> Send 6-Digit Demo OTP
+        </button>
+      </form>
+
+      <!-- Step 2 Form: Enter Received OTP -->
+      <form id="step2-form" style="display: none;">
+        <div style="background: #f8fafc; border: 1px solid #e2e8f0; border-radius: var(--radius-sm); padding: 10px 14px; margin-bottom: 16px; font-size: 0.85rem; display: flex; justify-content: space-between; align-items: center;">
+          <span>Code sent to <strong id="step2-phone-label">01711223344</strong></span>
+          <button type="button" id="edit-phone-btn" style="background: none; border: none; color: #2563eb; font-size: 0.8rem; cursor: pointer; text-decoration: underline;">Change</button>
+        </div>
+
+        <!-- Prominently Shown Demo OTP Code Banner -->
+        <div class="otp-screen-box">
+          <div style="font-size: 0.8rem; color: #1e40af; font-weight: 750;">
+            🔔 DEMO OTP CODE (SMS গেটওয়ে বিহীন ডেমো কোড):
+          </div>
+          <div class="otp-screen-code" id="demo-code-display">123456</div>
+          <button type="button" id="autofill-otp-btn" class="btn btn-outline" style="font-size: 0.78rem; padding: 4px 12px; background: #ffffff; color: #1d4ed8; border-color: #93c5fd;">
+            <span>⚡</span> One-Click Auto-Fill Code
+          </button>
+        </div>
+
+        <div style="margin-bottom: 14px;">
+          <label class="form-label" style="text-align: center; display: block;">Enter 6-Digit Verification Code</label>
+          <div class="otp-input-group">
+            <input type="text" class="otp-digit" maxlength="1" id="d1" autofocus />
+            <input type="text" class="otp-digit" maxlength="1" id="d2" />
+            <input type="text" class="otp-digit" maxlength="1" id="d3" />
+            <input type="text" class="otp-digit" maxlength="1" id="d4" />
+            <input type="text" class="otp-digit" maxlength="1" id="d5" />
+            <input type="text" class="otp-digit" maxlength="1" id="d6" />
+          </div>
+        </div>
+
+        <button type="submit" id="verify-otp-btn" class="btn btn-primary" style="width: 100%; padding: 12px; font-size: 1rem; font-weight: 750;">
+          <span>✅</span> Verify & Sign In
+        </button>
+
+        <div style="text-align: center; margin-top: 14px;">
+          <button type="button" id="resend-btn" style="background: none; border: none; font-size: 0.82rem; color: #64748b; cursor: pointer;">
+            Didn't receive code? <strong style="color: var(--color-primary);">Generate New Demo Code</strong>
+          </button>
+        </div>
+      </form>
+
+      <div id="auth-alert" style="display: none; padding: 10px 14px; border-radius: var(--radius-sm); margin-top: 16px; font-size: 0.85rem; font-weight: 600;"></div>
+
+    </div>
+
+  </main>
+
+  <!-- Site Footer -->
+  <footer class="site-footer">
+    <div class="footer-bottom">
+      <div class="container">
+        &copy; 2026 NeerThikana (নীরঠিকানা). Passwordless Bangladesh Mobile OTP Authentication.
+      </div>
+    </div>
+  </footer>
+
+  <script src="js/login.js"></script>
+</body>
+</html>

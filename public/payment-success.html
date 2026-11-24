@@ -1,0 +1,122 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Payment Successful - NeerThikana</title>
+  <meta name="description" content="Official Bangladesh digital payment transaction receipt." />
+  
+  <link rel="stylesheet" href="css/style.css" />
+  <link rel="stylesheet" href="css/features.css" />
+  <link rel="stylesheet" href="css/checkout.css" />
+</head>
+<body style="background: #f8fafc; min-height: 100vh; display: flex; flex-direction: column;">
+
+  <!-- Site Header -->
+  <header class="site-header">
+    <div class="container nav-wrapper">
+      <a href="/" class="brand" aria-label="NeerThikana Home">
+        <div class="brand-icon">🏡</div>
+        <div>
+          <span class="brand-title">Neer<span>Thikana</span></span>
+          <span class="brand-sub">Smart Rental Bangladesh</span>
+        </div>
+      </a>
+
+      <nav>
+        <ul class="nav-menu" id="nav-menu">
+          <li><a href="/">Home</a></li>
+          <li><a href="/search"><span>🔍</span> Explore</a></li>
+          <li><a href="/map"><span>🗺️</span> Map View</a></li>
+          <li><a href="/messages"><span>💬</span> Messages</a></li>
+          <li><a href="/appointments"><span>📅</span> Visits</a></li>
+          <li><a href="/leases"><span>📄</span> Leases</a></li>
+          <li><a href="/calculator"><span>🧮</span> Split Calc</a></li>
+          <li><a href="/dmp-form"><span>👮</span> DMP Form</a></li>
+          <li><a href="/pricing" class="active"><span>💎</span> Pricing</a></li>
+          <li><a href="/admin"><span>⚙️</span> Admin</a></li>
+          <li><a href="/login" id="nav-login-btn"><span>🔑</span> Login</a></li>
+          <li><a href="/inventory" class="nav-inventory-btn"><span>📋</span> Inventory</a></li>
+        </ul>
+      </nav>
+    </div>
+  </header>
+
+  <!-- Success Content -->
+  <main class="container" style="flex: 1; padding: 40px 20px 80px 20px;">
+    
+    <div class="receipt-card">
+      <div class="receipt-icon-success">✓</div>
+      
+      <div style="display: inline-block; background: #fef3c7; border: 1px solid #f59e0b; color: #92400e; font-size: 0.75rem; font-weight: 800; padding: 3px 10px; border-radius: 12px; margin-bottom: 12px;">
+        🛡️ DEMO PAYMENT RECEIPT
+      </div>
+
+      <h1 style="font-size: 1.7rem; font-weight: 850; color: #0f172a; margin-bottom: 6px;">
+        Payment Received Successfully!
+      </h1>
+      <p style="color: #64748b; font-size: 0.95rem; margin-bottom: 24px;">
+        Your listing has been promoted and featured status is active nationwide.
+      </p>
+
+      <!-- Receipt Data Table -->
+      <div style="background: #f8fafc; border: 1px solid #e2e8f0; border-radius: var(--radius-sm); padding: 18px; text-align: left; margin-bottom: 24px;">
+        <div style="display: flex; justify-content: space-between; padding: 6px 0; border-bottom: 1px solid #e2e8f0; font-size: 0.88rem;">
+          <span style="color: #64748b;">Transaction ID:</span>
+          <strong id="receipt-trx" style="color: var(--color-primary); font-family: monospace; font-size: 1rem;">BKH7X9ABC</strong>
+        </div>
+        <div style="display: flex; justify-content: space-between; padding: 6px 0; border-bottom: 1px solid #e2e8f0; font-size: 0.88rem;">
+          <span style="color: #64748b;">Amount Paid:</span>
+          <strong id="receipt-amount" style="color: #059669; font-size: 1.05rem;">৳499 BDT</strong>
+        </div>
+        <div style="display: flex; justify-content: space-between; padding: 6px 0; border-bottom: 1px solid #e2e8f0; font-size: 0.88rem;">
+          <span style="color: #64748b;">Payment Method:</span>
+          <span id="receipt-method" style="font-weight: 700; text-transform: uppercase;">BKASH</span>
+        </div>
+        <div style="display: flex; justify-content: space-between; padding: 6px 0; border-bottom: 1px solid #e2e8f0; font-size: 0.88rem;">
+          <span style="color: #64748b;">Status:</span>
+          <span style="color: #15803d; font-weight: 800; background: #dcfce7; padding: 2px 8px; border-radius: 10px; font-size: 0.78rem;">COMPLETED</span>
+        </div>
+        <div style="display: flex; justify-content: space-between; padding: 6px 0; font-size: 0.88rem;">
+          <span style="color: #64748b;">Date & Time:</span>
+          <span id="receipt-date">2026-11-24 15:30 BST</span>
+        </div>
+      </div>
+
+      <!-- Action Buttons -->
+      <div style="display: flex; gap: 12px; justify-content: center; flex-wrap: wrap;">
+        <a href="/" class="btn btn-primary" style="padding: 10px 22px;">
+          <span>🏡</span> Go to Homepage
+        </a>
+        <a href="/search" class="btn btn-secondary" style="padding: 10px 22px;">
+          <span>🔍</span> View Promoted Search
+        </a>
+        <button onclick="window.print()" class="btn btn-outline" style="padding: 10px 20px;">
+          <span>🖨️</span> Print Receipt
+        </button>
+      </div>
+
+    </div>
+
+  </main>
+
+  <!-- Site Footer -->
+  <footer class="site-footer">
+    <div class="footer-bottom">
+      <div class="container">
+        &copy; 2026 NeerThikana (নীরঠিকানা). Verified Bangladesh Renting Platform.
+      </div>
+    </div>
+  </footer>
+
+  <script>
+    document.addEventListener('DOMContentLoaded', () => {
+      const p = new URLSearchParams(window.location.search);
+      if (p.get('trx_id')) document.getElementById('receipt-trx').textContent = p.get('trx_id');
+      if (p.get('amount')) document.getElementById('receipt-amount').textContent = '৳' + p.get('amount') + ' BDT';
+      if (p.get('method')) document.getElementById('receipt-method').textContent = p.get('method').toUpperCase();
+      document.getElementById('receipt-date').textContent = new Date().toLocaleString('en-US', { timeZone: 'Asia/Dhaka' }) + ' BST';
+    });
+  </script>
+</body>
+</html>

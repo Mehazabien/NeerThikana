@@ -1,0 +1,300 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Demo Payment Checkout - NeerThikana</title>
+  <meta name="description" content="Simulated Bangladesh payment gateway for listing promotion and landlord subscriptions via bKash, Nagad, and Card." />
+  
+  <link rel="stylesheet" href="css/style.css" />
+  <link rel="stylesheet" href="css/features.css" />
+  <link rel="stylesheet" href="css/checkout.css" />
+</head>
+<body>
+
+  <!-- Site Header -->
+  <header class="site-header">
+    <div class="container nav-wrapper">
+      <a href="/" class="brand" aria-label="NeerThikana Home">
+        <div class="brand-icon">🏡</div>
+        <div>
+          <span class="brand-title">Neer<span>Thikana</span></span>
+          <span class="brand-sub">Smart Rental Bangladesh</span>
+        </div>
+      </a>
+
+      <button class="mobile-toggle" id="mobile-toggle" aria-label="Toggle Navigation Menu">☰</button>
+
+      <nav>
+        <ul class="nav-menu" id="nav-menu">
+          <li><a href="/">Home</a></li>
+          <li><a href="/search"><span>🔍</span> Explore</a></li>
+          <li><a href="/map"><span>🗺️</span> Map View</a></li>
+          <li><a href="/messages"><span>💬</span> Messages</a></li>
+          <li><a href="/appointments"><span>📅</span> Visits</a></li>
+          <li><a href="/leases"><span>📄</span> Leases</a></li>
+          <li><a href="/calculator"><span>🧮</span> Split Calc</a></li>
+          <li><a href="/dmp-form"><span>👮</span> DMP Form</a></li>
+          <li><a href="/pricing" class="active"><span>💎</span> Pricing</a></li>
+          <li><a href="/admin"><span>⚙️</span> Admin</a></li>
+          <li><a href="/login" id="nav-login-btn"><span>🔑</span> Login</a></li>
+          <li><a href="/inventory" class="nav-inventory-btn"><span>📋</span> Inventory</a></li>
+        </ul>
+      </nav>
+    </div>
+  </header>
+
+  <!-- Main Checkout Container -->
+  <main class="container" style="padding: 36px 20px 80px 20px;">
+    
+    <!-- Explicit Demo Mode Banner -->
+    <div class="demo-banner">
+      <div class="demo-banner-icon">🛡️</div>
+      <div class="demo-banner-text">
+        <strong>DEMO PAYMENT GATEWAY (পরীক্ষামূলক পেমেন্ট গেটওয়ে)</strong>
+        <span>This is a simulated sandbox checkout. No real financial account, credit card, or live bKash/Nagad money is charged.</span>
+      </div>
+    </div>
+
+    <div style="margin-bottom: 24px;">
+      <h1 style="font-size: 1.85rem; font-weight: 850; color: var(--color-primary); margin: 0;">
+        Listing Promotion & Checkout (লিস্টিং প্রমোশন ও পেমেন্ট)
+      </h1>
+      <p style="color: var(--color-text-muted); font-size: 0.95rem; margin-top: 4px;">
+        Feature your rental home at the top of search & map results nationwide with instant simulated payment.
+      </p>
+    </div>
+
+    <!-- 2-Column Checkout Layout -->
+    <div class="checkout-grid">
+      
+      <!-- Left Column: Options & Payment Form -->
+      <div>
+        
+        <!-- Step 1: Promotion Package Selection -->
+        <div class="card" style="padding: 24px; margin-bottom: 24px; background: #fff; border: 1px solid var(--color-border); border-radius: var(--radius-md);">
+          <h3 style="font-size: 1.05rem; font-weight: 750; color: #1e293b; margin-bottom: 14px; display: flex; align-items: center; gap: 8px;">
+            <span>1️⃣</span> <span>Select Promotion Package</span>
+          </h3>
+
+          <div style="display: flex; flex-direction: column; gap: 10px;">
+            <label class="package-option" style="display: flex; align-items: center; justify-content: space-between; padding: 14px 16px; border: 1.5px solid #cbd5e1; border-radius: var(--radius-sm); cursor: pointer; transition: 0.15s;">
+              <div style="display: flex; align-items: center; gap: 12px;">
+                <input type="radio" name="pkg_choice" value="499" data-name="Featured Listing Badge (14 Days)" checked />
+                <div>
+                  <div style="font-weight: 750; font-size: 0.95rem; color: #0f172a;">⭐ Featured Listing Badge (14 Days)</div>
+                  <div style="font-size: 0.8rem; color: #64748b;">Top badge on search cards & map pin highlight</div>
+                </div>
+              </div>
+              <div style="font-weight: 800; color: #059669; font-size: 1.1rem;">৳499</div>
+            </label>
+
+            <label class="package-option" style="display: flex; align-items: center; justify-content: space-between; padding: 14px 16px; border: 1.5px solid #cbd5e1; border-radius: var(--radius-sm); cursor: pointer; transition: 0.15s;">
+              <div style="display: flex; align-items: center; gap: 12px;">
+                <input type="radio" name="pkg_choice" value="899" data-name="Homepage Banner Placement (30 Days)" />
+                <div>
+                  <div style="font-weight: 750; font-size: 0.95rem; color: #0f172a;">🚀 Homepage Banner Placement (30 Days)</div>
+                  <div style="font-size: 0.8rem; color: #64748b;">Maximum tenant views & priority inquiry lead alerts</div>
+                </div>
+              </div>
+              <div style="font-weight: 800; color: #059669; font-size: 1.1rem;">৳899</div>
+            </label>
+
+            <label class="package-option" style="display: flex; align-items: center; justify-content: space-between; padding: 14px 16px; border: 1.5px solid #cbd5e1; border-radius: var(--radius-sm); cursor: pointer; transition: 0.15s;">
+              <div style="display: flex; align-items: center; gap: 12px;">
+                <input type="radio" name="pkg_choice" value="999" data-name="Pro Landlord Monthly Subscription" />
+                <div>
+                  <div style="font-weight: 750; font-size: 0.95rem; color: #0f172a;">💎 Pro Landlord Monthly Subscription</div>
+                  <div style="font-size: 0.8rem; color: #64748b;">Up to 10 active listings, 3 featured promotions included</div>
+                </div>
+              </div>
+              <div style="font-weight: 800; color: #059669; font-size: 1.1rem;">৳999</div>
+            </label>
+          </div>
+
+          <!-- Select which home to promote -->
+          <div style="margin-top: 18px;">
+            <label class="form-label" for="property-select">Choose Property to Promote:</label>
+            <select id="property-select" class="form-control">
+              <option value="1">Modern 3BHK Family Flat in Bashundhara R/A, Dhaka</option>
+              <option value="2">Luxury 4-Bed Duplex in Dhanmondi Road 27, Dhaka</option>
+              <option value="5">Cozy Bachelor Studio in Mirpur-10, Dhaka</option>
+              <option value="21">Spacious Hillside Family Flat in Nasirabad, Chattogram</option>
+              <option value="31">Riverview 3BHK Apartment in Boyra, Khulna</option>
+            </select>
+          </div>
+        </div>
+
+        <!-- Step 2: Payment Method Tabs -->
+        <h3 style="font-size: 1.05rem; font-weight: 750; color: #1e293b; margin-bottom: 12px; display: flex; align-items: center; gap: 8px;">
+          <span>2️⃣</span> <span>Select Payment Method (পেমেন্ট মাধ্যম বেছে নিন)</span>
+        </h3>
+
+        <div class="payment-methods">
+          <div class="method-card active bkash" data-method="bkash">
+            <div class="method-logo">📱</div>
+            <div class="method-title" style="color: #e2136e;">bKash</div>
+            <div class="method-badge badge-bkash">Popular</div>
+          </div>
+
+          <div class="method-card nagad" data-method="nagad">
+            <div class="method-logo">⚡</div>
+            <div class="method-title" style="color: #f7941d;">Nagad</div>
+            <div class="method-badge badge-nagad">Post Office</div>
+          </div>
+
+          <div class="method-card card" data-method="card">
+            <div class="method-logo">💳</div>
+            <div class="method-title" style="color: #2563eb;">Card / Bank</div>
+            <div class="method-badge badge-card">Visa &bull; MC</div>
+          </div>
+        </div>
+
+        <!-- Step 3: Payment Forms -->
+        <!-- bKash Demo Box -->
+        <div class="payment-box active" id="box-bkash">
+          <div style="display: flex; align-items: center; gap: 10px; margin-bottom: 16px;">
+            <div style="background: #e2136e; color: #fff; font-weight: 900; padding: 4px 10px; border-radius: 4px; font-size: 0.9rem;">
+              bKash
+            </div>
+            <span style="font-size: 0.88rem; color: #64748b;">Merchant Checkout (Demo Simulation)</span>
+          </div>
+
+          <div style="display: flex; flex-direction: column; gap: 12px;">
+            <div>
+              <label class="form-label">bKash Account Number (বিকাশ একাউন্ট নম্বর)</label>
+              <input type="tel" id="bkash-number" class="form-control" value="01711223344" placeholder="01XXXXXXXXX" />
+              <small style="color: #64748b; font-size: 0.78rem;">Demo hint: You can use any 11-digit mobile number</small>
+            </div>
+
+            <div>
+              <label class="form-label">Demo PIN (যেকোনো ৫ ডিজিট পিন)</label>
+              <input type="password" id="bkash-pin" class="form-control" value="12345" maxlength="5" placeholder="12345" />
+              <small style="color: #059669; font-size: 0.78rem;">💡 Demo mode: enter 12345 or any test PIN</small>
+            </div>
+          </div>
+        </div>
+
+        <!-- Nagad Demo Box -->
+        <div class="payment-box" id="box-nagad">
+          <div style="display: flex; align-items: center; gap: 10px; margin-bottom: 16px;">
+            <div style="background: #f7941d; color: #fff; font-weight: 900; padding: 4px 10px; border-radius: 4px; font-size: 0.9rem;">
+              Nagad
+            </div>
+            <span style="font-size: 0.88rem; color: #64748b;">Online Payment (Demo Simulation)</span>
+          </div>
+
+          <div style="display: flex; flex-direction: column; gap: 12px;">
+            <div>
+              <label class="form-label">Nagad Account Number (নগদ একাউন্ট নম্বর)</label>
+              <input type="tel" id="nagad-number" class="form-control" value="01811223344" placeholder="01XXXXXXXXX" />
+            </div>
+
+            <div>
+              <label class="form-label">Demo PIN (যেকোনো ৪ ডিজিট পিন)</label>
+              <input type="password" id="nagad-pin" class="form-control" value="1234" maxlength="4" placeholder="1234" />
+              <small style="color: #059669; font-size: 0.78rem;">💡 Demo mode: enter 1234 or any test PIN</small>
+            </div>
+          </div>
+        </div>
+
+        <!-- Card Demo Box -->
+        <div class="payment-box" id="box-card">
+          <div style="display: flex; align-items: center; gap: 10px; margin-bottom: 16px;">
+            <div style="background: #2563eb; color: #fff; font-weight: 900; padding: 4px 10px; border-radius: 4px; font-size: 0.9rem;">
+              Visa / MC
+            </div>
+            <span style="font-size: 0.88rem; color: #64748b;">Debit & Credit Card (Demo Gateway)</span>
+          </div>
+
+          <div style="display: flex; flex-direction: column; gap: 12px;">
+            <div>
+              <label class="form-label">Card Number</label>
+              <input type="text" id="card-number" class="form-control" value="4242 •••• •••• 4242" />
+            </div>
+
+            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 12px;">
+              <div>
+                <label class="form-label">Expiry Date</label>
+                <input type="text" id="card-exp" class="form-control" value="12/28" />
+              </div>
+              <div>
+                <label class="form-label">CVV</label>
+                <input type="password" id="card-cvv" class="form-control" value="888" maxlength="3" />
+              </div>
+            </div>
+          </div>
+        </div>
+
+      </div>
+
+      <!-- Right Column: Order Summary & Trigger -->
+      <div>
+        <div class="summary-card">
+          <h3 style="font-size: 1.15rem; font-weight: 800; color: #0f172a; border-bottom: 1px solid #e2e8f0; padding-bottom: 12px; margin-bottom: 14px;">
+            Order Summary
+          </h3>
+
+          <div class="summary-row">
+            <span id="summary-pkg-name">Featured Listing Badge</span>
+            <span id="summary-pkg-subtotal" style="font-weight: 700;">৳499</span>
+          </div>
+
+          <div class="summary-row">
+            <span>Promotion Duration</span>
+            <span style="font-weight: 600;">14 Days</span>
+          </div>
+
+          <div class="summary-row">
+            <span>Service Fee / VAT</span>
+            <span style="color: #059669; font-weight: 700;">৳0 (Waived)</span>
+          </div>
+
+          <div class="summary-row total">
+            <span>Total Payable:</span>
+            <span id="summary-total" style="color: var(--color-primary); font-size: 1.35rem;">৳499</span>
+          </div>
+
+          <div style="margin: 20px 0;">
+            <div style="font-size: 0.8rem; color: #64748b; line-height: 1.4; background: #f8fafc; padding: 10px; border-radius: var(--radius-sm);">
+              🔒 <strong>Instant Activation:</strong> Upon clicking Pay Now, listing status is automatically updated to <code>is_featured = 1</code> in database.
+            </div>
+          </div>
+
+          <button id="pay-now-btn" class="btn btn-primary" style="width: 100%; padding: 14px; font-size: 1.05rem; font-weight: 800; display: flex; align-items: center; justify-content: center; gap: 8px;">
+            <span>💳</span> <span id="pay-btn-label">Pay ৳499 (Demo)</span>
+          </button>
+        </div>
+      </div>
+
+    </div>
+
+  </main>
+
+  <!-- Site Footer -->
+  <footer class="site-footer">
+    <div class="container footer-content">
+      <div>
+        <div class="footer-brand">🏡 NeerThikana</div>
+        <p class="footer-tagline">Bangladesh's Premier Rental Platform with True Monthly Costs across all 64 districts.</p>
+      </div>
+      <div>
+        <div class="footer-links-title">Quick Links</div>
+        <ul class="footer-links">
+          <li><a href="/">Home</a></li>
+          <li><a href="/checkout">Promotion Checkout</a></li>
+          <li><a href="/pricing">Pricing Plans</a></li>
+          <li><a href="/dmp-form">DMP Form</a></li>
+        </ul>
+      </div>
+    </div>
+    <div class="footer-bottom">
+      <div class="container">
+        &copy; 2026 NeerThikana (নীরঠিকানা). Demo Payment Gateway Simulator.
+      </div>
+    </div>
+  </footer>
+
+  <script src="js/checkout.js"></script>
+</body>
+</html>

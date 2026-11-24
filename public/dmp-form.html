@@ -1,0 +1,350 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>DMP Police Verification Form - NeerThikana</title>
+  <meta name="description" content="Dhaka Metropolitan Police (DMP) CIMS Citizen & Tenant Information Form generator with instant PDF printout." />
+  
+  <link rel="stylesheet" href="css/style.css" />
+  <link rel="stylesheet" href="css/features.css" />
+  <link rel="stylesheet" href="css/dmp.css" />
+</head>
+<body>
+
+  <!-- Site Header -->
+  <header class="site-header">
+    <div class="container nav-wrapper">
+      <a href="/" class="brand" aria-label="NeerThikana Home">
+        <div class="brand-icon">🏡</div>
+        <div>
+          <span class="brand-title">Neer<span>Thikana</span></span>
+          <span class="brand-sub">Smart Rental Bangladesh</span>
+        </div>
+      </a>
+
+      <button class="mobile-toggle" id="mobile-toggle" aria-label="Toggle Navigation Menu">☰</button>
+
+      <nav>
+        <ul class="nav-menu" id="nav-menu">
+          <li><a href="/">Home</a></li>
+          <li><a href="/search"><span>🔍</span> Explore</a></li>
+          <li><a href="/map"><span>🗺️</span> Map View</a></li>
+          <li><a href="/messages"><span>💬</span> Messages</a></li>
+          <li><a href="/appointments"><span>📅</span> Visits</a></li>
+          <li><a href="/leases"><span>📄</span> Leases</a></li>
+          <li><a href="/calculator"><span>🧮</span> Split Calc</a></li>
+          <li><a href="/dmp-form" class="active"><span>👮</span> DMP Form</a></li>
+          <li><a href="/pricing"><span>💎</span> Pricing</a></li>
+          <li><a href="/admin"><span>⚙️</span> Admin</a></li>
+          <li><a href="/login" id="nav-login-btn"><span>🔑</span> Login</a></li>
+          <li><a href="/inventory" class="nav-inventory-btn"><span>📋</span> Inventory</a></li>
+        </ul>
+      </nav>
+    </div>
+  </header>
+
+  <!-- Main Container -->
+  <main class="container" style="padding: 36px 20px 80px 20px;">
+    
+    <div style="display: flex; justify-content: space-between; align-items: flex-start; flex-wrap: wrap; gap: 16px; margin-bottom: 24px;">
+      <div>
+        <div style="display: inline-flex; align-items: center; gap: 8px; background: #ecfdf5; border: 1px solid #a7f3d0; color: #065f46; font-size: 0.8rem; font-weight: 700; padding: 4px 10px; border-radius: 20px; margin-bottom: 8px;">
+          <span>👮 Bangladesh Police Compliance</span> &bull; <span>CIMS Standard Form</span>
+        </div>
+        <h1 style="font-size: 1.85rem; font-weight: 850; color: var(--color-primary); margin: 0;">
+          DMP Tenant Verification Form (ভাড়াটিয়া তথ্য ফরম)
+        </h1>
+        <p style="color: var(--color-text-muted); font-size: 0.95rem; margin-top: 6px;">
+          Generate an authentic, print-ready Citizen Information Management System (CIMS) police document for safe renting in Bangladesh.
+        </p>
+      </div>
+
+      <div style="display: flex; gap: 10px; align-items: center;">
+        <button id="prefill-btn" class="btn btn-secondary" style="font-size: 0.88rem; padding: 9px 15px;">
+          <span>⚡</span> Prefill Sample Data
+        </button>
+        <a href="/dmp-view?id=1" class="btn btn-outline" style="font-size: 0.88rem; padding: 9px 15px;">
+          <span>📄</span> View Sample PDF
+        </a>
+      </div>
+    </div>
+
+    <!-- Form Container -->
+    <div class="card" style="padding: 32px; background: #ffffff; border: 1px solid var(--color-border); border-radius: var(--radius-md); box-shadow: var(--shadow-sm);">
+      
+      <form id="dmp-form">
+        
+        <!-- Section 1: Tenant Information -->
+        <div style="margin-bottom: 28px;">
+          <h3 style="font-size: 1.15rem; font-weight: 750; color: var(--color-primary); border-bottom: 2px solid #e2e8f0; padding-bottom: 8px; margin-bottom: 18px; display: flex; align-items: center; gap: 8px;">
+            <span>1️⃣</span> <span>Tenant Personal Particulars (ভাড়াটিয়ার ব্যক্তিগত তথ্য)</span>
+          </h3>
+
+          <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 16px;">
+            <div>
+              <label class="form-label" for="tenant_name">Tenant Full Name (পূর্ণ নাম) *</label>
+              <input type="text" id="tenant_name" class="form-control" required placeholder="e.g. Rahimul Islam" />
+            </div>
+
+            <div>
+              <label class="form-label" for="father_name">Father's Name (পিতার নাম) *</label>
+              <input type="text" id="father_name" class="form-control" required placeholder="e.g. Rafiqul Islam" />
+            </div>
+
+            <div>
+              <label class="form-label" for="mother_name">Mother's Name (মাতার নাম) *</label>
+              <input type="text" id="mother_name" class="form-control" required placeholder="e.g. Rokeya Begum" />
+            </div>
+
+            <div>
+              <label class="form-label" for="dob">Date of Birth (জন্ম তারিখ) *</label>
+              <input type="date" id="dob" class="form-control" required />
+            </div>
+
+            <div>
+              <label class="form-label" for="marital_status">Marital Status (বৈবাহিক অবস্থা)</label>
+              <select id="marital_status" class="form-control">
+                <option value="Married">Married (বিবাহিত)</option>
+                <option value="Single">Single (অবিবাহিত)</option>
+                <option value="Divorced">Divorced (তালাকপ্রাপ্ত)</option>
+                <option value="Widowed">Widowed (বিধবা/বিপত্নীক)</option>
+              </select>
+            </div>
+
+            <div>
+              <label class="form-label" for="religion">Religion (ধর্ম)</label>
+              <select id="religion" class="form-control">
+                <option value="Islam">Islam (ইসলাম)</option>
+                <option value="Hinduism">Hinduism (হিন্দু)</option>
+                <option value="Christianity">Christianity (খ্রিস্টান)</option>
+                <option value="Buddhism">Buddhism (বৌদ্ধ)</option>
+                <option value="Others">Others (অন্যান্য)</option>
+              </select>
+            </div>
+
+            <div>
+              <label class="form-label" for="nid_number">National ID / NID (জাতীয় পরিচয়পত্র নম্বর) *</label>
+              <input type="text" id="nid_number" class="form-control" required placeholder="10 or 17 digit NID number" />
+            </div>
+
+            <div>
+              <label class="form-label" for="phone">Mobile Phone (মোবাইল নম্বর) *</label>
+              <input type="tel" id="phone" class="form-control" required placeholder="017xxxxxxxx" />
+            </div>
+
+            <div>
+              <label class="form-label" for="email">Email Address (ইমেইল)</label>
+              <input type="email" id="email" class="form-control" placeholder="tenant@example.com" />
+            </div>
+
+            <div>
+              <label class="form-label" for="occupation">Occupation / Profession (পেশা ও পদবী)</label>
+              <input type="text" id="occupation" class="form-control" placeholder="e.g. Senior Software Engineer" />
+            </div>
+
+            <div style="grid-column: 1 / -1;">
+              <label class="form-label" for="workplace_address">Workplace / Institutional Address (কর্মস্থলের ঠিকানা)</label>
+              <input type="text" id="workplace_address" class="form-control" placeholder="Company Name, Building, Road, Area, City" />
+            </div>
+          </div>
+        </div>
+
+        <!-- Section 2: Permanent & Rented Addresses -->
+        <div style="margin-bottom: 28px;">
+          <h3 style="font-size: 1.15rem; font-weight: 750; color: var(--color-primary); border-bottom: 2px solid #e2e8f0; padding-bottom: 8px; margin-bottom: 18px; display: flex; align-items: center; gap: 8px;">
+            <span>2️⃣</span> <span>Addresses & Rented Residence (স্থায়ী ও বর্তমান ভাড়া ঠিকানা)</span>
+          </h3>
+
+          <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 24px;">
+            <!-- Permanent Address -->
+            <div style="background: #f8fafc; padding: 18px; border-radius: var(--radius-sm); border: 1px solid #e2e8f0;">
+              <h4 style="font-size: 0.95rem; font-weight: 750; color: #1e293b; margin-bottom: 12px;">
+                🏡 Permanent Address (স্থায়ী ঠিকানা)
+              </h4>
+              <div style="display: flex; flex-direction: column; gap: 10px;">
+                <div>
+                  <label class="form-label" style="font-size: 0.8rem;">Village / Holding / Road (গ্রাম/হোল্ডিং/রোড) *</label>
+                  <input type="text" id="perm_village" class="form-control" required placeholder="e.g. Master Para Road" />
+                </div>
+                <div>
+                  <label class="form-label" style="font-size: 0.8rem;">Post Office (ডাকঘর) *</label>
+                  <input type="text" id="perm_post" class="form-control" required placeholder="e.g. Chowmuhani" />
+                </div>
+                <div>
+                  <label class="form-label" style="font-size: 0.8rem;">Thana / Upazila (থানা/উপজেলা) *</label>
+                  <input type="text" id="perm_thana" class="form-control" required placeholder="e.g. Begumganj" />
+                </div>
+                <div>
+                  <label class="form-label" style="font-size: 0.8rem;">District (জেলা) *</label>
+                  <input type="text" id="perm_district" class="form-control" required placeholder="e.g. Noakhali" />
+                </div>
+              </div>
+            </div>
+
+            <!-- Current Rented Flat -->
+            <div style="background: #f8fafc; padding: 18px; border-radius: var(--radius-sm); border: 1px solid #e2e8f0;">
+              <h4 style="font-size: 0.95rem; font-weight: 750; color: #1e293b; margin-bottom: 12px;">
+                🏢 Current Rented Flat (বর্তমান ভাড়া বাসা)
+              </h4>
+              <div style="display: flex; flex-direction: column; gap: 10px;">
+                <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 10px;">
+                  <div>
+                    <label class="form-label" style="font-size: 0.8rem;">Flat / Floor (ফ্ল্যাট/তলা) *</label>
+                    <input type="text" id="rent_flat" class="form-control" required placeholder="e.g. Flat 4B, 4th Floor" />
+                  </div>
+                  <div>
+                    <label class="form-label" style="font-size: 0.8rem;">House / Holding (বাড়ি নং) *</label>
+                    <input type="text" id="rent_holding" class="form-control" required placeholder="e.g. House 42" />
+                  </div>
+                </div>
+                <div>
+                  <label class="form-label" style="font-size: 0.8rem;">Road / Sector / Block (রোড/ব্লক) *</label>
+                  <input type="text" id="rent_road" class="form-control" required placeholder="e.g. Road 7, Block C, Bashundhara R/A" />
+                </div>
+                <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 10px;">
+                  <div>
+                    <label class="form-label" style="font-size: 0.8rem;">Thana (থানা) *</label>
+                    <input type="text" id="rent_thana" class="form-control" required placeholder="e.g. Bhatara" />
+                  </div>
+                  <div>
+                    <label class="form-label" style="font-size: 0.8rem;">District (জেলা) *</label>
+                    <input type="text" id="rent_district" class="form-control" required value="Dhaka" />
+                  </div>
+                </div>
+                <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 10px;">
+                  <div>
+                    <label class="form-label" style="font-size: 0.8rem;">Landlord Name (বাড়িওয়ালার নাম) *</label>
+                    <input type="text" id="landlord_name" class="form-control" required placeholder="e.g. Kabir Chowdhury" />
+                  </div>
+                  <div>
+                    <label class="form-label" style="font-size: 0.8rem;">Landlord Phone (বাড়িওয়ালার মোবাইল) *</label>
+                    <input type="tel" id="landlord_phone" class="form-control" required placeholder="017xxxxxxxx" />
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Section 3: Family Members Details -->
+        <div style="margin-bottom: 28px;">
+          <div style="display: flex; justify-content: space-between; align-items: center; border-bottom: 2px solid #e2e8f0; padding-bottom: 8px; margin-bottom: 18px;">
+            <h3 style="font-size: 1.15rem; font-weight: 750; color: var(--color-primary); display: flex; align-items: center; gap: 8px; margin: 0;">
+              <span>3️⃣</span> <span>Family Members Residing (পরিবারের অন্যান্য সদস্যদের বিবরণ)</span>
+            </h3>
+            <button type="button" id="add-member-btn" class="btn btn-outline" style="font-size: 0.8rem; padding: 6px 12px;">
+              <span>➕</span> Add Member (সদস্য যোগ করুন)
+            </button>
+          </div>
+
+          <div style="overflow-x: auto;">
+            <table class="dmp-table" id="members-table">
+              <thead>
+                <tr>
+                  <th style="width: 28%;">Name (নাম)</th>
+                  <th style="width: 14%;">Age (বয়স)</th>
+                  <th style="width: 18%;">Relation (সম্পর্ক)</th>
+                  <th style="width: 22%;">Occupation (পেশা)</th>
+                  <th style="width: 18%;">Phone (মোবাইল)</th>
+                  <th style="width: 40px; text-align: center;">Action</th>
+                </tr>
+              </thead>
+              <tbody id="members-tbody">
+                <!-- Dynamically populated rows -->
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        <!-- Section 4: Household Staff & Emergency Contact -->
+        <div style="margin-bottom: 28px;">
+          <h3 style="font-size: 1.15rem; font-weight: 750; color: var(--color-primary); border-bottom: 2px solid #e2e8f0; padding-bottom: 8px; margin-bottom: 18px; display: flex; align-items: center; gap: 8px;">
+            <span>4️⃣</span> <span>Emergency Contact & Household Staff (জরুরী যোগাযোগ ও গৃহকর্মী)</span>
+          </h3>
+
+          <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 16px;">
+            <!-- Emergency Contact -->
+            <div style="background: #f8fafc; padding: 16px; border-radius: var(--radius-sm); border: 1px solid #e2e8f0;">
+              <h4 style="font-size: 0.9rem; font-weight: 750; color: #1e293b; margin-bottom: 10px;">
+                🚨 Emergency Contact (জরুরী যোগাযোগকারী)
+              </h4>
+              <div style="display: flex; flex-direction: column; gap: 8px;">
+                <input type="text" id="emg_name" class="form-control" placeholder="Contact Name (নাম)" />
+                <input type="text" id="emg_relation" class="form-control" placeholder="Relation (সম্পর্ক, e.g. Brother)" />
+                <input type="tel" id="emg_phone" class="form-control" placeholder="Phone (মোবাইল নম্বর)" />
+                <input type="text" id="emg_address" class="form-control" placeholder="Address (বর্তমান ঠিকানা)" />
+              </div>
+            </div>
+
+            <!-- Housemaid -->
+            <div style="background: #f8fafc; padding: 16px; border-radius: var(--radius-sm); border: 1px solid #e2e8f0;">
+              <h4 style="font-size: 0.9rem; font-weight: 750; color: #1e293b; margin-bottom: 10px;">
+                🧹 Housemaid / Worker (গৃহকর্মী)
+              </h4>
+              <div style="display: flex; flex-direction: column; gap: 8px;">
+                <input type="text" id="maid_name" class="form-control" placeholder="Maid Name (নাম)" />
+                <input type="text" id="maid_nid" class="form-control" placeholder="NID Number (এনআইডি)" />
+                <input type="tel" id="maid_phone" class="form-control" placeholder="Phone (মোবাইল)" />
+                <input type="text" id="maid_address" class="form-control" placeholder="Permanent Address (স্থায়ী ঠিকানা)" />
+              </div>
+            </div>
+
+            <!-- Previous Landlord -->
+            <div style="background: #f8fafc; padding: 16px; border-radius: var(--radius-sm); border: 1px solid #e2e8f0;">
+              <h4 style="font-size: 0.9rem; font-weight: 750; color: #1e293b; margin-bottom: 10px;">
+                🏡 Previous Landlord (পূর্ববর্তী বাড়িওয়ালা)
+              </h4>
+              <div style="display: flex; flex-direction: column; gap: 8px;">
+                <input type="text" id="prev_landlord_name" class="form-control" placeholder="Previous Landlord Name (নাম)" />
+                <input type="tel" id="prev_landlord_phone" class="form-control" placeholder="Phone (মোবাইল নম্বর)" />
+                <input type="text" id="prev_landlord_address" class="form-control" placeholder="Previous Flat Address (পূর্ববর্তী ঠিকানা)" />
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Submit & Notification -->
+        <div id="form-feedback" style="display: none; padding: 12px 16px; border-radius: var(--radius-sm); margin-bottom: 18px; font-weight: 600;"></div>
+
+        <div style="display: flex; justify-content: flex-end; gap: 12px; align-items: center; border-top: 1px solid #e2e8f0; padding-top: 20px;">
+          <button type="reset" class="btn btn-secondary">Clear Form</button>
+          <button type="submit" id="submit-btn" class="btn btn-primary" style="padding: 12px 28px; font-size: 1rem;">
+            <span>👮</span> Generate Official CIMS PDF Form
+          </button>
+        </div>
+
+      </form>
+    </div>
+
+  </main>
+
+  <!-- Site Footer -->
+  <footer class="site-footer">
+    <div class="container footer-content">
+      <div>
+        <div class="footer-brand">🏡 NeerThikana</div>
+        <p class="footer-tagline">Bangladesh's Premier Rental Platform with True Monthly Costs across all 64 districts.</p>
+      </div>
+      <div>
+        <div class="footer-links-title">Quick Links</div>
+        <ul class="footer-links">
+          <li><a href="/">Home</a></li>
+          <li><a href="/search">All 64 Districts</a></li>
+          <li><a href="/map">Interactive Map</a></li>
+          <li><a href="/dmp-form">DMP Police Form</a></li>
+          <li><a href="/pricing">Landlord Plans</a></li>
+          <li><a href="/login">OTP Login</a></li>
+        </ul>
+      </div>
+    </div>
+    <div class="footer-bottom">
+      <div class="container">
+        &copy; 2026 NeerThikana (নীরঠিকানা). Official Bangladesh DMP Police Verification Module.
+      </div>
+    </div>
+  </footer>
+
+  <script src="js/dmp-form.js"></script>
+</body>
+</html>
