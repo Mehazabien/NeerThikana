@@ -1,0 +1,679 @@
+/* ==========================================================================
+   NeerThikana - Features 3, 4, 5, 6 Dedicated Styles
+   (Messaging, Visit Appointments, Lease Agreements, Split Calculator)
+   ========================================================================== */
+
+/* Role Switcher Toolbar */
+.role-switcher-bar {
+  background: #ffffff;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  padding: 10px 18px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 24px;
+  box-shadow: var(--shadow-sm);
+  flex-wrap: wrap;
+  gap: 12px;
+}
+
+.role-switcher-label {
+  font-size: 0.85rem;
+  font-weight: 700;
+  color: var(--color-text-muted);
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.role-pills {
+  display: flex;
+  gap: 8px;
+}
+
+.role-pill-btn {
+  padding: 6px 14px;
+  border-radius: 999px;
+  font-size: 0.82rem;
+  font-weight: 700;
+  cursor: pointer;
+  border: 1.5px solid var(--color-border);
+  background: #ffffff;
+  color: var(--color-text-muted);
+  transition: all 0.2s ease;
+}
+
+.role-pill-btn.active {
+  background: var(--color-primary);
+  color: #ffffff;
+  border-color: var(--color-primary);
+}
+
+/* ==========================================================================
+   Feature 3: Tenant-Landlord Messaging Styles
+   ========================================================================== */
+.chat-container {
+  display: grid;
+  grid-template-columns: 340px 1fr;
+  background: #ffffff;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-xl);
+  overflow: hidden;
+  box-shadow: var(--shadow-md);
+  height: 680px;
+}
+
+/* Conversation Sidebar */
+.chat-sidebar {
+  border-right: 1px solid var(--color-border);
+  display: flex;
+  flex-direction: column;
+  background: #fbfdfc;
+}
+
+.chat-sidebar-header {
+  padding: 18px 20px;
+  border-bottom: 1px solid var(--color-border);
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.chat-sidebar-header h2 {
+  font-size: 1.15rem;
+  font-weight: 800;
+  color: var(--color-primary);
+}
+
+.thread-list {
+  list-style: none;
+  overflow-y: auto;
+  flex: 1;
+}
+
+.thread-item {
+  padding: 16px 18px;
+  border-bottom: 1px solid var(--color-border);
+  cursor: pointer;
+  transition: background-color 0.15s ease;
+  display: flex;
+  gap: 12px;
+  align-items: center;
+}
+
+.thread-item:hover {
+  background-color: #f1f8f4;
+}
+
+.thread-item.active {
+  background-color: var(--color-accent-subtle);
+  border-left: 4px solid var(--color-primary);
+}
+
+.thread-thumb {
+  width: 50px;
+  height: 50px;
+  border-radius: var(--radius-md);
+  object-fit: cover;
+  border: 1px solid var(--color-border);
+  flex-shrink: 0;
+}
+
+.thread-info {
+  flex: 1;
+  min-width: 0;
+}
+
+.thread-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  margin-bottom: 4px;
+}
+
+.thread-name {
+  font-weight: 700;
+  font-size: 0.92rem;
+  color: var(--color-text-main);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.thread-time {
+  font-size: 0.72rem;
+  color: var(--color-text-light);
+  flex-shrink: 0;
+  margin-left: 6px;
+}
+
+.thread-property {
+  font-size: 0.78rem;
+  color: var(--color-primary);
+  font-weight: 600;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  margin-bottom: 2px;
+}
+
+.thread-last-msg {
+  font-size: 0.8rem;
+  color: var(--color-text-muted);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.unread-badge {
+  background-color: var(--color-accent);
+  color: #ffffff;
+  font-size: 0.7rem;
+  font-weight: 800;
+  padding: 2px 7px;
+  border-radius: 999px;
+  margin-left: 6px;
+}
+
+/* Chat Main Pane */
+.chat-main {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  background: #ffffff;
+}
+
+.chat-header {
+  padding: 16px 24px;
+  border-bottom: 1px solid var(--color-border);
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  background: #ffffff;
+}
+
+.chat-header-user {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.chat-header-user h3 {
+  font-size: 1.05rem;
+  font-weight: 800;
+  color: var(--color-text-main);
+}
+
+.chat-header-user p {
+  font-size: 0.8rem;
+  color: var(--color-text-muted);
+}
+
+.chat-stream {
+  flex: 1;
+  padding: 24px;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  background-color: #fcfdfc;
+}
+
+.message-bubble {
+  max-width: 70%;
+  padding: 12px 16px;
+  border-radius: var(--radius-lg);
+  font-size: 0.92rem;
+  line-height: 1.5;
+  position: relative;
+  word-wrap: break-word;
+}
+
+.message-bubble.incoming {
+  align-self: flex-start;
+  background: #ffffff;
+  border: 1px solid var(--color-border);
+  color: var(--color-text-main);
+  border-bottom-left-radius: 4px;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.04);
+}
+
+.message-bubble.outgoing {
+  align-self: flex-end;
+  background: var(--color-primary);
+  color: #ffffff;
+  border-bottom-right-radius: 4px;
+  box-shadow: 0 2px 6px rgba(15, 81, 50, 0.2);
+}
+
+.message-meta {
+  font-size: 0.7rem;
+  margin-top: 4px;
+  display: flex;
+  justify-content: flex-end;
+  opacity: 0.8;
+}
+
+.chat-composer {
+  padding: 16px 20px;
+  border-top: 1px solid var(--color-border);
+  background: #ffffff;
+  display: flex;
+  gap: 12px;
+  align-items: center;
+}
+
+.chat-composer input {
+  flex: 1;
+  height: 48px;
+  padding: 0 16px;
+  border: 1.5px solid var(--color-border);
+  border-radius: 999px;
+  font-size: 0.95rem;
+  outline: none;
+  font-family: inherit;
+  transition: border-color 0.2s ease;
+}
+
+.chat-composer input:focus {
+  border-color: var(--color-primary);
+}
+
+.chat-composer button {
+  height: 48px;
+  padding: 0 22px;
+  border-radius: 999px;
+}
+
+/* Empty Conversation State */
+.empty-chat-state {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  height: 100%;
+  color: var(--color-text-muted);
+  text-align: center;
+  padding: 40px;
+}
+
+.empty-chat-state .icon {
+  font-size: 3rem;
+  margin-bottom: 12px;
+}
+
+/* ==========================================================================
+   Feature 4: Visit Appointments Styles
+   ========================================================================== */
+.appointments-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 24px;
+  margin-top: 24px;
+}
+
+.appointment-card {
+  background: #ffffff;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-lg);
+  padding: 22px;
+  box-shadow: var(--shadow-sm);
+  display: flex;
+  flex-direction: column;
+  transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+
+.appointment-card:hover {
+  transform: translateY(-2px);
+  box-shadow: var(--shadow-md);
+}
+
+.appt-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  margin-bottom: 12px;
+}
+
+.appt-title {
+  font-size: 1.05rem;
+  font-weight: 800;
+  color: var(--color-primary);
+  line-height: 1.35;
+}
+
+.appt-date-box {
+  background: var(--color-bg);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  padding: 10px 14px;
+  margin: 12px 0;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.appt-date-icon {
+  font-size: 1.5rem;
+}
+
+.appt-date-text strong {
+  display: block;
+  font-size: 0.95rem;
+  color: var(--color-text-main);
+}
+
+.appt-date-text span {
+  font-size: 0.8rem;
+  color: var(--color-text-muted);
+}
+
+.appt-note {
+  font-size: 0.85rem;
+  color: var(--color-text-muted);
+  background: #f8fafc;
+  padding: 10px 12px;
+  border-radius: var(--radius-sm);
+  margin-bottom: 16px;
+  border-left: 3px solid var(--color-primary-light);
+  line-height: 1.4;
+}
+
+.appt-actions {
+  margin-top: auto;
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+/* Status Badges */
+.status-pill {
+  font-size: 0.75rem;
+  font-weight: 800;
+  padding: 4px 10px;
+  border-radius: 999px;
+  text-transform: uppercase;
+  letter-spacing: 0.4px;
+}
+
+.status-pill.pending {
+  background: #fef3c7;
+  color: #92400e;
+  border: 1px solid #fde68a;
+}
+
+.status-pill.accepted {
+  background: #ecfdf5;
+  color: #047857;
+  border: 1px solid #a7f3d0;
+}
+
+.status-pill.completed {
+  background: #eff6ff;
+  color: #1e40af;
+  border: 1px solid #bfdbfe;
+}
+
+.status-pill.declined {
+  background: #fef2f2;
+  color: #991b1b;
+  border: 1px solid #fecaca;
+}
+
+/* ==========================================================================
+   Feature 5: Lease Agreement & Legal Document Styles
+   ========================================================================== */
+.lease-document-paper {
+  background: #ffffff;
+  border: 1px solid var(--color-border);
+  box-shadow: var(--shadow-lg);
+  border-radius: var(--radius-md);
+  max-width: 860px;
+  margin: 0 auto;
+  padding: 48px;
+  font-family: Georgia, "Times New Roman", serif;
+  color: #1e293b;
+  line-height: 1.8;
+}
+
+.lease-doc-header {
+  text-align: center;
+  border-bottom: 2px solid #0f5132;
+  padding-bottom: 24px;
+  margin-bottom: 32px;
+}
+
+.lease-doc-title {
+  font-size: 1.75rem;
+  font-weight: 850;
+  color: var(--color-primary);
+  text-transform: uppercase;
+  letter-spacing: 1px;
+}
+
+.lease-doc-subtitle {
+  font-size: 1rem;
+  color: #475569;
+  margin-top: 4px;
+}
+
+.lease-doc-meta {
+  font-size: 0.85rem;
+  color: #64748b;
+  margin-top: 8px;
+}
+
+.lease-section {
+  margin-bottom: 24px;
+}
+
+.lease-section h4 {
+  font-size: 1.15rem;
+  font-weight: 800;
+  color: var(--color-primary);
+  margin-bottom: 12px;
+  border-bottom: 1px solid #e2e8f0;
+  padding-bottom: 6px;
+  font-family: var(--font-family);
+}
+
+.lease-parties-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 24px;
+  background: #f8fafc;
+  padding: 18px;
+  border-radius: var(--radius-md);
+  border: 1px solid #e2e8f0;
+  margin-bottom: 20px;
+  font-family: var(--font-family);
+  font-size: 0.92rem;
+}
+
+.lease-financial-table {
+  width: 100%;
+  border-collapse: collapse;
+  margin: 16px 0;
+  font-family: var(--font-family);
+}
+
+.lease-financial-table th,
+.lease-financial-table td {
+  padding: 10px 14px;
+  border: 1px solid #e2e8f0;
+  text-align: left;
+}
+
+.lease-financial-table th {
+  background-color: #f1f5f9;
+  font-weight: 700;
+}
+
+.lease-signatures-grid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 20px;
+  margin-top: 48px;
+  padding-top: 36px;
+  border-top: 1px dashed #cbd5e1;
+  text-align: center;
+  font-family: var(--font-family);
+}
+
+.signature-line {
+  border-top: 1.5px solid #0f172a;
+  margin-top: 48px;
+  padding-top: 8px;
+  font-size: 0.82rem;
+  font-weight: 700;
+}
+
+/* Print Stylesheet for Leases */
+@media print {
+  body {
+    background: #ffffff !important;
+  }
+  .site-header,
+  .site-footer,
+  .role-switcher-bar,
+  .no-print {
+    display: none !important;
+  }
+  .lease-document-paper {
+    border: none !important;
+    box-shadow: none !important;
+    padding: 0 !important;
+    max-width: 100% !important;
+  }
+}
+
+/* ==========================================================================
+   Feature 6: Split Calculator Styles
+   ========================================================================== */
+.calc-container-grid {
+  display: grid;
+  grid-template-columns: 1fr 420px;
+  gap: 32px;
+}
+
+.calc-card {
+  background: #ffffff;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-xl);
+  padding: 28px;
+  box-shadow: var(--shadow-sm);
+  margin-bottom: 24px;
+}
+
+.calc-card-title {
+  font-size: 1.25rem;
+  font-weight: 800;
+  color: var(--color-primary);
+  margin-bottom: 18px;
+  padding-bottom: 8px;
+  border-bottom: 1.5px solid var(--color-accent-subtle);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.roommate-row {
+  display: grid;
+  grid-template-columns: 1.5fr 1fr auto;
+  gap: 12px;
+  align-items: center;
+  margin-bottom: 12px;
+  background: #f8fafc;
+  padding: 10px 14px;
+  border-radius: var(--radius-md);
+  border: 1px solid var(--color-border);
+}
+
+.btn-remove-row {
+  background: #fee2e2;
+  color: #dc2626;
+  border: 1px solid #fecaca;
+  width: 36px;
+  height: 36px;
+  border-radius: 999px;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-weight: 800;
+}
+
+/* Clipboard Summary Card */
+.clipboard-box {
+  background: #0f172a;
+  color: #f8fafc;
+  border-radius: var(--radius-md);
+  padding: 16px;
+  font-family: Consolas, monospace;
+  font-size: 0.85rem;
+  line-height: 1.6;
+  white-space: pre-wrap;
+  max-height: 280px;
+  overflow-y: auto;
+  margin: 16px 0;
+  border: 1px solid #334155;
+}
+
+.member-result-card {
+  background: #ffffff;
+  border: 1.5px solid var(--color-accent-border);
+  border-radius: var(--radius-md);
+  padding: 14px 16px;
+  margin-bottom: 12px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.member-result-name {
+  font-weight: 800;
+  color: var(--color-text-main);
+  font-size: 0.95rem;
+}
+
+.member-result-sub {
+  font-size: 0.78rem;
+  color: var(--color-text-muted);
+}
+
+.member-result-amount {
+  font-size: 1.25rem;
+  font-weight: 850;
+  color: var(--color-primary);
+}
+
+/* Responsive adjustments */
+@media (max-width: 1024px) {
+  .chat-container {
+    grid-template-columns: 280px 1fr;
+  }
+  .appointments-grid {
+    grid-template-columns: repeat(2, 1fr);
+  }
+  .calc-container-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 768px) {
+  .chat-container {
+    grid-template-columns: 1fr;
+    height: auto;
+  }
+  .chat-sidebar {
+    max-height: 240px;
+  }
+  .appointments-grid {
+    grid-template-columns: 1fr;
+  }
+  .lease-parties-grid,
+  .lease-signatures-grid {
+    grid-template-columns: 1fr;
+  }
+}

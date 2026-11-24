@@ -1,0 +1,124 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Messages - NeerThikana Rental Platform</title>
+  <meta name="description" content="In-app direct messaging between tenants and landlords across Bangladesh." />
+  
+  <link rel="stylesheet" href="css/style.css" />
+  <link rel="stylesheet" href="css/features.css" />
+</head>
+<body>
+
+  <!-- Site Header -->
+  <header class="site-header">
+    <div class="container nav-wrapper">
+      <a href="/" class="brand" aria-label="NeerThikana Home">
+        <div class="brand-icon">🏡</div>
+        <div>
+          <span class="brand-title">Neer<span>Thikana</span></span>
+          <span class="brand-sub">Smart Rental Bangladesh</span>
+        </div>
+      </a>
+
+      <button class="mobile-toggle" id="mobile-toggle" aria-label="Toggle Navigation Menu">☰</button>
+
+      <nav>
+        <ul class="nav-menu" id="nav-menu">
+          <li><a href="/">Home</a></li>
+          <li><a href="/search"><span>🔍</span> Explore</a></li>
+          <li><a href="/messages" class="active"><span>💬</span> Messages</a></li>
+          <li><a href="/appointments"><span>📅</span> Visits</a></li>
+          <li><a href="/leases"><span>📄</span> Leases</a></li>
+          <li><a href="/calculator"><span>🧮</span> Split Calc</a></li>
+          <li><a href="/inventory" class="nav-inventory-btn"><span>📋</span> Inventory</a></li>
+        </ul>
+      </nav>
+    </div>
+  </header>
+
+  <!-- Main Messaging Container -->
+  <main class="container" style="padding: 32px 20px 60px 20px;">
+    
+    <!-- Role Switcher Toolbar (Enables testing both tenant and landlord perspectives) -->
+    <div class="role-switcher-bar">
+      <div class="role-switcher-label">
+        <span>👤</span> <strong>Simulate User Perspective:</strong>
+      </div>
+      <div class="role-pills">
+        <button class="role-pill-btn active" id="role-tenant-btn" data-role="tenant" data-user-id="4">
+          Tenant: Rahimul Islam
+        </button>
+        <button class="role-pill-btn" id="role-landlord-btn" data-role="landlord" data-user-id="1">
+          Landlord: Kabir Chowdhury
+        </button>
+      </div>
+    </div>
+
+    <!-- Split Pane Chat Interface (Feature 3) -->
+    <div class="chat-container">
+      
+      <!-- Left Sidebar: Conversation Threads -->
+      <aside class="chat-sidebar">
+        <div class="chat-sidebar-header">
+          <h2>Conversations</h2>
+          <span class="badge-status status-available" id="threads-count">0 Threads</span>
+        </div>
+        <ul class="thread-list" id="thread-list">
+          <li style="padding: 30px; text-align: center; color: var(--color-text-muted);">
+            Loading conversations...
+          </li>
+        </ul>
+      </aside>
+
+      <!-- Right Main: Active Chat Stream -->
+      <section class="chat-main" id="chat-main">
+        <div class="empty-chat-state" id="empty-state">
+          <div class="icon">💬</div>
+          <h3>Select a conversation to start messaging</h3>
+          <p>Direct communication regarding rent, utility verification, and move-in terms.</p>
+        </div>
+
+        <!-- Chat Header (populated when thread is active) -->
+        <div class="chat-header" id="active-chat-header" style="display: none;">
+          <div class="chat-header-user">
+            <img src="" id="chat-prop-thumb" style="width: 44px; height: 44px; border-radius: var(--radius-sm); object-fit: cover; border: 1px solid var(--color-border);" alt="" />
+            <div>
+              <h3 id="chat-other-party-name">User Name</h3>
+              <p id="chat-prop-title">Property Title</p>
+            </div>
+          </div>
+          <a href="#" id="view-property-link" class="btn btn-secondary btn-sm" target="_blank">
+            View Property Sheet &rarr;
+          </a>
+        </div>
+
+        <!-- Message Stream -->
+        <div class="chat-stream" id="chat-stream" style="display: none;">
+          <!-- Injected dynamically by messages.js -->
+        </div>
+
+        <!-- Message Input Composer -->
+        <form class="chat-composer" id="chat-composer" style="display: none;">
+          <input type="text" id="message-input" placeholder="Type a message (e.g. asking about WASA water regularity or visit availability)..." required autocomplete="off" />
+          <button type="submit" class="btn btn-primary" id="send-msg-btn">
+            <span>➤</span> Send
+          </button>
+        </form>
+      </section>
+
+    </div>
+  </main>
+
+  <!-- Footer -->
+  <footer class="site-footer">
+    <div class="container footer-bottom">
+      <p>&copy; 2026 <strong>NeerThikana</strong>. Smart Rental Accommodation for Bangladesh.</p>
+      <p>Built with ❤️ by <strong>Team DuoLogic</strong></p>
+    </div>
+  </footer>
+
+  <script src="js/messages.js"></script>
+</body>
+</html>

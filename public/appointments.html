@@ -1,0 +1,147 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Visit Appointments - NeerThikana Rental Platform</title>
+  <meta name="description" content="Schedule and manage physical home visits for rental apartments across Bangladesh." />
+  
+  <link rel="stylesheet" href="css/style.css" />
+  <link rel="stylesheet" href="css/features.css" />
+</head>
+<body>
+
+  <!-- Site Header -->
+  <header class="site-header">
+    <div class="container nav-wrapper">
+      <a href="/" class="brand" aria-label="NeerThikana Home">
+        <div class="brand-icon">🏡</div>
+        <div>
+          <span class="brand-title">Neer<span>Thikana</span></span>
+          <span class="brand-sub">Smart Rental Bangladesh</span>
+        </div>
+      </a>
+
+      <button class="mobile-toggle" id="mobile-toggle" aria-label="Toggle Navigation Menu">☰</button>
+
+      <nav>
+        <ul class="nav-menu" id="nav-menu">
+          <li><a href="/">Home</a></li>
+          <li><a href="/search"><span>🔍</span> Explore</a></li>
+          <li><a href="/messages"><span>💬</span> Messages</a></li>
+          <li><a href="/appointments" class="active"><span>📅</span> Visits</a></li>
+          <li><a href="/leases"><span>📄</span> Leases</a></li>
+          <li><a href="/calculator"><span>🧮</span> Split Calc</a></li>
+          <li><a href="/inventory" class="nav-inventory-btn"><span>📋</span> Inventory</a></li>
+        </ul>
+      </nav>
+    </div>
+  </header>
+
+  <!-- Main Content -->
+  <main class="container" style="padding: 36px 20px 80px 20px;">
+    
+    <div style="display: flex; justify-content: space-between; align-items: flex-start; flex-wrap: wrap; gap: 16px; margin-bottom: 24px;">
+      <div>
+        <h1 style="font-size: 2rem; font-weight: 850; color: var(--color-primary);">Physical Visit Appointments</h1>
+        <p style="color: var(--color-text-muted); font-size: 0.95rem; margin-top: 4px;">
+          Inspect property natural lighting, utility water pressure, and neighborhood safety before signing.
+        </p>
+      </div>
+
+      <button class="btn btn-primary" id="open-book-modal-btn">
+        <span>+</span> Schedule a Home Visit
+      </button>
+    </div>
+
+    <!-- Role Switcher Toolbar -->
+    <div class="role-switcher-bar">
+      <div class="role-switcher-label">
+        <span>👤</span> <strong>Perspective View:</strong>
+      </div>
+      <div class="role-pills">
+        <button class="role-pill-btn active" id="appt-role-all" data-role="all">All Visits</button>
+        <button class="role-pill-btn" id="appt-role-landlord" data-role="landlord">Landlord (Kabir Chowdhury)</button>
+        <button class="role-pill-btn" id="appt-role-tenant" data-role="tenant">Tenant (Rahimul Islam)</button>
+      </div>
+    </div>
+
+    <!-- Appointments Cards Grid (Feature 4) -->
+    <section>
+      <div class="section-header-wrap" style="margin-bottom: 20px;">
+        <h2 class="section-title" style="font-size: 1.4rem;">Scheduled Visits</h2>
+        <div class="results-meta" id="appointments-count">Loading visits...</div>
+      </div>
+
+      <div class="appointments-grid" id="appointments-grid">
+        <!-- Injected dynamically by appointments.js -->
+      </div>
+    </section>
+
+    <!-- Modal: Schedule a Visit -->
+    <div id="booking-modal" style="display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.5); z-index: 999; align-items: center; justify-content: center; padding: 20px;">
+      <div style="background: #ffffff; width: 100%; max-width: 540px; border-radius: var(--radius-xl); padding: 32px; box-shadow: var(--shadow-lg);">
+        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px;">
+          <h3 style="font-size: 1.35rem; font-weight: 850; color: var(--color-primary);">Schedule a Home Visit</h3>
+          <button id="close-modal-btn" style="background: none; border: none; font-size: 1.5rem; cursor: pointer; color: var(--color-text-muted);">&times;</button>
+        </div>
+
+        <form id="appointment-form">
+          <div class="form-group" style="margin-bottom: 16px;">
+            <label for="modal-property-select">Select Rental Home *</label>
+            <select id="modal-property-select" required style="width: 100%;">
+              <option value="">Choose a property...</option>
+            </select>
+          </div>
+
+          <div class="form-grid-2" style="margin-bottom: 16px;">
+            <div class="form-group">
+              <label for="modal-tenant-name">Your Full Name *</label>
+              <input type="text" id="modal-tenant-name" value="Rahimul Islam" required />
+            </div>
+            <div class="form-group">
+              <label for="modal-tenant-phone">Contact Phone *</label>
+              <input type="tel" id="modal-tenant-phone" value="01671998877" required />
+            </div>
+          </div>
+
+          <div class="form-grid-2" style="margin-bottom: 16px;">
+            <div class="form-group">
+              <label for="modal-visit-date">Preferred Date *</label>
+              <input type="date" id="modal-visit-date" required />
+            </div>
+            <div class="form-group">
+              <label for="modal-time-slot">Time Slot *</label>
+              <select id="modal-time-slot" required>
+                <option value="morning">Morning (9:00 AM - 12:00 PM)</option>
+                <option value="afternoon" selected>Afternoon (2:00 PM - 5:00 PM)</option>
+                <option value="evening">Evening (6:00 PM - 8:00 PM)</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="form-group" style="margin-bottom: 24px;">
+            <label for="modal-note">Visitor Note for Landlord</label>
+            <textarea id="modal-note" rows="2" style="width: 100%; padding: 10px; border: 1.5px solid var(--color-border); border-radius: var(--radius-md); font-family: inherit;" placeholder="e.g. Visiting with family to check sunlight and kitchen."></textarea>
+          </div>
+
+          <button type="submit" class="btn btn-primary btn-block" style="padding: 14px;">
+            <span>✓</span> Confirm Visit Appointment
+          </button>
+        </form>
+      </div>
+    </div>
+
+  </main>
+
+  <!-- Footer -->
+  <footer class="site-footer">
+    <div class="container footer-bottom">
+      <p>&copy; 2026 <strong>NeerThikana</strong>. Smart Rental Accommodation for Bangladesh.</p>
+      <p>Built with ❤️ by <strong>Team DuoLogic</strong></p>
+    </div>
+  </footer>
+
+  <script src="js/appointments.js"></script>
+</body>
+</html>

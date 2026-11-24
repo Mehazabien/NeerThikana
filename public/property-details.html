@@ -1,0 +1,197 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Property Details - NeerThikana Dhaka</title>
+  <meta name="description" content="View complete itemized rent and utility breakdown for this rental home in Dhaka." />
+  
+  <link rel="stylesheet" href="css/style.css" />
+</head>
+<body>
+
+  <!-- Site Header -->
+  <header class="site-header">
+    <div class="container nav-wrapper">
+      <a href="/" class="brand" aria-label="NeerThikana Home">
+        <div class="brand-icon">🏡</div>
+        <div>
+          <span class="brand-title">Neer<span>Thikana</span></span>
+          <span class="brand-sub">Smart Rental Bangladesh</span>
+        </div>
+      </a>
+
+      <button class="mobile-toggle" id="mobile-toggle" aria-label="Toggle Navigation Menu">
+        ☰
+      </button>
+
+      <nav>
+        <ul class="nav-menu" id="nav-menu">
+          <li><a href="/">Home</a></li>
+          <li><a href="/search" class="active"><span>🔍</span> Explore</a></li>
+          <li><a href="/messages"><span>💬</span> Messages</a></li>
+          <li><a href="/appointments"><span>📅</span> Visits</a></li>
+          <li><a href="/leases"><span>📄</span> Leases</a></li>
+          <li><a href="/calculator"><span>🧮</span> Split Calc</a></li>
+          <li><a href="/inventory" class="nav-inventory-btn"><span>📋</span> Inventory</a></li>
+        </ul>
+      </nav>
+    </div>
+  </header>
+
+  <!-- Property Details Container -->
+  <main class="container details-page" id="property-details-container">
+    <div id="loading-state" style="text-align: center; padding: 60px 0;">
+      <p style="font-size: 1.2rem; color: var(--color-primary); font-weight: 700;">Loading property information...</p>
+    </div>
+
+    <div id="details-content" style="display: none;">
+      <!-- Hero Banner image -->
+      <img id="detail-image" src="" alt="Property Photo" class="details-hero-image" />
+
+      <div class="details-grid">
+        <!-- Main Info Left Column -->
+        <div class="details-left">
+          
+          <div class="details-card">
+            <div style="display: flex; gap: 8px; margin-bottom: 12px;" id="detail-badges">
+              <!-- Category and Dhaka tags -->
+            </div>
+            
+            <h1 id="detail-title" style="font-size: 2rem; font-weight: 850; color: var(--color-primary); line-height: 1.25; margin-bottom: 8px;"></h1>
+            <p id="detail-address" style="color: var(--color-text-muted); font-size: 1rem; margin-bottom: 20px;"></p>
+
+            <div class="card-features" style="padding: 16px; margin-bottom: 24px;">
+              <span class="feature-item"><strong id="detail-beds"></strong> Bedrooms</span>
+              <span class="feature-item"><strong id="detail-baths"></strong> Bathrooms</span>
+              <span class="feature-item"><strong id="detail-balconies"></strong> Balconies</span>
+              <span class="feature-item"><strong id="detail-sqft"></strong> sqft</span>
+              <span class="feature-item">Floor: <strong id="detail-floor"></strong></span>
+            </div>
+
+            <h3 style="margin-top: 20px;">About this Property</h3>
+            <p id="detail-description" style="color: var(--color-text-main); line-height: 1.8; white-space: pre-line;"></p>
+          </div>
+
+          <!-- Dhaka Living & Utilities Scorecard -->
+          <div class="details-card">
+            <h3>Dhaka Living & Utility Scorecard</h3>
+            <div class="scorecard-grid">
+              <div class="scorecard-item">
+                <div class="label">Gas Supply</div>
+                <div class="value" id="scorecard-gas"></div>
+              </div>
+              <div class="scorecard-item">
+                <div class="label">Water Supply (WASA)</div>
+                <div class="value" id="scorecard-water"></div>
+              </div>
+              <div class="scorecard-item">
+                <div class="label">Electricity Meter</div>
+                <div class="value" id="scorecard-elec"></div>
+              </div>
+              <div class="scorecard-item">
+                <div class="label">Generator Backup</div>
+                <div class="value" id="scorecard-gen"></div>
+              </div>
+              <div class="scorecard-item">
+                <div class="label">Elevator / Lift</div>
+                <div class="value" id="scorecard-lift"></div>
+              </div>
+              <div class="scorecard-item">
+                <div class="label">Bachelor Allowed</div>
+                <div class="value" id="scorecard-bachelor"></div>
+              </div>
+            </div>
+          </div>
+
+        </div>
+
+        <!-- Sticky Sidebar Right Column: Feature 2 Itemized Cost Sheet -->
+        <aside class="details-right">
+          <div class="details-card sticky-contact-box" style="border: 2px solid var(--color-accent);">
+            <div class="total-title" style="color: var(--color-primary); font-size: 0.85rem; font-weight: 800; text-transform: uppercase;">
+              Total Monthly Living Cost
+            </div>
+            <div style="font-size: 2.2rem; font-weight: 900; color: var(--color-primary); margin: 6px 0 16px 0;" id="detail-total-cost">
+              ৳0<span style="font-size: 0.9rem; font-weight: 600; color: var(--color-text-muted);">/month</span>
+            </div>
+
+            <p style="font-size: 0.85rem; color: var(--color-text-muted); margin-bottom: 16px;">
+              Itemized financial breakdown for transparency. No surprise bills!
+            </p>
+
+            <!-- Itemized Cost Table -->
+            <table class="itemized-table">
+              <tbody>
+                <tr>
+                  <td>Base Monthly Flat Rent</td>
+                  <td style="text-align: right; font-weight: 700;" id="cost-base-rent">৳0</td>
+                </tr>
+                <tr>
+                  <td>Building Service Charge</td>
+                  <td style="text-align: right; font-weight: 700;" id="cost-service-charge">৳0</td>
+                </tr>
+                <tr>
+                  <td>Estimated Gas Bill</td>
+                  <td style="text-align: right; font-weight: 700;" id="cost-gas">৳0</td>
+                </tr>
+                <tr>
+                  <td>Estimated WASA Water Bill</td>
+                  <td style="text-align: right; font-weight: 700;" id="cost-water">৳0</td>
+                </tr>
+                <tr>
+                  <td>Estimated Electricity Bill</td>
+                  <td style="text-align: right; font-weight: 700;" id="cost-electricity">৳0</td>
+                </tr>
+                <tr class="total-row">
+                  <td>Total Monthly Cost</td>
+                  <td style="text-align: right;" id="cost-grand-total">৳0</td>
+                </tr>
+              </tbody>
+            </table>
+
+            <div style="background-color: var(--color-bg); padding: 12px; border-radius: var(--radius-md); margin: 16px 0; border: 1px solid var(--color-border);">
+              <div style="font-size: 0.8rem; color: var(--color-text-muted);">Security Advance / জামানত</div>
+              <div style="font-size: 1.1rem; font-weight: 800; color: var(--color-text-main); margin-top: 2px;" id="cost-advance">
+                ৳0 (2 months)
+              </div>
+            </div>
+
+            <!-- Landlord Contact Details -->
+            <div style="margin-top: 20px;">
+              <div style="font-size: 0.82rem; color: var(--color-text-muted); font-weight: 700; text-transform: uppercase;">Listed by Landlord</div>
+              <div style="font-size: 1.1rem; font-weight: 800; color: var(--color-primary); margin: 2px 0 12px 0;" id="detail-landlord-name">Kabir Chowdhury</div>
+              
+              <a href="#" id="call-landlord-btn" class="btn btn-primary btn-block" style="margin-bottom: 8px;">
+                <span>📞</span> Call Landlord
+              </a>
+
+              <a href="#" id="message-landlord-btn" class="btn btn-secondary btn-block" style="margin-bottom: 8px;">
+                <span>💬</span> Message Landlord (Chat)
+              </a>
+
+              <a href="#" id="book-visit-btn" class="btn btn-secondary btn-block" style="margin-bottom: 8px; border-color: #0d9488; color: #0f766e;">
+                <span>📅</span> Book Physical Visit
+              </a>
+
+              <a href="/inventory" class="btn btn-secondary btn-block">
+                <span>📋</span> View Landlord Inventory
+              </a>
+            </div>
+          </div>
+        </aside>
+      </div>
+    </div>
+  </main>
+
+  <!-- Footer -->
+  <footer class="site-footer">
+    <div class="container footer-bottom">
+      <p>&copy; 2026 <strong>NeerThikana</strong>. All rights reserved.</p>
+      <p>Built with ❤️ by <strong>Team DuoLogic</strong></p>
+    </div>
+  </footer>
+
+  <script src="js/property-details.js"></script>
+</body>
+</html>

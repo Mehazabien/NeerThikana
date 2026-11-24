@@ -1,0 +1,357 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Post a Rental Property - NeerThikana Dhaka</title>
+  <meta name="description" content="Add a new rental apartment or bachelor flat in Dhaka with transparent utility breakdowns on NeerThikana." />
+  
+  <link rel="stylesheet" href="css/style.css" />
+  <link rel="stylesheet" href="css/dashboard.css" />
+</head>
+<body>
+
+  <!-- Site Header -->
+  <header class="site-header">
+    <div class="container nav-wrapper">
+      <a href="/" class="brand" aria-label="NeerThikana Home">
+        <div class="brand-icon">🏡</div>
+        <div>
+          <span class="brand-title">Neer<span>Thikana</span></span>
+          <span class="brand-sub">Smart Rental Bangladesh</span>
+        </div>
+      </a>
+
+      <button class="mobile-toggle" id="mobile-toggle" aria-label="Toggle Navigation Menu">
+        ☰
+      </button>
+
+      <nav>
+        <ul class="nav-menu" id="nav-menu">
+          <li><a href="/">Home</a></li>
+          <li><a href="/search"><span>🔍</span> Explore</a></li>
+          <li><a href="/messages"><span>💬</span> Messages</a></li>
+          <li><a href="/appointments"><span>📅</span> Visits</a></li>
+          <li><a href="/leases"><span>📄</span> Leases</a></li>
+          <li><a href="/calculator"><span>🧮</span> Split Calc</a></li>
+          <li><a href="/inventory" class="nav-inventory-btn"><span>📋</span> Inventory</a></li>
+        </ul>
+      </nav>
+    </div>
+  </header>
+
+  <!-- Form Container -->
+  <main class="container dashboard-page">
+    <div class="form-card">
+      <div style="margin-bottom: 24px; border-bottom: 1px solid var(--color-border); padding-bottom: 16px;">
+        <h1 style="font-size: 1.85rem; font-weight: 850; color: var(--color-primary);">
+          Add Property to Landlord Inventory
+        </h1>
+        <p style="color: var(--color-text-muted); font-size: 0.95rem; margin-top: 4px;">
+          Provide full property specifications and itemized utility estimates for Dhaka tenants.
+        </p>
+      </div>
+
+      <form id="property-form">
+        <!-- Section 1: Basic Information -->
+        <div class="form-section-title">
+          <span>1.</span> Basic Property Information
+        </div>
+
+        <div class="form-group" style="margin-bottom: 16px;">
+          <label for="form-title">Property Title *</label>
+          <input type="text" id="form-title" required placeholder="e.g. Spacious 3 BHK Family Apartment near Mirpur-10 Metro" />
+        </div>
+
+        <div class="form-grid-2">
+          <div class="form-group">
+            <label for="form-category">Living Category *</label>
+            <select id="form-category" required>
+              <option value="family">Family Apartment</option>
+              <option value="bachelor_male">Bachelor Mess (Male)</option>
+              <option value="bachelor_female">Bachelor Sublet (Female)</option>
+              <option value="sublet">Sublet Room</option>
+            </select>
+          </div>
+
+          <div class="form-group">
+            <label for="form-available-date">Available From</label>
+            <input type="date" id="form-available-date" />
+          </div>
+        </div>
+
+        <div class="form-group" style="margin-bottom: 16px;">
+          <label for="form-description">Description & Highlights</label>
+          <textarea id="form-description" rows="3" style="width: 100%; padding: 12px; border: 1.5px solid var(--color-border); border-radius: var(--radius-md); font-family: inherit; font-size: 0.95rem;" placeholder="Mention nearby metro stations, road width, natural lighting, and safety."></textarea>
+        </div>
+
+        <!-- Section 2: Bangladesh Location -->
+        <div class="form-section-title">
+          <span>2.</span> Bangladesh Location (64 Districts)
+        </div>
+
+        <div class="form-grid-3">
+          <div class="form-group">
+            <label for="form-district">District *</label>
+            <select id="form-district" required>
+              <option value="Dhaka">Dhaka</option>
+              <option value="Chattogram">Chattogram</option>
+              <option value="Sylhet">Sylhet</option>
+              <option value="Rajshahi">Rajshahi</option>
+              <option value="Khulna">Khulna</option>
+              <option value="Barishal">Barishal</option>
+              <option value="Rangpur">Rangpur</option>
+              <option value="Mymensingh">Mymensingh</option>
+              <option value="Bagerhat">Bagerhat</option>
+              <option value="Bandarban">Bandarban</option>
+              <option value="Barguna">Barguna</option>
+              <option value="Bhola">Bhola</option>
+              <option value="Bogura">Bogura</option>
+              <option value="Brahmanbaria">Brahmanbaria</option>
+              <option value="Chandpur">Chandpur</option>
+              <option value="Chapainawabganj">Chapainawabganj</option>
+              <option value="Chuadanga">Chuadanga</option>
+              <option value="Cox's Bazar">Cox's Bazar</option>
+              <option value="Cumilla">Cumilla</option>
+              <option value="Dinajpur">Dinajpur</option>
+              <option value="Faridpur">Faridpur</option>
+              <option value="Feni">Feni</option>
+              <option value="Gaibandha">Gaibandha</option>
+              <option value="Gazipur">Gazipur</option>
+              <option value="Gopalganj">Gopalganj</option>
+              <option value="Habiganj">Habiganj</option>
+              <option value="Jamalpur">Jamalpur</option>
+              <option value="Jashore">Jashore</option>
+              <option value="Jhalokati">Jhalokati</option>
+              <option value="Jhenaidah">Jhenaidah</option>
+              <option value="Joypurhat">Joypurhat</option>
+              <option value="Khagrachhari">Khagrachhari</option>
+              <option value="Kishoreganj">Kishoreganj</option>
+              <option value="Kurigram">Kurigram</option>
+              <option value="Kushtia">Kushtia</option>
+              <option value="Lakshmipur">Lakshmipur</option>
+              <option value="Lalmonirhat">Lalmonirhat</option>
+              <option value="Madaripur">Madaripur</option>
+              <option value="Magura">Magura</option>
+              <option value="Manikganj">Manikganj</option>
+              <option value="Meherpur">Meherpur</option>
+              <option value="Moulvibazar">Moulvibazar</option>
+              <option value="Munshiganj">Munshiganj</option>
+              <option value="Naogaon">Naogaon</option>
+              <option value="Narail">Narail</option>
+              <option value="Narayanganj">Narayanganj</option>
+              <option value="Narsingdi">Narsingdi</option>
+              <option value="Natore">Natore</option>
+              <option value="Netrokona">Netrokona</option>
+              <option value="Nilphamari">Nilphamari</option>
+              <option value="Noakhali">Noakhali</option>
+              <option value="Pabna">Pabna</option>
+              <option value="Panchagarh">Panchagarh</option>
+              <option value="Patuakhali">Patuakhali</option>
+              <option value="Pirojpur">Pirojpur</option>
+              <option value="Rajbari">Rajbari</option>
+              <option value="Rangamati">Rangamati</option>
+              <option value="Satkhira">Satkhira</option>
+              <option value="Shariatpur">Shariatpur</option>
+              <option value="Sherpur">Sherpur</option>
+              <option value="Sirajganj">Sirajganj</option>
+              <option value="Sunamganj">Sunamganj</option>
+              <option value="Tangail">Tangail</option>
+              <option value="Thakurgaon">Thakurgaon</option>
+            </select>
+          </div>
+
+          <div class="form-group">
+            <label for="form-thana">Thana / Upazila / Area *</label>
+            <input type="text" id="form-thana" required placeholder="e.g. Mirpur, Agrabad, Zindabazar, or Sadar" />
+          </div>
+
+          <div class="form-group">
+            <label for="form-address">Full Street Address *</label>
+            <input type="text" id="form-address" required placeholder="e.g. House 14, Road 5, Block-C" />
+          </div>
+        </div>
+
+        <!-- Section 3: Structural Specs -->
+        <div class="form-section-title">
+          <span>3.</span> Dimensions & Structural Specs
+        </div>
+
+        <div class="form-grid-4">
+          <div class="form-group">
+            <label for="form-bedrooms">Bedrooms</label>
+            <input type="number" id="form-bedrooms" value="3" min="1" max="10" required />
+          </div>
+          <div class="form-group">
+            <label for="form-bathrooms">Bathrooms</label>
+            <input type="number" id="form-bathrooms" value="2" min="1" max="10" required />
+          </div>
+          <div class="form-group">
+            <label for="form-balconies">Balconies</label>
+            <input type="number" id="form-balconies" value="2" min="0" max="6" />
+          </div>
+          <div class="form-group">
+            <label for="form-sqft">Size (sqft)</label>
+            <input type="number" id="form-sqft" value="1200" min="200" max="10000" />
+          </div>
+        </div>
+
+        <div class="form-grid-3">
+          <div class="form-group">
+            <label for="form-floor">Floor Number</label>
+            <input type="number" id="form-floor" value="3" min="1" max="50" />
+          </div>
+          <div class="form-group">
+            <label for="form-total-floors">Total Building Floors</label>
+            <input type="number" id="form-total-floors" value="6" min="1" max="50" />
+          </div>
+          <div class="form-group">
+            <label for="form-lift">Elevator / Lift</label>
+            <select id="form-lift">
+              <option value="1">Yes (Lift Available)</option>
+              <option value="0">No (Walk-up)</option>
+            </select>
+          </div>
+        </div>
+
+        <!-- Section 4: Dhaka Utilities & Living Conditions -->
+        <div class="form-section-title">
+          <span>4.</span> Dhaka Utilities & House Policies
+        </div>
+
+        <div class="form-grid-3">
+          <div class="form-group">
+            <label for="form-gas">Gas Supply Type *</label>
+            <select id="form-gas">
+              <option value="titas_line">Titas Government Line Gas</option>
+              <option value="lpg_cylinder">LPG Gas Cylinder</option>
+              <option value="none">No Gas (Electric only)</option>
+            </select>
+          </div>
+
+          <div class="form-group">
+            <label for="form-water">Water Supply (WASA)</label>
+            <select id="form-water">
+              <option value="wasa_24_7">WASA 24/7 Supply</option>
+              <option value="wasa_scheduled">WASA Scheduled Pumping</option>
+              <option value="deep_tubewell">Building Deep Tubewell</option>
+            </select>
+          </div>
+
+          <div class="form-group">
+            <label for="form-generator">Generator Backup</label>
+            <select id="form-generator">
+              <option value="partial">Partial (Fan & Lights)</option>
+              <option value="full">Full Flat (AC + Fridge)</option>
+              <option value="none">None / Lift Only</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="form-grid-2">
+          <div class="form-group">
+            <label for="form-electricity">Electricity Meter Type</label>
+            <select id="form-electricity">
+              <option value="prepaid">Pre-paid Card Meter (DESCO/DPDC)</option>
+              <option value="postpaid">Post-paid Regular Meter</option>
+            </select>
+          </div>
+
+          <div class="form-group">
+            <label for="form-bachelor">Bachelor Tenant Allowed?</label>
+            <select id="form-bachelor">
+              <option value="0">Family Only (No Bachelors)</option>
+              <option value="1">Yes, Bachelors Allowed</option>
+            </select>
+          </div>
+        </div>
+
+        <!-- Section 5: Itemized Cost Breakdown (Feature 2 Highlight) -->
+        <div class="form-section-title">
+          <span>5.</span> Rent & Itemized Utility Costs (৳ BDT)
+        </div>
+
+        <div class="form-grid-3">
+          <div class="form-group">
+            <label for="form-base-rent">Base Flat Rent (৳) *</label>
+            <input type="number" id="form-base-rent" value="20000" min="1000" step="500" required />
+          </div>
+
+          <div class="form-group">
+            <label for="form-service-charge">Building Service Charge (৳)</label>
+            <input type="number" id="form-service-charge" value="2500" min="0" step="100" />
+          </div>
+
+          <div class="form-group">
+            <label for="form-gas-bill">Est. Gas Bill (৳)</label>
+            <input type="number" id="form-gas-bill" value="1080" min="0" step="50" />
+          </div>
+        </div>
+
+        <div class="form-grid-3">
+          <div class="form-group">
+            <label for="form-water-bill">Est. WASA Water Bill (৳)</label>
+            <input type="number" id="form-water-bill" value="600" min="0" step="50" />
+          </div>
+
+          <div class="form-group">
+            <label for="form-elec-bill">Est. Electricity Bill (৳)</label>
+            <input type="number" id="form-elec-bill" value="1500" min="0" step="50" />
+          </div>
+
+          <div class="form-group">
+            <label for="form-advance">Advance Deposit (Months)</label>
+            <input type="number" id="form-advance" value="2" min="1" max="12" />
+          </div>
+        </div>
+
+        <!-- Live Total Monthly Cost Preview Box -->
+        <div class="form-calculator-preview">
+          <h4><span>💡</span> Live Calculation: Total Monthly Cost to Tenant</h4>
+          <p style="font-size: 0.85rem; color: var(--color-primary-dark);">
+            Tenants will be able to discover this flat using this calculated total amount.
+          </p>
+          <div class="calc-preview-grid">
+            <div class="calc-preview-item">
+              <div class="p-label">Base Flat Rent</div>
+              <div class="p-val" id="preview-base-rent">৳20,000</div>
+            </div>
+            <div class="calc-preview-item">
+              <div class="p-label">Total Est. Utilities</div>
+              <div class="p-val" id="preview-utilities" style="color: #047857;">+ ৳5,680</div>
+            </div>
+            <div class="calc-preview-item">
+              <div class="p-label">Total Monthly Cost</div>
+              <div class="p-val" id="preview-total-cost" style="color: var(--color-primary); font-size: 1.45rem;">৳25,680 / mo</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Section 6: Photo URL -->
+        <div class="form-section-title">
+          <span>6.</span> Property Photo
+        </div>
+        <div class="form-group" style="margin-bottom: 24px;">
+          <label for="form-photo">Cover Photo URL (Direct Image Link)</label>
+          <input type="url" id="form-photo" placeholder="https://images.unsplash.com/photo-..." value="https://images.unsplash.com/photo-1502672260266-1c1ef2d93688?auto=format&fit=crop&w=800&q=80" />
+          <p class="form-help">Provide an image link. A default high-resolution Dhaka apartment photo will be used if left blank.</p>
+        </div>
+
+        <button type="submit" class="btn btn-primary btn-block" style="padding: 16px; font-size: 1.1rem;" id="submit-btn">
+          <span>✓</span> Publish Property to Inventory
+        </button>
+      </form>
+    </div>
+  </main>
+
+  <!-- Footer -->
+  <footer class="site-footer">
+    <div class="container footer-bottom">
+      <p>&copy; 2026 <strong>NeerThikana</strong>. All rights reserved.</p>
+      <p>Built with ❤️ by <strong>Team DuoLogic</strong></p>
+    </div>
+  </footer>
+
+  <script src="js/property-form.js"></script>
+</body>
+</html>

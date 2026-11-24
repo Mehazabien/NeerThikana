@@ -1,0 +1,129 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Landlord Inventory Management - NeerThikana</title>
+  <meta name="description" content="Manage your Dhaka rental property inventory, vacancy status, and monthly returns on NeerThikana." />
+  
+  <link rel="stylesheet" href="css/style.css" />
+  <link rel="stylesheet" href="css/dashboard.css" />
+</head>
+<body>
+
+  <!-- Site Header -->
+  <header class="site-header">
+    <div class="container nav-wrapper">
+      <a href="/" class="brand" aria-label="NeerThikana Home">
+        <div class="brand-icon">🏡</div>
+        <div>
+          <span class="brand-title">Neer<span>Thikana</span></span>
+          <span class="brand-sub">Smart Rental Bangladesh</span>
+        </div>
+      </a>
+
+      <button class="mobile-toggle" id="mobile-toggle" aria-label="Toggle Navigation Menu">
+        ☰
+      </button>
+
+      <nav>
+        <ul class="nav-menu" id="nav-menu">
+          <li><a href="/">Home</a></li>
+          <li><a href="/search"><span>🔍</span> Explore</a></li>
+          <li><a href="/messages"><span>💬</span> Messages</a></li>
+          <li><a href="/appointments"><span>📅</span> Visits</a></li>
+          <li><a href="/leases"><span>📄</span> Leases</a></li>
+          <li><a href="/calculator"><span>🧮</span> Split Calc</a></li>
+          <li><a href="/inventory" class="active nav-inventory-btn"><span>📋</span> Inventory</a></li>
+        </ul>
+      </nav>
+    </div>
+  </header>
+
+  <!-- Dashboard Main Content -->
+  <main class="container dashboard-page">
+    <div class="dashboard-header">
+      <div class="dashboard-title-wrap">
+        <h1>Landlord Property Inventory</h1>
+        <p>Monitor your listed apartments in Dhaka, toggle rental vacancy, and track itemized monthly pricing.</p>
+      </div>
+
+      <a href="/post-property" class="btn btn-primary">
+        <span>+</span> Add New Property Listing
+      </a>
+    </div>
+
+    <!-- Stat Widgets (Feature 1: Inventory Health) -->
+    <section class="stats-grid">
+      <div class="stat-card">
+        <div class="stat-icon">🏢</div>
+        <div class="stat-info">
+          <div class="stat-label">Total Properties</div>
+          <div class="stat-value" id="stat-total">0</div>
+        </div>
+      </div>
+
+      <div class="stat-card">
+        <div class="stat-icon" style="background-color: #ecfdf5; color: #047857;">🟢</div>
+        <div class="stat-info">
+          <div class="stat-label">Available Units</div>
+          <div class="stat-value" id="stat-available" style="color: #047857;">0</div>
+        </div>
+      </div>
+
+      <div class="stat-card">
+        <div class="stat-icon" style="background-color: #f1f5f9; color: #475569;">🤝</div>
+        <div class="stat-info">
+          <div class="stat-label">Rented Units</div>
+          <div class="stat-value" id="stat-rented" style="color: #475569;">0</div>
+        </div>
+      </div>
+
+      <div class="stat-card">
+        <div class="stat-icon" style="background-color: #eff6ff; color: #1d4ed8;">৳</div>
+        <div class="stat-info">
+          <div class="stat-label">Occupied Monthly Rent</div>
+          <div class="stat-value" id="stat-revenue" style="color: #1d4ed8; font-size: 1.4rem;">৳0</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Inventory Table -->
+    <section class="inventory-card">
+      <div class="inventory-table-header">
+        <h2>Your Listed Units</h2>
+        <span class="badge-status status-available" id="inventory-count-badge">Loading listings...</span>
+      </div>
+
+      <div class="table-responsive">
+        <table class="inventory-table">
+          <thead>
+            <tr>
+              <th>Property Details</th>
+              <th>Thana / Location</th>
+              <th>Category</th>
+              <th>Base Rent (৳)</th>
+              <th>Total Cost (Rent+Bills)</th>
+              <th>Status</th>
+              <th>Actions</th>
+            </tr>
+          </thead>
+          <tbody id="inventory-tbody">
+            <!-- Injected dynamically by inventory.js -->
+          </tbody>
+        </table>
+      </div>
+    </section>
+  </main>
+
+  <!-- Footer -->
+  <footer class="site-footer">
+    <div class="container footer-bottom">
+      <p>&copy; 2026 <strong>NeerThikana</strong>. All rights reserved.</p>
+      <p>Built by <strong>Team DuoLogic</strong></p>
+    </div>
+  </footer>
+
+  <script src="js/inventory.js"></script>
+</body>
+</html>

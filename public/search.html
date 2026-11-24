@@ -1,0 +1,256 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Search by Total Monthly Cost - NeerThikana Dhaka</title>
+  <meta name="description" content="Search rental homes across Dhaka filtered strictly by your maximum out-of-pocket monthly cost including utility bills." />
+  
+  <link rel="stylesheet" href="css/style.css" />
+</head>
+<body>
+
+  <!-- Site Header -->
+  <header class="site-header">
+    <div class="container nav-wrapper">
+      <a href="/" class="brand" aria-label="NeerThikana Home">
+        <div class="brand-icon">🏡</div>
+        <div>
+          <span class="brand-title">Neer<span>Thikana</span></span>
+          <span class="brand-sub">Smart Rental Bangladesh</span>
+        </div>
+      </a>
+
+      <button class="mobile-toggle" id="mobile-toggle" aria-label="Toggle Navigation Menu">
+        ☰
+      </button>
+
+      <nav>
+        <ul class="nav-menu" id="nav-menu">
+          <li><a href="/">Home</a></li>
+          <li><a href="/search" class="active"><span>🔍</span> Explore</a></li>
+          <li><a href="/messages"><span>💬</span> Messages</a></li>
+          <li><a href="/appointments"><span>📅</span> Visits</a></li>
+          <li><a href="/leases"><span>📄</span> Leases</a></li>
+          <li><a href="/calculator"><span>🧮</span> Split Calc</a></li>
+          <li><a href="/inventory" class="nav-inventory-btn"><span>📋</span> Inventory</a></li>
+        </ul>
+      </nav>
+    </div>
+  </header>
+
+  <!-- Search Page Container -->
+  <main class="container">
+    <div class="search-page-layout">
+      
+      <!-- Sticky Filter Sidebar (Feature 2: Total Cost Search) -->
+      <aside class="search-sidebar">
+        <div class="sidebar-title">
+          <span>Search Filters</span>
+          <button id="sidebar-reset-btn" class="btn btn-secondary btn-sm">Reset</button>
+        </div>
+
+        <form id="advanced-search-form">
+          <!-- Total Monthly Cost Slider (Rent + Utilities) -->
+          <div class="filter-group">
+            <label for="filter-max-cost">
+              Max Total Monthly Cost
+            </label>
+            <div class="range-slider-wrap">
+              <input type="range" id="filter-max-cost" min="5000" max="80000" step="1000" value="80000" />
+              <div class="range-values">
+                <span>৳5k</span>
+                <span id="slider-cost-display">৳80,000 / mo</span>
+              </div>
+            </div>
+            <p class="form-help" style="margin-top: 6px;">Includes Rent + Service + Gas + WASA + Electricity.</p>
+          </div>
+
+          <!-- Bangladesh 64 Districts & Dhaka Sub-areas -->
+          <div class="filter-group">
+            <label for="filter-thana">Location / District</label>
+            <select id="filter-thana">
+              <option value="all">All Locations (64 Districts)</option>
+              <optgroup label="Major Metropolitan Divisions">
+                <option value="Dhaka">Dhaka (All Areas)</option>
+                <option value="Chattogram">Chattogram</option>
+                <option value="Sylhet">Sylhet</option>
+                <option value="Rajshahi">Rajshahi</option>
+                <option value="Khulna">Khulna</option>
+                <option value="Barishal">Barishal</option>
+                <option value="Rangpur">Rangpur</option>
+                <option value="Mymensingh">Mymensingh</option>
+              </optgroup>
+              <optgroup label="Dhaka Thanas / Sub-Areas">
+                <option value="Dhaka - Mirpur">Dhaka - Mirpur</option>
+                <option value="Dhaka - Uttara">Dhaka - Uttara</option>
+                <option value="Dhaka - Dhanmondi">Dhaka - Dhanmondi</option>
+                <option value="Dhaka - Gulshan">Dhaka - Gulshan</option>
+                <option value="Dhaka - Banani">Dhaka - Banani</option>
+                <option value="Dhaka - Bashundhara">Dhaka - Bashundhara R/A</option>
+                <option value="Dhaka - Mohammadpur">Dhaka - Mohammadpur</option>
+                <option value="Dhaka - Badda">Dhaka - Badda</option>
+                <option value="Dhaka - Jatrabari">Dhaka - Jatrabari</option>
+                <option value="Dhaka - Old Dhaka">Dhaka - Old Dhaka</option>
+                <option value="Dhaka - Khilgaon">Dhaka - Khilgaon</option>
+                <option value="Dhaka - Lalmatia">Dhaka - Lalmatia</option>
+                <option value="Dhaka - Motijheel">Dhaka - Motijheel</option>
+              </optgroup>
+              <optgroup label="All 64 Districts of Bangladesh (A-Z)">
+                <option value="Bagerhat">Bagerhat</option>
+                <option value="Bandarban">Bandarban</option>
+                <option value="Barguna">Barguna</option>
+                <option value="Barishal">Barishal</option>
+                <option value="Bhola">Bhola</option>
+                <option value="Bogura">Bogura</option>
+                <option value="Brahmanbaria">Brahmanbaria</option>
+                <option value="Chandpur">Chandpur</option>
+                <option value="Chapainawabganj">Chapainawabganj</option>
+                <option value="Chattogram">Chattogram</option>
+                <option value="Chuadanga">Chuadanga</option>
+                <option value="Cox's Bazar">Cox's Bazar</option>
+                <option value="Cumilla">Cumilla</option>
+                <option value="Dhaka">Dhaka</option>
+                <option value="Dinajpur">Dinajpur</option>
+                <option value="Faridpur">Faridpur</option>
+                <option value="Feni">Feni</option>
+                <option value="Gaibandha">Gaibandha</option>
+                <option value="Gazipur">Gazipur</option>
+                <option value="Gopalganj">Gopalganj</option>
+                <option value="Habiganj">Habiganj</option>
+                <option value="Jamalpur">Jamalpur</option>
+                <option value="Jashore">Jashore</option>
+                <option value="Jhalokati">Jhalokati</option>
+                <option value="Jhenaidah">Jhenaidah</option>
+                <option value="Joypurhat">Joypurhat</option>
+                <option value="Khagrachhari">Khagrachhari</option>
+                <option value="Khulna">Khulna</option>
+                <option value="Kishoreganj">Kishoreganj</option>
+                <option value="Kurigram">Kurigram</option>
+                <option value="Kushtia">Kushtia</option>
+                <option value="Lakshmipur">Lakshmipur</option>
+                <option value="Lalmonirhat">Lalmonirhat</option>
+                <option value="Madaripur">Madaripur</option>
+                <option value="Magura">Magura</option>
+                <option value="Manikganj">Manikganj</option>
+                <option value="Meherpur">Meherpur</option>
+                <option value="Moulvibazar">Moulvibazar</option>
+                <option value="Munshiganj">Munshiganj</option>
+                <option value="Mymensingh">Mymensingh</option>
+                <option value="Naogaon">Naogaon</option>
+                <option value="Narail">Narail</option>
+                <option value="Narayanganj">Narayanganj</option>
+                <option value="Narsingdi">Narsingdi</option>
+                <option value="Natore">Natore</option>
+                <option value="Netrokona">Netrokona</option>
+                <option value="Nilphamari">Nilphamari</option>
+                <option value="Noakhali">Noakhali</option>
+                <option value="Pabna">Pabna</option>
+                <option value="Panchagarh">Panchagarh</option>
+                <option value="Patuakhali">Patuakhali</option>
+                <option value="Pirojpur">Pirojpur</option>
+                <option value="Rajbari">Rajbari</option>
+                <option value="Rajshahi">Rajshahi</option>
+                <option value="Rangamati">Rangamati</option>
+                <option value="Rangpur">Rangpur</option>
+                <option value="Satkhira">Satkhira</option>
+                <option value="Shariatpur">Shariatpur</option>
+                <option value="Sherpur">Sherpur</option>
+                <option value="Sirajganj">Sirajganj</option>
+                <option value="Sunamganj">Sunamganj</option>
+                <option value="Sylhet">Sylhet</option>
+                <option value="Tangail">Tangail</option>
+                <option value="Thakurgaon">Thakurgaon</option>
+              </optgroup>
+            </select>
+          </div>
+
+          <!-- Category -->
+          <div class="filter-group">
+            <label for="filter-category">Tenant Living Type</label>
+            <select id="filter-category">
+              <option value="all">Any Living Type</option>
+              <option value="family">Family Apartment</option>
+              <option value="bachelor_male">Bachelor Mess (Male)</option>
+              <option value="bachelor_female">Bachelor Sublet (Female)</option>
+              <option value="sublet">Sublet Room</option>
+            </select>
+          </div>
+
+          <!-- Bedrooms -->
+          <div class="filter-group">
+            <label for="filter-bedrooms">Bedrooms</label>
+            <select id="filter-bedrooms">
+              <option value="all">Any Bedrooms</option>
+              <option value="1">1 Bed</option>
+              <option value="2">2 Beds</option>
+              <option value="3">3 Beds</option>
+              <option value="4+">4+ Beds</option>
+            </select>
+          </div>
+
+          <!-- Gas Type (Dhaka nuance) -->
+          <div class="filter-group">
+            <label for="filter-gas">Gas Supply Type</label>
+            <select id="filter-gas">
+              <option value="all">Any Gas Supply</option>
+              <option value="titas_line">Titas Government Line Gas</option>
+              <option value="lpg_cylinder">LPG Gas Cylinder</option>
+            </select>
+          </div>
+
+          <!-- Lift / Elevator -->
+          <div class="filter-group">
+            <label for="filter-lift">Lift / Elevator</label>
+            <select id="filter-lift">
+              <option value="all">Any</option>
+              <option value="1">Lift Available</option>
+              <option value="0">Walk-up / No Lift</option>
+            </select>
+          </div>
+
+          <!-- Sort Order -->
+          <div class="filter-group">
+            <label for="filter-sort">Sort Order</label>
+            <select id="filter-sort">
+              <option value="newest">Newest First</option>
+              <option value="cost_asc">Total Cost: Low to High</option>
+              <option value="cost_desc">Total Cost: High to Low</option>
+            </select>
+          </div>
+
+          <button type="submit" class="btn btn-primary btn-block">Apply Filters</button>
+        </form>
+      </aside>
+
+      <!-- Results Area -->
+      <section class="search-results-area">
+        <div class="section-header-wrap">
+          <div>
+            <h1 class="section-title">Rental Homes in Dhaka</h1>
+            <p class="section-desc">Filtered by total combined out-of-pocket monthly cost.</p>
+          </div>
+          <div class="results-meta" id="search-results-count">
+            Loading...
+          </div>
+        </div>
+
+        <div class="listings-grid" id="search-listings-grid">
+          <!-- Populated by search.js -->
+        </div>
+      </section>
+
+    </div>
+  </main>
+
+  <!-- Footer -->
+  <footer class="site-footer">
+    <div class="container footer-bottom">
+      <p>&copy; 2026 <strong>NeerThikana</strong>. All rights reserved.</p>
+      <p>Built by <strong>Team DuoLogic</strong></p>
+    </div>
+  </footer>
+
+  <script src="js/search.js"></script>
+</body>
+</html>

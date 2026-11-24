@@ -1,0 +1,167 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Tenancy Agreement Document - NeerThikana</title>
+  
+  <link rel="stylesheet" href="css/style.css" />
+  <link rel="stylesheet" href="css/features.css" />
+</head>
+<body style="background: #f1f5f9;">
+
+  <!-- Navigation Bar (Hidden during printing) -->
+  <header class="site-header no-print">
+    <div class="container nav-wrapper">
+      <a href="/" class="brand">
+        <div class="brand-icon">🏡</div>
+        <div>
+          <span class="brand-title">Neer<span>Thikana</span></span>
+          <span class="brand-sub">Smart Rental Bangladesh</span>
+        </div>
+      </a>
+      <div style="display: flex; gap: 12px; align-items: center;">
+        <a href="/leases" class="btn btn-secondary btn-sm">← Back to All Leases</a>
+        <button class="btn btn-primary btn-sm" onclick="window.print()">
+          <span>🖨️</span> Print Agreement (PDF)
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Legal Document Body -->
+  <main class="container" style="padding: 40px 20px 80px 20px;">
+    
+    <div class="lease-document-paper" id="lease-document">
+      
+      <!-- Document Header -->
+      <div class="lease-doc-header">
+        <div style="font-size: 0.85rem; font-weight: 700; color: #64748b; letter-spacing: 2px;">
+          GOVERNMENT OF THE PEOPLE'S REPUBLIC OF BANGLADESH
+        </div>
+        <h1 class="lease-doc-title">Residential Tenancy Agreement</h1>
+        <div class="lease-doc-subtitle">(আবাসিক ফ্ল্যাট ভাড়া চুক্তিপত্র)</div>
+        <div class="lease-doc-meta">
+          <strong>Agreement Ref:</strong> <span id="doc-ref">NT-LEASE-2026-001</span> | 
+          <strong>Date of Execution:</strong> <span id="doc-date">November 24, 2026</span>
+        </div>
+      </div>
+
+      <!-- Preamble -->
+      <p style="margin-bottom: 20px; text-align: justify;">
+        This <strong>Residential Tenancy Agreement</strong> is executed on this day between the property owner (hereinafter designated as the <strong>"FIRST PARTY / LANDLORD"</strong>) and the tenant (hereinafter designated as the <strong>"SECOND PARTY / TENANT"</strong>) on the mutual covenants and conditions stated herein.
+      </p>
+
+      <!-- Section 1: The Parties -->
+      <div class="lease-section">
+        <h4>1. Identification of the Parties</h4>
+        <div class="lease-parties-grid">
+          <div>
+            <div style="font-weight: 800; color: var(--color-primary); margin-bottom: 6px;">FIRST PARTY (LANDLORD / মালিক)</div>
+            <div><strong>Full Name:</strong> <span id="party-landlord-name">Kabir Chowdhury</span></div>
+            <div><strong>Phone Number:</strong> <span id="party-landlord-phone">01711223344</span></div>
+            <div><strong>National ID (NID):</strong> <span id="party-landlord-nid">19822691234567890</span></div>
+            <div><strong>Status:</strong> Lawful Owner / Authorized Attorney</div>
+          </div>
+          <div>
+            <div style="font-weight: 800; color: var(--color-primary); margin-bottom: 6px;">SECOND PARTY (TENANT / ভাড়াটিয়া)</div>
+            <div><strong>Full Name:</strong> <span id="party-tenant-name">Rahimul Islam</span></div>
+            <div><strong>Phone Number:</strong> <span id="party-tenant-phone">01671998877</span></div>
+            <div><strong>National ID (NID):</strong> <span id="party-tenant-nid">19912699876543210</span></div>
+            <div><strong>Status:</strong> Principal Resident / Primary Tenant</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Section 2: Property Description -->
+      <div class="lease-section">
+        <h4>2. Description of Demised Premises</h4>
+        <p style="text-align: justify; margin-bottom: 8px;">
+          The First Party hereby lets to the Second Party the residential apartment described as:
+        </p>
+        <ul style="padding-left: 20px; margin-bottom: 16px;">
+          <li><strong>Property Title:</strong> <span id="prop-desc-title">Spacious Family Flat near Mirpur-10 Metro</span></li>
+          <li><strong>Location & Address:</strong> <span id="prop-desc-address">Block-C, Section-10, Mirpur, Dhaka</span></li>
+          <li><strong>Dimensions & Floor:</strong> <span id="prop-desc-floor">Floor 4</span>, measuring approximately <span id="prop-desc-sqft">1350</span> sqft, containing <span id="prop-desc-rooms">3 Bedrooms, 3 Bathrooms, 2 Balconies</span>.</li>
+          <li><strong>Utilities Provision:</strong> Connected to <span id="prop-desc-gas">Titas Line Gas</span>, <span id="prop-desc-water">WASA Water</span>, and <span id="prop-desc-elec">Prepaid Meter</span> electricity.</li>
+        </ul>
+      </div>
+
+      <!-- Section 3: Financial Terms -->
+      <div class="lease-section">
+        <h4>3. Rent, Service Charges & Security Deposit</h4>
+        <table class="lease-financial-table">
+          <thead>
+            <tr>
+              <th>Financial Component</th>
+              <th>Amount (BDT)</th>
+              <th>Payment Frequency / Due Date</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><strong>Monthly Net Flat Rent</strong></td>
+              <td><strong id="fin-rent">৳22,000</strong></td>
+              <td>Payable in advance by the <span id="fin-due-day">7</span>th of each Gregorian month</td>
+            </tr>
+            <tr>
+              <td><strong>Building Maintenance / Service Charge</strong></td>
+              <td><span id="fin-service">৳2,500</span></td>
+              <td>Payable monthly to building committee / landlord</td>
+            </tr>
+            <tr style="background-color: #f8fafc;">
+              <td><strong>Refundable Security Advance (জামানত)</strong></td>
+              <td><strong id="fin-advance" style="color: var(--color-primary);">৳44,000</strong></td>
+              <td>Deposited in full upon signing (Refundable upon termination)</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <!-- Section 4: Operational Terms & Covenants -->
+      <div class="lease-section">
+        <h4>4. Covenants and Operating Regulations</h4>
+        <div id="covenants-body" style="font-size: 0.95rem; line-height: 1.8; text-align: justify; white-space: pre-line;">
+1. DURATION: This tenancy agreement shall commence on <span id="term-start">December 1, 2026</span> and remain valid until <span id="term-end">November 30, 2027</span>.
+2. NOTICE PERIOD: Either party may terminate this agreement prior to the expiration by serving at least <span id="term-notice">60</span> days written notice to the other party.
+3. USE OF PREMISES: The premises shall be occupied strictly for lawful residential purposes by the tenant and immediate family members. Subletting or commercial use is strictly prohibited.
+4. PEACEFUL POSSESSION: The tenant shall maintain orderly conduct and adhere to building security regulations, including curfew and gate lock guidelines.
+5. ADVANCE REFUND: The refundable advance deposit shall be returned to the Second Party within 15 days of vacant possession handover, after adjusting any outstanding utility bills or structural damage.
+        </div>
+      </div>
+
+      <!-- Section 5: Signatures and Witnesses -->
+      <div class="lease-signatures-grid">
+        <div>
+          <div class="signature-line">
+            FIRST PARTY / LANDLORD<br />
+            (স্বাক্ষর - বাড়িওয়ালা)
+          </div>
+        </div>
+        <div>
+          <div class="signature-line">
+            SECOND PARTY / TENANT<br />
+            (স্বাক্ষর - ভাড়াটিয়া)
+          </div>
+        </div>
+        <div>
+          <div class="signature-line">
+            WITNESS 1<br />
+            (১ম সাক্ষীর স্বাক্ষর)
+          </div>
+        </div>
+        <div>
+          <div class="signature-line">
+            WITNESS 2<br />
+            (২য় সাক্ষীর স্বাক্ষর)
+          </div>
+        </div>
+      </div>
+
+    </div>
+
+  </main>
+
+  <script src="js/lease-view.js"></script>
+</body>
+</html>

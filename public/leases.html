@@ -1,0 +1,188 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Digital Lease Agreements - NeerThikana Rental Platform</title>
+  <meta name="description" content="Manage and generate standard Bangladesh residential tenancy agreements on NeerThikana." />
+  
+  <link rel="stylesheet" href="css/style.css" />
+  <link rel="stylesheet" href="css/dashboard.css" />
+  <link rel="stylesheet" href="css/features.css" />
+</head>
+<body>
+
+  <!-- Site Header -->
+  <header class="site-header">
+    <div class="container nav-wrapper">
+      <a href="/" class="brand" aria-label="NeerThikana Home">
+        <div class="brand-icon">🏡</div>
+        <div>
+          <span class="brand-title">Neer<span>Thikana</span></span>
+          <span class="brand-sub">Smart Rental Bangladesh</span>
+        </div>
+      </a>
+
+      <button class="mobile-toggle" id="mobile-toggle" aria-label="Toggle Navigation Menu">☰</button>
+
+      <nav>
+        <ul class="nav-menu" id="nav-menu">
+          <li><a href="/">Home</a></li>
+          <li><a href="/search"><span>🔍</span> Explore</a></li>
+          <li><a href="/messages"><span>💬</span> Messages</a></li>
+          <li><a href="/appointments"><span>📅</span> Visits</a></li>
+          <li><a href="/leases" class="active"><span>📄</span> Leases</a></li>
+          <li><a href="/calculator"><span>🧮</span> Split Calc</a></li>
+          <li><a href="/inventory" class="nav-inventory-btn"><span>📋</span> Inventory</a></li>
+        </ul>
+      </nav>
+    </div>
+  </header>
+
+  <!-- Main Content -->
+  <main class="container dashboard-page">
+    <div class="dashboard-header">
+      <div class="dashboard-title-wrap">
+        <h1>Digital Tenancy Agreements (ভাড়াটিয়া চুক্তিপত্র)</h1>
+        <p>Standardized residential lease agreements compliant with Bangladesh tenancy customs.</p>
+      </div>
+
+      <button class="btn btn-primary" id="open-lease-modal-btn">
+        <span>+</span> Draft New Lease Agreement
+      </button>
+    </div>
+
+    <!-- Leases Table -->
+    <section class="inventory-card">
+      <div class="inventory-table-header">
+        <h2>Active & Draft Agreements</h2>
+        <span class="badge-status status-available" id="leases-count-badge">Loading agreements...</span>
+      </div>
+
+      <div class="table-responsive">
+        <table class="inventory-table">
+          <thead>
+            <tr>
+              <th>Agreement Ref</th>
+              <th>Property & Location</th>
+              <th>Tenant & Phone</th>
+              <th>Duration</th>
+              <th>Monthly Rent (৳)</th>
+              <th>Advance Deposit</th>
+              <th>Status</th>
+              <th>Actions</th>
+            </tr>
+          </thead>
+          <tbody id="leases-tbody">
+            <!-- Injected by leases.js -->
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- Modal: Draft New Lease -->
+    <div id="lease-modal" style="display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.5); z-index: 999; align-items: center; justify-content: center; padding: 20px;">
+      <div style="background: #ffffff; width: 100%; max-width: 680px; border-radius: var(--radius-xl); padding: 32px; box-shadow: var(--shadow-lg); max-height: 90vh; overflow-y: auto;">
+        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px;">
+          <h3 style="font-size: 1.35rem; font-weight: 850; color: var(--color-primary);">Draft Tenancy Agreement</h3>
+          <button id="close-lease-modal" style="background: none; border: none; font-size: 1.5rem; cursor: pointer; color: var(--color-text-muted);">&times;</button>
+        </div>
+
+        <form id="lease-form">
+          <div class="form-group" style="margin-bottom: 16px;">
+            <label for="modal-lease-property">Select Property *</label>
+            <select id="modal-lease-property" required style="width: 100%;">
+              <option value="">Choose property...</option>
+            </select>
+          </div>
+
+          <div class="form-grid-2" style="margin-bottom: 16px;">
+            <div class="form-group">
+              <label for="lease-landlord-name">Landlord Full Name *</label>
+              <input type="text" id="lease-landlord-name" value="Kabir Chowdhury" required />
+            </div>
+            <div class="form-group">
+              <label for="lease-landlord-phone">Landlord Phone *</label>
+              <input type="tel" id="lease-landlord-phone" value="01711223344" required />
+            </div>
+          </div>
+
+          <div class="form-grid-3" style="margin-bottom: 16px;">
+            <div class="form-group">
+              <label for="lease-tenant-name">Tenant Name *</label>
+              <input type="text" id="lease-tenant-name" value="Rahimul Islam" required />
+            </div>
+            <div class="form-group">
+              <label for="lease-tenant-phone">Tenant Phone *</label>
+              <input type="tel" id="lease-tenant-phone" value="01671998877" required />
+            </div>
+            <div class="form-group">
+              <label for="lease-tenant-nid">Tenant NID Number</label>
+              <input type="text" id="lease-tenant-nid" value="19912699876543210" placeholder="National ID" />
+            </div>
+          </div>
+
+          <div class="form-grid-2" style="margin-bottom: 16px;">
+            <div class="form-group">
+              <label for="lease-start-date">Tenancy Start Date *</label>
+              <input type="date" id="lease-start-date" required />
+            </div>
+            <div class="form-group">
+              <label for="lease-end-date">Tenancy End Date *</label>
+              <input type="date" id="lease-end-date" required />
+            </div>
+          </div>
+
+          <div class="form-grid-3" style="margin-bottom: 16px;">
+            <div class="form-group">
+              <label for="lease-monthly-rent">Monthly Rent (৳) *</label>
+              <input type="number" id="lease-monthly-rent" value="22000" required />
+            </div>
+            <div class="form-group">
+              <label for="lease-service-charge">Service Charge (৳)</label>
+              <input type="number" id="lease-service-charge" value="2500" />
+            </div>
+            <div class="form-group">
+              <label for="lease-advance">Advance Deposit (৳)</label>
+              <input type="number" id="lease-advance" value="44000" />
+            </div>
+          </div>
+
+          <div class="form-grid-2" style="margin-bottom: 16px;">
+            <div class="form-group">
+              <label for="lease-notice-days">Notice Period (Days)</label>
+              <input type="number" id="lease-notice-days" value="60" />
+            </div>
+            <div class="form-group">
+              <label for="lease-due-day">Monthly Rent Due Day</label>
+              <input type="number" id="lease-due-day" value="7" min="1" max="28" />
+            </div>
+          </div>
+
+          <div class="form-group" style="margin-bottom: 24px;">
+            <label for="lease-terms">Special Tenancy Covenants / Terms</label>
+            <textarea id="lease-terms" rows="3" style="width: 100%; padding: 10px; border: 1.5px solid var(--color-border); border-radius: var(--radius-md); font-family: inherit;">1. Rent payable by the 7th of every Gregorian month.
+2. 60 days written notice before termination by either party.
+3. Exclusively for family residential use. No subletting allowed.</textarea>
+          </div>
+
+          <button type="submit" class="btn btn-primary btn-block" style="padding: 14px;">
+            <span>✓</span> Generate Tenancy Agreement
+          </button>
+        </form>
+      </div>
+    </div>
+
+  </main>
+
+  <!-- Footer -->
+  <footer class="site-footer">
+    <div class="container footer-bottom">
+      <p>&copy; 2026 <strong>NeerThikana</strong>. Smart Rental Accommodation for Bangladesh.</p>
+      <p>Built with ❤️ by <strong>Team DuoLogic</strong></p>
+    </div>
+  </footer>
+
+  <script src="js/leases.js"></script>
+</body>
+</html>

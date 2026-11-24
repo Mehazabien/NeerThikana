@@ -1,0 +1,215 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Rent & Utility Split Calculator - NeerThikana</title>
+  <meta name="description" content="Transparent rent and utility expense splitter for flatshares, bachelor messes, and student apartments in Bangladesh." />
+  
+  <link rel="stylesheet" href="css/style.css" />
+  <link rel="stylesheet" href="css/features.css" />
+</head>
+<body>
+
+  <!-- Site Header -->
+  <header class="site-header">
+    <div class="container nav-wrapper">
+      <a href="/" class="brand" aria-label="NeerThikana Home">
+        <div class="brand-icon">🏡</div>
+        <div>
+          <span class="brand-title">Neer<span>Thikana</span></span>
+          <span class="brand-sub">Smart Rental Bangladesh</span>
+        </div>
+      </a>
+
+      <button class="mobile-toggle" id="mobile-toggle" aria-label="Toggle Navigation Menu">☰</button>
+
+      <nav>
+        <ul class="nav-menu" id="nav-menu">
+          <li><a href="/">Home</a></li>
+          <li><a href="/search"><span>🔍</span> Explore</a></li>
+          <li><a href="/messages"><span>💬</span> Messages</a></li>
+          <li><a href="/appointments"><span>📅</span> Visits</a></li>
+          <li><a href="/leases"><span>📄</span> Leases</a></li>
+          <li><a href="/calculator" class="active"><span>🧮</span> Split Calc</a></li>
+          <li><a href="/inventory" class="nav-inventory-btn"><span>📋</span> Inventory</a></li>
+        </ul>
+      </nav>
+    </div>
+  </header>
+
+  <!-- Main Calculator Container -->
+  <main class="container" style="padding: 36px 20px 80px 20px;">
+    
+    <div style="margin-bottom: 24px;">
+      <h1 style="font-size: 2rem; font-weight: 850; color: var(--color-primary);">
+        Rent & Utility Split Calculator (মেস ও ফ্ল্যাটশেয়ার হিসাব)
+      </h1>
+      <p style="color: var(--color-text-muted); font-size: 0.95rem; margin-top: 4px;">
+        Fairly distribute master bed vs common room rent, and divide shared WASA, Gas, Maid, and WiFi bills with zero friction.
+      </p>
+    </div>
+
+    <!-- Quick Presets -->
+    <div class="role-switcher-bar" style="margin-bottom: 28px;">
+      <div class="role-switcher-label">
+        <span>⚡</span> <strong>Load Preset Template:</strong>
+      </div>
+      <div class="role-pills">
+        <button class="role-pill-btn active" id="preset-3bed">3-Bed Bachelor Mess (৳24k)</button>
+        <button class="role-pill-btn" id="preset-2bed">2-Bed Shared Flat (৳18k)</button>
+        <button class="role-pill-btn" id="preset-4bed">4-Person Student Mess (৳16k)</button>
+      </div>
+    </div>
+
+    <!-- 2-Column Calculator Grid (Feature 6) -->
+    <div class="calc-container-grid">
+      
+      <!-- Left Column: Inputs Form -->
+      <div>
+        
+        <!-- Step 1: Flat Rent -->
+        <div class="calc-card">
+          <div class="calc-card-title">
+            <span>1. Flat Information & Total Monthly Rent</span>
+          </div>
+
+          <div class="form-grid-2" style="margin-bottom: 16px;">
+            <div class="form-group">
+              <label for="calc-title">Flat / Mess Name</label>
+              <input type="text" id="calc-title" value="Bashundhara R/A Bachelor Mess" />
+            </div>
+            <div class="form-group">
+              <label for="calc-month">Billing Month & Year</label>
+              <input type="text" id="calc-month" value="November 2026" />
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label for="calc-base-rent">Total Base Monthly Flat Rent (৳) *</label>
+            <input type="number" id="calc-base-rent" value="24000" min="1000" step="500" required />
+            <p class="form-help">Enter the full flat rent paid to the landlord.</p>
+          </div>
+        </div>
+
+        <!-- Step 2: Shared Utilities & Living Expenses -->
+        <div class="calc-card">
+          <div class="calc-card-title">
+            <span>2. Shared Utilities & Monthly Bills (৳)</span>
+          </div>
+
+          <div class="form-grid-3">
+            <div class="form-group">
+              <label for="bill-gas">Gas (Titas/LPG Cylinder)</label>
+              <input type="number" id="bill-gas" value="1400" min="0" step="50" />
+            </div>
+            <div class="form-group">
+              <label for="bill-water">WASA Water Bill</label>
+              <input type="number" id="bill-water" value="1200" min="0" step="50" />
+            </div>
+            <div class="form-group">
+              <label for="bill-elec">Electricity Prepaid Card</label>
+              <input type="number" id="bill-elec" value="2200" min="0" step="100" />
+            </div>
+          </div>
+
+          <div class="form-grid-3" style="margin-top: 14px;">
+            <div class="form-group">
+              <label for="bill-wifi">High-Speed WiFi Internet</label>
+              <input type="number" id="bill-wifi" value="1500" min="0" step="50" />
+            </div>
+            <div class="form-group">
+              <label for="bill-maid">Maid Khala Salary (খালা)</label>
+              <input type="number" id="bill-maid" value="3500" min="0" step="100" />
+            </div>
+            <div class="form-group">
+              <label for="bill-waste">Cleaning & Waste Disposal</label>
+              <input type="number" id="bill-waste" value="600" min="0" step="50" />
+            </div>
+          </div>
+        </div>
+
+        <!-- Step 3: Roommates & Room Rent Allocation -->
+        <div class="calc-card">
+          <div class="calc-card-title">
+            <span>3. Roommates & Room Weight Allocation</span>
+            <button type="button" class="btn btn-secondary btn-sm" id="add-roommate-btn">+ Add Person</button>
+          </div>
+
+          <div id="roommates-container">
+            <!-- Injected by calculator.js -->
+          </div>
+
+          <div style="margin-top: 14px; display: flex; justify-content: space-between; align-items: center; background: var(--color-bg); padding: 12px 16px; border-radius: var(--radius-md); border: 1px solid var(--color-border);">
+            <span style="font-size: 0.85rem; font-weight: 700;">Sum of Allocated Room Rents:</span>
+            <span id="allocated-rent-sum" style="font-size: 1.1rem; font-weight: 850; color: var(--color-primary);">৳24,000</span>
+          </div>
+        </div>
+
+      </div>
+
+      <!-- Right Column: Results & Instant Summary -->
+      <div>
+        
+        <!-- Live Totals Box -->
+        <div class="total-cost-box" style="padding: 20px; margin-bottom: 24px; border-radius: var(--radius-xl); flex-direction: column; align-items: flex-start; gap: 12px;">
+          <div style="width: 100%; display: flex; justify-content: space-between; align-items: center;">
+            <span class="total-title">Total Monthly Flat Expense</span>
+            <span class="total-amount" id="res-total-expense" style="font-size: 1.85rem;">৳34,400</span>
+          </div>
+
+          <div style="width: 100%; border-top: 1px solid var(--color-accent-border); padding-top: 12px; display: flex; justify-content: space-between; font-size: 0.88rem;">
+            <span>Total Base Rent: <strong id="res-total-rent">৳24,000</strong></span>
+            <span>Total Bills: <strong id="res-total-bills" style="color: #047857;">৳10,400</strong></span>
+          </div>
+
+          <div style="font-size: 0.82rem; color: var(--color-primary-dark); font-weight: 600;">
+            Equal Utility Share Per Person: <span id="res-per-person-bill">৳3,467 / person</span>
+          </div>
+        </div>
+
+        <!-- Individual Member Results -->
+        <div class="calc-card">
+          <h3 style="font-size: 1.15rem; font-weight: 800; color: var(--color-primary); margin-bottom: 16px;">
+            Individual Monthly Payable Shares
+          </h3>
+
+          <div id="member-results-list">
+            <!-- Injected by calculator.js -->
+          </div>
+        </div>
+
+        <!-- WhatsApp / Messenger Shareable Box -->
+        <div class="calc-card">
+          <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px;">
+            <h3 style="font-size: 1.05rem; font-weight: 800; color: var(--color-primary);">
+              💬 Messenger / WhatsApp Summary
+            </h3>
+            <button class="btn btn-primary btn-sm" id="copy-summary-btn">
+              <span>📋</span> Copy Text
+            </button>
+          </div>
+          <p style="font-size: 0.8rem; color: var(--color-text-muted);">
+            One-click formatted text ready to paste directly into your flat's Messenger or WhatsApp group.
+          </p>
+
+          <div class="clipboard-box" id="clipboard-preview">Loading summary...</div>
+        </div>
+
+      </div>
+
+    </div>
+
+  </main>
+
+  <!-- Footer -->
+  <footer class="site-footer">
+    <div class="container footer-bottom">
+      <p>&copy; 2026 <strong>NeerThikana</strong>. Smart Rental Accommodation for Bangladesh.</p>
+      <p>Built with ❤️ by <strong>Team DuoLogic</strong></p>
+    </div>
+  </footer>
+
+  <script src="js/calculator.js"></script>
+</body>
+</html>
