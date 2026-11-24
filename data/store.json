@@ -4913,7 +4913,7 @@
       "sender_role": "landlord",
       "sender_name": "Kabir Chowdhury",
       "message_text": "Yes, 2 months advance is fine (৳44,000). Please book a visit appointment through the platform so I can ensure the caretaker shows you around.",
-      "is_read": false,
+      "is_read": true,
       "created_at": "2026-11-24T09:30:00.000Z"
     },
     {
@@ -5071,6 +5071,15 @@
     }
   ],
   "reviews": [
+    {
+      "id": 8,
+      "property_id": 1,
+      "user_name": "Rahimul Islam",
+      "user_role": "Verified Tenant",
+      "rating": 3,
+      "review_text": "good",
+      "created_at": "2026-11-24T08:48:05.155Z"
+    },
     {
       "id": 1,
       "property_id": 1,
