@@ -30,6 +30,16 @@ document.addEventListener('DOMContentLoaded', () => {
   let currentPhone = '';
   let currentDemoOtp = '123456';
 
+  // Read optional message or post-login redirect URL from query string
+  const urlParams = new URLSearchParams(window.location.search);
+  const promptMsg = urlParams.get('msg');
+  const redirectTarget = urlParams.get('redirect');
+  const safeRedirect = (redirectTarget && redirectTarget.startsWith('/') && !redirectTarget.startsWith('//')) ? redirectTarget : null;
+
+  if (promptMsg && !localStorage.getItem('neerthikana_user')) {
+    showAlert(`🔒 ${promptMsg}`, 'info');
+  }
+
   // Check if session exists in localStorage
   const storedUser = localStorage.getItem('neerthikana_user');
   if (storedUser) {
@@ -185,8 +195,12 @@ document.addEventListener('DOMContentLoaded', () => {
 
         showAlert(`🎉 Welcome ${data.user.full_name}! Redirecting...`, 'success');
         setTimeout(() => {
-          window.location.href = data.user.role === 'landlord' ? '/inventory' : '/';
-        }, 1200);
+          if (safeRedirect) {
+            window.location.href = safeRedirect;
+          } else {
+            window.location.href = data.user.role === 'landlord' ? '/inventory' : '/search';
+          }
+        }, 1000);
       } else {
         throw new Error(data.message || 'Invalid code');
       }

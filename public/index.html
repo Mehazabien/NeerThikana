@@ -4,11 +4,12 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>NeerThikana (নীরঠিকানা) - Smart Property & Rental Platform Bangladesh</title>
-  <meta name="description" content="Find rental apartments across all 64 districts of Bangladesh with true monthly cost calculation including rent, utility bills, and service charges." />
+  <meta name="description" content="Find rental apartments across all 64 districts of Bangladesh with true monthly cost calculation, tenant Reality Scores, DMP police verification, and split calculator." />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,600;0,9..144,700;0,9..144,800;1,9..144,600&family=Hind+Siliguri:wght@400;500;600;700&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="css/style.css" />
+  <script src="js/auth-session.js"></script>
 </head>
 <body>
 
@@ -51,14 +52,14 @@
   </header>
 
   <!-- =========================================================================
-       Main Content
+       Main Landing Content (Public — Photos & Platform Features Only)
        ========================================================================= -->
   <main>
-    <!-- Editorial Asymmetric Hero Section -->
+    <!-- 1. Editorial Asymmetric Hero Section -->
     <section class="hero-section">
       <div class="container">
-        <div class="hero-editorial-grid">
-          <!-- Left Column: Big Oversized Serif Heading & Narrative -->
+        <div class="hero-editorial-grid" style="margin-bottom: 0;">
+          <!-- Left Column: Big Oversized Serif Heading & Primary CTA -->
           <div class="hero-copy-col">
             <div class="hero-badge">
               <span class="hero-badge-dot"></span> Bangladesh Rental Platform with True Monthly Costs
@@ -69,10 +70,19 @@
             </h1>
 
             <p class="hero-subtitle">
-              Never be surprised by hidden service fees or utility bills again. NeerThikana calculates
-              <strong>Base Rent + Service Charge + Gas + WASA + Electricity</strong>
-              upfront — across all 64 districts.
+              Never be surprised by hidden service charges or utility bills again. NeerThikana combines
+              <strong>upfront total monthly expenses</strong> with honest <strong>past-tenant Reality Scores</strong>
+              across all 64 districts.
             </p>
+
+            <div class="hero-cta-group">
+              <a href="/login" class="btn btn-primary cta-explore-auth" style="height: 52px; padding: 0 30px; font-size: 1rem;">
+                <span>🔑</span> Login to Explore Homes
+              </a>
+              <a href="#how-it-works" class="btn btn-secondary" style="height: 52px; padding: 0 24px;">
+                How It Works &darr;
+              </a>
+            </div>
 
             <div class="hero-editorial-stats">
               <div class="hero-stat-item">
@@ -90,272 +100,166 @@
             </div>
           </div>
 
-          <!-- Right Column: Large Property Photo Collage -->
-          <div class="hero-collage" aria-label="Featured Bangladesh Rental Showcase">
+          <!-- Right Column: Pure Property Photo Collage (Images Only, Zero Property Data) -->
+          <div class="hero-collage" aria-label="Bangladesh Rental Spaces Photography">
             <div class="collage-card collage-card-main">
-              <img src="https://images.unsplash.com/photo-1600585154340-be6161a56a0c?auto=format&fit=crop&w=900&q=80" alt="Quiet Family Residence near Dhanmondi Lake" />
-              <span class="collage-stamp">Editor's Pick • Dhaka</span>
-              <div class="collage-caption">
-                <div class="collage-cap-loc">
-                  Dhanmondi Lake Residence
-                  <small>3 Bed • Titas Gas • Lift</small>
-                </div>
-                <div class="collage-cap-price">৳36,200/mo</div>
-              </div>
+              <img src="https://images.unsplash.com/photo-1600585154340-be6161a56a0c?auto=format&fit=crop&w=900&q=80" alt="Modern residential home exterior" />
             </div>
 
             <div class="collage-card">
-              <img src="https://images.unsplash.com/photo-1502672260266-1c1ef2d93688?auto=format&fit=crop&w=700&q=80" alt="Spacious Family Flat near Mirpur-10 Metro" />
-              <span class="collage-stamp mustard">Metro Rail</span>
-              <div class="collage-caption">
-                <div class="collage-cap-loc">
-                  Mirpur-10 Flat
-                  <small>All bills included</small>
-                </div>
-                <div class="collage-cap-price">৳27,180</div>
-              </div>
+              <img src="https://images.unsplash.com/photo-1502672260266-1c1ef2d93688?auto=format&fit=crop&w=700&q=80" alt="Bright apartment living interior" />
             </div>
 
             <div class="collage-card">
-              <img src="https://images.unsplash.com/photo-1512917774080-9991f1c4c750?auto=format&fit=crop&w=700&q=80" alt="Luxury Apartment in Chattogram & Sylhet" />
-              <div class="collage-caption">
-                <div class="collage-cap-loc">
-                  Chattogram &amp; Sylhet
-                  <small>Verified nationwide</small>
-                </div>
-                <div class="collage-cap-price">৳18,500</div>
-              </div>
-            </div>
-          </div>
-        </div>
-
-        <!-- Search Bar with Total Cost Filter -->
-        <div class="search-container">
-          <div class="search-card">
-            <form id="hero-search-form" class="search-form">
-              <!-- Field 1: Bangladesh 64 Districts & Dhaka Sub-areas -->
-              <div class="form-group">
-                <label for="search-thana">
-                  <span>📍</span> Location / District
-                </label>
-                <select id="search-thana" name="thana">
-                  <option value="all">All Locations (64 Districts)</option>
-                  <optgroup label="Major Metropolitan Divisions">
-                    <option value="Dhaka">Dhaka (All Areas)</option>
-                    <option value="Chattogram">Chattogram</option>
-                    <option value="Sylhet">Sylhet</option>
-                    <option value="Rajshahi">Rajshahi</option>
-                    <option value="Khulna">Khulna</option>
-                    <option value="Barishal">Barishal</option>
-                    <option value="Rangpur">Rangpur</option>
-                    <option value="Mymensingh">Mymensingh</option>
-                  </optgroup>
-                  <optgroup label="Dhaka Thanas / Sub-Areas">
-                    <option value="Dhaka - Mirpur">Dhaka - Mirpur</option>
-                    <option value="Dhaka - Uttara">Dhaka - Uttara</option>
-                    <option value="Dhaka - Dhanmondi">Dhaka - Dhanmondi</option>
-                    <option value="Dhaka - Gulshan">Dhaka - Gulshan</option>
-                    <option value="Dhaka - Banani">Dhaka - Banani</option>
-                    <option value="Dhaka - Bashundhara">Dhaka - Bashundhara R/A</option>
-                    <option value="Dhaka - Mohammadpur">Dhaka - Mohammadpur</option>
-                    <option value="Dhaka - Badda">Dhaka - Badda</option>
-                    <option value="Dhaka - Jatrabari">Dhaka - Jatrabari</option>
-                    <option value="Dhaka - Old Dhaka">Dhaka - Old Dhaka</option>
-                    <option value="Dhaka - Khilgaon">Dhaka - Khilgaon</option>
-                    <option value="Dhaka - Lalmatia">Dhaka - Lalmatia</option>
-                    <option value="Dhaka - Motijheel">Dhaka - Motijheel</option>
-                  </optgroup>
-                  <optgroup label="All 64 Districts of Bangladesh (A-Z)">
-                    <option value="Bagerhat">Bagerhat</option>
-                    <option value="Bandarban">Bandarban</option>
-                    <option value="Barguna">Barguna</option>
-                    <option value="Barishal">Barishal</option>
-                    <option value="Bhola">Bhola</option>
-                    <option value="Bogura">Bogura</option>
-                    <option value="Brahmanbaria">Brahmanbaria</option>
-                    <option value="Chandpur">Chandpur</option>
-                    <option value="Chapainawabganj">Chapainawabganj</option>
-                    <option value="Chattogram">Chattogram</option>
-                    <option value="Chuadanga">Chuadanga</option>
-                    <option value="Cox's Bazar">Cox's Bazar</option>
-                    <option value="Cumilla">Cumilla</option>
-                    <option value="Dhaka">Dhaka</option>
-                    <option value="Dinajpur">Dinajpur</option>
-                    <option value="Faridpur">Faridpur</option>
-                    <option value="Feni">Feni</option>
-                    <option value="Gaibandha">Gaibandha</option>
-                    <option value="Gazipur">Gazipur</option>
-                    <option value="Gopalganj">Gopalganj</option>
-                    <option value="Habiganj">Habiganj</option>
-                    <option value="Jamalpur">Jamalpur</option>
-                    <option value="Jashore">Jashore</option>
-                    <option value="Jhalokati">Jhalokati</option>
-                    <option value="Jhenaidah">Jhenaidah</option>
-                    <option value="Joypurhat">Joypurhat</option>
-                    <option value="Khagrachhari">Khagrachhari</option>
-                    <option value="Khulna">Khulna</option>
-                    <option value="Kishoreganj">Kishoreganj</option>
-                    <option value="Kurigram">Kurigram</option>
-                    <option value="Kushtia">Kushtia</option>
-                    <option value="Lakshmipur">Lakshmipur</option>
-                    <option value="Lalmonirhat">Lalmonirhat</option>
-                    <option value="Madaripur">Madaripur</option>
-                    <option value="Magura">Magura</option>
-                    <option value="Manikganj">Manikganj</option>
-                    <option value="Meherpur">Meherpur</option>
-                    <option value="Moulvibazar">Moulvibazar</option>
-                    <option value="Munshiganj">Munshiganj</option>
-                    <option value="Mymensingh">Mymensingh</option>
-                    <option value="Naogaon">Naogaon</option>
-                    <option value="Narail">Narail</option>
-                    <option value="Narayanganj">Narayanganj</option>
-                    <option value="Narsingdi">Narsingdi</option>
-                    <option value="Natore">Natore</option>
-                    <option value="Netrokona">Netrokona</option>
-                    <option value="Nilphamari">Nilphamari</option>
-                    <option value="Noakhali">Noakhali</option>
-                    <option value="Pabna">Pabna</option>
-                    <option value="Panchagarh">Panchagarh</option>
-                    <option value="Patuakhali">Patuakhali</option>
-                    <option value="Pirojpur">Pirojpur</option>
-                    <option value="Rajbari">Rajbari</option>
-                    <option value="Rajshahi">Rajshahi</option>
-                    <option value="Rangamati">Rangamati</option>
-                    <option value="Rangpur">Rangpur</option>
-                    <option value="Satkhira">Satkhira</option>
-                    <option value="Shariatpur">Shariatpur</option>
-                    <option value="Sherpur">Sherpur</option>
-                    <option value="Sirajganj">Sirajganj</option>
-                    <option value="Sunamganj">Sunamganj</option>
-                    <option value="Sylhet">Sylhet</option>
-                    <option value="Tangail">Tangail</option>
-                    <option value="Thakurgaon">Thakurgaon</option>
-                  </optgroup>
-                </select>
-              </div>
-
-              <!-- Field 2: Max Total Monthly Cost (Feature 2) -->
-              <div class="form-group">
-                <label for="search-max-cost">
-                  <span>💰</span> Max Total Cost (Rent + Bills)
-                </label>
-                <select id="search-max-cost" name="max_total_cost">
-                  <option value="">Any Monthly Budget</option>
-                  <option value="15000">Under ৳15,000 / month</option>
-                  <option value="25000">Under ৳25,000 / month</option>
-                  <option value="35000">Under ৳35,000 / month</option>
-                  <option value="50000">Under ৳50,000 / month</option>
-                  <option value="80000">Under ৳80,000 / month</option>
-                </select>
-              </div>
-
-              <!-- Field 3: Category -->
-              <div class="form-group">
-                <label for="search-category">
-                  <span>🏠</span> Tenant Category
-                </label>
-                <select id="search-category" name="category">
-                  <option value="all">All Living Types</option>
-                  <option value="family">Family Apartment</option>
-                  <option value="bachelor_male">Bachelor Mess (Male)</option>
-                  <option value="bachelor_female">Bachelor Sublet (Female)</option>
-                  <option value="sublet">Sublet Room</option>
-                </select>
-              </div>
-
-              <!-- Action Buttons -->
-              <button type="submit" class="btn btn-primary" id="search-btn">
-                <span>🔍</span> Search Homes
-              </button>
-
-              <button type="button" class="btn btn-secondary" id="reset-btn" title="Reset all filters">
-                <span>↺</span> Reset
-              </button>
-            </form>
-          </div>
-
-          <!-- Locality Quick Chips (Major Bangladesh Hubs) -->
-          <div class="locality-strip">
-            <span class="locality-label">Major Bangladesh Hubs:</span>
-            <button class="locality-chip" data-thana="Dhaka">Dhaka</button>
-            <button class="locality-chip" data-thana="Chattogram">Chattogram</button>
-            <button class="locality-chip" data-thana="Sylhet">Sylhet</button>
-            <button class="locality-chip" data-thana="Rajshahi">Rajshahi</button>
-            <button class="locality-chip" data-thana="Khulna">Khulna</button>
-            <button class="locality-chip" data-thana="Gazipur">Gazipur</button>
-            <button class="locality-chip" data-thana="Cumilla">Cumilla</button>
-            <button class="locality-chip" data-thana="Cox's Bazar">Cox's Bazar</button>
-          </div>
-
-          <!-- Feature Highlights Strip -->
-          <div class="features-strip">
-            <div class="feature-pill">
-              <span>✓</span> Zero hidden utility surprises
-            </div>
-            <div class="feature-pill">
-              <span>✓</span> All 64 Districts verified specs
-            </div>
-            <div class="feature-pill">
-              <span>✓</span> Direct Landlord Inventory management
+              <img src="https://images.unsplash.com/photo-1512917774080-9991f1c4c750?auto=format&fit=crop&w=700&q=80" alt="Contemporary apartment architecture" />
             </div>
           </div>
         </div>
       </div>
     </section>
 
-    <!-- Reality Score Explainer Section -->
-    <section class="reality-explainer-section">
-      <div class="container">
-        <div class="reality-explainer-wrap">
-          <div class="reality-explainer-head">
-            <div>
-              <span class="reality-kicker">🛡️ Only on NeerThikana</span>
-              <h2 class="section-title" style="font-size: 1.85rem;">Photos can lie. Reality Score can't.</h2>
-            </div>
-            <a href="/search?reality_min=4&sort=reality_desc" class="btn btn-outline btn-sm">
-              Explore Reality Score 4.0+ Homes &rarr;
-            </a>
-          </div>
-
-          <div class="reality-explainer-grid">
-            <div class="reality-point-card">
-              <div class="reality-point-num">01</div>
-              <h3>Real Tenant Ratings</h3>
-              <p>Scored by previous renters who actually lived inside the flat—never guesses or marketing claims.</p>
-            </div>
-
-            <div class="reality-point-card">
-              <div class="reality-point-num">02</div>
-              <h3>Gas, Water &amp; Electricity Truth</h3>
-              <p>Every home is rated across Titas gas pressure, WASA water flow, load-shedding backup, security &amp; landlord behavior.</p>
-            </div>
-
-            <div class="reality-point-card">
-              <div class="reality-point-num">03</div>
-              <h3>No Paid Promotion</h3>
-              <p>Landlords can feature a listing's visibility, but they can never buy, edit, or hide their Reality Score.</p>
-            </div>
-          </div>
-        </div>
-      </div>
-    </section>
-
-    <!-- Rental Listings Section -->
-    <section class="listings-section" id="listings-section">
+    <!-- 2. Pure Property Photo Showcase Gallery (Images Only — No Names, Prices, or Locations) -->
+    <section class="landing-gallery-section" id="photo-showcase">
       <div class="container">
         <div class="section-header-wrap">
           <div>
-            <h2 class="section-title">Available Rentals in Bangladesh</h2>
-            <p class="section-desc">Showing verified homes across 64 districts with itemized utility & service charge breakdown.</p>
+            <span class="reality-kicker">📸 Curated Spaces</span>
+            <h2 class="section-title">Inside Our Verified Bangladesh Homes</h2>
+            <p class="section-desc">
+              A glimpse into family flats, bachelor residences, and sublet spaces across Bangladesh. Sign in to unlock full addresses, monthly cost sheets, and Reality Scores.
+            </p>
           </div>
-          <div class="results-meta" id="results-count">
-            Loading properties...
+          <a href="/login" class="btn btn-outline btn-sm cta-explore-auth">
+            <span>🔑</span> Login to Explore Homes
+          </a>
+        </div>
+
+        <div class="photo-showcase-grid" aria-label="Property Photography Gallery">
+          <div class="showcase-tile showcase-tall">
+            <img src="https://images.unsplash.com/photo-1560448204-e02f11c3d0e2?auto=format&fit=crop&w=800&q=80" alt="Spacious apartment living room" loading="lazy" />
+          </div>
+          <div class="showcase-tile">
+            <img src="https://images.unsplash.com/photo-1522708323590-d24dbb6b0267?auto=format&fit=crop&w=800&q=80" alt="Warm sunlit apartment dining and lounge" loading="lazy" />
+          </div>
+          <div class="showcase-tile">
+            <img src="https://images.unsplash.com/photo-1493809842364-78817add7ffb?auto=format&fit=crop&w=800&q=80" alt="Minimalist residential bedroom and balcony" loading="lazy" />
+          </div>
+          <div class="showcase-tile showcase-wide">
+            <img src="https://images.unsplash.com/photo-1598928506311-c55ded91a20c?auto=format&fit=crop&w=900&q=80" alt="Modern residential apartment interior" loading="lazy" />
+          </div>
+          <div class="showcase-tile">
+            <img src="https://images.unsplash.com/photo-1555854877-bab0e564b8d5?auto=format&fit=crop&w=800&q=80" alt="Shared living room and study nook" loading="lazy" />
+          </div>
+          <div class="showcase-tile">
+            <img src="https://images.unsplash.com/photo-1545324418-cc1a3fa10c00?auto=format&fit=crop&w=800&q=80" alt="Multi-story residential apartment building" loading="lazy" />
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 3. Platform Features Showcase -->
+    <section class="landing-features-section" id="features">
+      <div class="container">
+        <div class="section-header-wrap">
+          <div>
+            <span class="reality-kicker">✨ Built for Bangladesh Renters</span>
+            <h2 class="section-title">Everything You Need to Rent Without Surprises</h2>
+            <p class="section-desc">
+              Four purpose-built tools solving real rental pain points from Titas gas pressure to flatshare billing.
+            </p>
           </div>
         </div>
 
-        <!-- Dynamic Listings Grid -->
-        <div class="listings-grid" id="listings-grid">
-          <!-- Populated dynamically via public/js/app.js -->
+        <div class="landing-features-grid">
+          <article class="landing-feature-card">
+            <div class="landing-feature-icon">💰</div>
+            <h3>True Total Monthly Cost</h3>
+            <p>
+              Stop comparing base rent alone. See combined <strong>Base Rent + Service Charge + Gas + WASA Water + Electricity</strong> calculated upfront for every home.
+            </p>
+          </article>
+
+          <article class="landing-feature-card">
+            <div class="landing-feature-icon">🛡️</div>
+            <h3>Reality Score</h3>
+            <p>
+              <strong>Photos can lie. Reality Score can't.</strong> Real 1–5 tenant ratings for Gas Supply, Water, Electricity (load-shedding), Security &amp; Landlord Behavior—with zero paid promotion.
+            </p>
+          </article>
+
+          <article class="landing-feature-card">
+            <div class="landing-feature-icon">👮</div>
+            <h3>DMP Police Verification</h3>
+            <p>
+              Generate compliant, print-ready <strong>Citizen Information Management System (CIMS)</strong> verification documents in minutes with bilingual fields and family member records.
+            </p>
+          </article>
+
+          <article class="landing-feature-card">
+            <div class="landing-feature-icon">🧮</div>
+            <h3>Rent &amp; Utility Split Calculator</h3>
+            <p>
+              Living in a bachelor mess or shared flat? Split master vs. common room rent plus WASA, gas, maid, and WiFi bills fairly and copy a formatted WhatsApp summary in one click.
+            </p>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- 4. How It Works — 3 Simple Steps -->
+    <section class="how-it-works-section" id="how-it-works">
+      <div class="container">
+        <div class="section-header-wrap">
+          <div>
+            <span class="reality-kicker">🧭 Simple 3-Step Flow</span>
+            <h2 class="section-title">How NeerThikana Works</h2>
+            <p class="section-desc">From quick mobile login to transparent move-in across all 64 districts.</p>
+          </div>
+        </div>
+
+        <div class="how-steps-grid">
+          <div class="how-step-card">
+            <div class="how-step-num">Step 01</div>
+            <h3>Sign In via Mobile OTP</h3>
+            <p>
+              Log in securely in seconds using your 11-digit Bangladeshi phone number and our instant on-screen demo OTP verification.
+            </p>
+          </div>
+
+          <div class="how-step-card">
+            <div class="how-step-num">Step 02</div>
+            <h3>Filter by Cost &amp; Reality Score</h3>
+            <p>
+              Browse all 107 verified homes on the Explore page or interactive Map View filtered by your exact monthly budget and 4.0+ Reality Scores.
+            </p>
+          </div>
+
+          <div class="how-step-card">
+            <div class="how-step-num">Step 03</div>
+            <h3>Chat, Visit &amp; Verify Move-In</h3>
+            <p>
+              Message landlords directly, schedule physical flat visits, draft legal tenancy agreements, and print your DMP CIMS verification form.
+            </p>
+          </div>
+        </div>
+
+        <!-- Strong Final Call-to-Action Banner -->
+        <div class="landing-cta-banner">
+          <div class="landing-cta-copy">
+            <span class="reality-kicker" style="color: var(--color-secondary);">🇧🇩 All 64 Districts &bull; 107 Verified Homes</span>
+            <h2>Ready to see real rents &amp; tenant Reality Scores?</h2>
+            <p>
+              Create your free instant session with mobile OTP to unlock full property listings, itemized utility sheets, and our interactive Bangladesh map.
+            </p>
+          </div>
+          <div class="landing-cta-actions">
+            <a href="/login" class="btn btn-primary cta-explore-auth" style="height: 52px; padding: 0 30px; font-size: 1rem;">
+              <span>🔑</span> Login to Explore Homes
+            </a>
+            <a href="/pricing" class="btn btn-secondary" style="height: 52px; padding: 0 24px;">
+              Landlord Plans
+            </a>
+          </div>
         </div>
       </div>
     </section>
@@ -373,7 +277,7 @@
             <span class="brand-title">Neer<span>Thikana</span></span>
           </a>
           <p class="footer-desc">
-            Bangladesh's dedicated smart property & rental accommodation platform. 
+            Bangladesh's dedicated smart property &amp; rental accommodation platform.
             Empowering tenants and property owners with real, transparent monthly living costs.
           </p>
           <div class="badge-duologic">
@@ -382,30 +286,31 @@
         </div>
 
         <div class="footer-col">
-          <h4>Popular Cities & Hubs</h4>
+          <h4>Platform Features</h4>
           <ul class="footer-links">
-            <li><a href="/search?district=Dhaka">Dhaka Rentals</a></li>
-            <li><a href="/search?district=Chattogram">Chattogram Apartments</a></li>
-            <li><a href="/search?district=Sylhet">Sylhet Flats</a></li>
-            <li><a href="/search?district=Rajshahi">Rajshahi Homes</a></li>
-            <li><a href="/search?district=Khulna">Khulna Rentals</a></li>
+            <li><a href="/search">Explore Verified Homes</a></li>
+            <li><a href="/map">Interactive Bangladesh Map</a></li>
+            <li><a href="/calculator">Split Bill Calculator</a></li>
+            <li><a href="/dmp-form">DMP Police Form</a></li>
+            <li><a href="/pricing">Landlord Pricing</a></li>
           </ul>
         </div>
 
         <div class="footer-col">
-          <h4>Platform Portals</h4>
+          <h4>Account &amp; Portals</h4>
           <ul class="footer-links">
-            <li><a href="/">Home</a></li>
-            <li><a href="/search">Search by Total Cost</a></li>
+            <li><a href="/login">Mobile OTP Login</a></li>
+            <li><a href="/messages">Tenant-Landlord Chat</a></li>
+            <li><a href="/appointments">Visit Appointments</a></li>
+            <li><a href="/leases">Tenancy Agreements</a></li>
             <li><a href="/inventory">Landlord Inventory</a></li>
-            <li><a href="/post-property">Post a Rental Unit</a></li>
           </ul>
         </div>
 
         <div class="footer-col">
           <h4>Nationwide Rental Transparency</h4>
           <p class="footer-desc">
-            NeerThikana solves the #1 tenant frustration across Bangladesh: unexpected bills. 
+            NeerThikana solves the #1 tenant frustration across Bangladesh: unexpected bills.
             Know your combined rent + gas + WASA + electricity cost upfront.
           </p>
           <p class="footer-desc" style="font-size: 0.85rem; color: #E3A72F; font-weight: 700; margin-top: 10px;">
@@ -421,6 +326,5 @@
     </div>
   </footer>
 
-  <script src="js/app.js"></script>
 </body>
 </html>
