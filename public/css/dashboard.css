@@ -1,10 +1,9 @@
 /* ==========================================================================
-   NeerThikana - Landlord Inventory & Management Dashboard Styles
-   Implements Feature 1: Landlord Inventory Control Panel
+   NeerThikana - Landlord Inventory & Management Dashboard Styles (Editorial)
    ========================================================================== */
 
 .dashboard-page {
-  padding: 36px 0 80px 0;
+  padding: 40px 0 80px 0;
 }
 
 .dashboard-header {
@@ -17,16 +16,28 @@
 }
 
 .dashboard-title-wrap h1 {
-  font-size: 2rem;
-  font-weight: 850;
+  font-family: var(--font-display);
+  font-size: 2.15rem;
+  font-weight: 800;
   color: var(--color-primary);
-  letter-spacing: -0.5px;
+  letter-spacing: -0.025em;
+  position: relative;
+}
+
+.dashboard-title-wrap h1::after {
+  content: "";
+  display: block;
+  width: 48px;
+  height: 3px;
+  background-color: var(--color-accent);
+  margin-top: 8px;
+  border-radius: 2px;
 }
 
 .dashboard-title-wrap p {
   color: var(--color-text-muted);
-  font-size: 0.95rem;
-  margin-top: 4px;
+  font-size: 0.96rem;
+  margin-top: 10px;
 }
 
 /* Landlord Statistics Cards */
@@ -38,7 +49,7 @@
 }
 
 .stat-card {
-  background: #ffffff;
+  background: var(--color-surface);
   border-radius: var(--radius-lg);
   padding: 22px;
   border: 1px solid var(--color-border);
@@ -46,44 +57,48 @@
   display: flex;
   align-items: center;
   gap: 16px;
-  transition: transform 0.2s ease;
+  transition: transform 0.2s ease, box-shadow 0.2s ease;
 }
 
 .stat-card:hover {
   transform: translateY(-2px);
+  box-shadow: var(--shadow-md);
 }
 
 .stat-icon {
-  width: 48px;
-  height: 48px;
+  width: 50px;
+  height: 50px;
   border-radius: var(--radius-md);
   display: flex;
   align-items: center;
   justify-content: center;
-  font-size: 1.5rem;
-  background-color: var(--color-accent-subtle);
+  font-size: 1.45rem;
+  background-color: var(--color-bg);
+  border: 1px solid var(--color-border);
   color: var(--color-primary);
+  flex-shrink: 0;
 }
 
 .stat-info .stat-label {
-  font-size: 0.82rem;
+  font-size: 0.76rem;
   font-weight: 700;
   color: var(--color-text-muted);
   text-transform: uppercase;
-  letter-spacing: 0.4px;
+  letter-spacing: 0.5px;
 }
 
 .stat-info .stat-value {
-  font-size: 1.65rem;
-  font-weight: 850;
+  font-family: var(--font-display);
+  font-size: 1.7rem;
+  font-weight: 800;
   color: var(--color-primary);
-  line-height: 1.2;
+  line-height: 1.15;
   margin-top: 4px;
 }
 
 /* Inventory Table & List */
 .inventory-card {
-  background: #ffffff;
+  background: var(--color-surface);
   border: 1px solid var(--color-border);
   border-radius: var(--radius-lg);
   box-shadow: var(--shadow-sm);
@@ -96,12 +111,15 @@
   display: flex;
   justify-content: space-between;
   align-items: center;
-  background-color: #fafbfc;
+  background-color: var(--color-bg);
+  gap: 12px;
+  flex-wrap: wrap;
 }
 
 .inventory-table-header h2 {
-  font-size: 1.25rem;
-  font-weight: 800;
+  font-family: var(--font-display);
+  font-size: 1.3rem;
+  font-weight: 700;
   color: var(--color-primary);
 }
 
@@ -117,9 +135,9 @@
 }
 
 .inventory-table th {
-  background-color: #f8fafc;
+  background-color: var(--color-bg);
   padding: 14px 20px;
-  font-size: 0.8rem;
+  font-size: 0.76rem;
   font-weight: 700;
   color: var(--color-text-muted);
   text-transform: uppercase;
@@ -134,8 +152,8 @@
   vertical-align: middle;
 }
 
-.inventory-table tr:hover {
-  background-color: #fbfdfc;
+.inventory-table tr:hover td {
+  background-color: var(--color-bg);
 }
 
 .prop-cell {
@@ -145,51 +163,28 @@
 }
 
 .prop-thumb {
-  width: 64px;
-  height: 52px;
+  width: 68px;
+  height: 54px;
   border-radius: var(--radius-sm);
   object-fit: cover;
   border: 1px solid var(--color-border);
 }
 
 .prop-info-title {
+  font-family: var(--font-display);
   font-weight: 700;
-  color: var(--color-text-main);
+  color: var(--color-primary);
   text-decoration: none;
   display: block;
 }
 
 .prop-info-title:hover {
-  color: var(--color-primary);
+  color: var(--color-accent);
 }
 
 .prop-info-sub {
   font-size: 0.8rem;
   color: var(--color-text-muted);
-}
-
-/* Status Badges */
-.badge-status {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  padding: 4px 10px;
-  border-radius: 999px;
-  font-size: 0.78rem;
-  font-weight: 700;
-  letter-spacing: 0.3px;
-}
-
-.badge-status.status-available {
-  background-color: #ecfdf5;
-  color: #047857;
-  border: 1px solid #a7f3d0;
-}
-
-.badge-status.status-rented {
-  background-color: #f1f5f9;
-  color: #475569;
-  border: 1px solid #cbd5e1;
 }
 
 /* Action Button Group */
@@ -200,42 +195,49 @@
 }
 
 .btn-toggle {
-  padding: 6px 12px;
-  border-radius: var(--radius-sm);
-  font-size: 0.8rem;
+  padding: 6px 14px;
+  border-radius: var(--radius-pill);
+  font-size: 0.78rem;
   font-weight: 700;
   cursor: pointer;
-  border: 1px solid var(--color-border);
-  background-color: #ffffff;
+  border: 1px solid var(--color-border-strong);
+  background-color: var(--color-surface);
+  color: var(--color-primary);
+  text-decoration: none;
+  font-family: var(--font-family);
+  white-space: nowrap;
   transition: all 0.2s ease;
 }
 
 .btn-toggle:hover {
-  background-color: #f1f5f9;
+  background-color: var(--color-bg-alt);
+  border-color: var(--color-primary);
 }
 
 .btn-delete {
-  padding: 6px 10px;
-  border-radius: var(--radius-sm);
-  font-size: 0.8rem;
+  padding: 6px 12px;
+  border-radius: var(--radius-pill);
+  font-size: 0.78rem;
   font-weight: 700;
   cursor: pointer;
-  border: 1px solid #fecaca;
-  background-color: #fef2f2;
-  color: #dc2626;
+  border: 1px solid var(--color-accent-border);
+  background-color: var(--color-accent-subtle);
+  color: var(--color-accent-dark);
+  font-family: var(--font-family);
+  white-space: nowrap;
   transition: all 0.2s ease;
 }
 
 .btn-delete:hover {
-  background-color: #dc2626;
-  color: #ffffff;
+  background-color: var(--color-accent);
+  color: #FFFFFF;
 }
 
 /* ==========================================================================
    Landlord Property Form (property-form.html)
    ========================================================================== */
 .form-card {
-  background: #ffffff;
+  background: var(--color-surface);
   border: 1px solid var(--color-border);
   border-radius: var(--radius-xl);
   padding: 36px;
@@ -245,15 +247,20 @@
 }
 
 .form-section-title {
-  font-size: 1.25rem;
-  font-weight: 800;
+  font-family: var(--font-display);
+  font-size: 1.28rem;
+  font-weight: 700;
   color: var(--color-primary);
   margin: 28px 0 16px 0;
   padding-bottom: 8px;
-  border-bottom: 1.5px solid var(--color-accent-subtle);
+  border-bottom: 1.5px solid var(--color-border);
   display: flex;
   align-items: center;
   gap: 8px;
+}
+
+.form-section-title span {
+  color: var(--color-accent);
 }
 
 .form-section-title:first-of-type {
@@ -289,18 +296,20 @@
 
 /* Live Total Cost Calculator Card in Form */
 .form-calculator-preview {
-  background: linear-gradient(135deg, #ecfdf5 0%, #d1fae5 100%);
-  border: 2px solid var(--color-accent);
+  background: var(--color-bg);
+  border: 1.5px solid var(--color-secondary);
+  border-left: 5px solid var(--color-accent);
   border-radius: var(--radius-lg);
   padding: 24px;
   margin: 24px 0;
 }
 
 .form-calculator-preview h4 {
-  font-size: 1.05rem;
-  font-weight: 850;
+  font-family: var(--font-display);
+  font-size: 1.15rem;
+  font-weight: 700;
   color: var(--color-primary);
-  margin-bottom: 8px;
+  margin-bottom: 6px;
   display: flex;
   align-items: center;
   gap: 8px;
@@ -311,20 +320,21 @@
   grid-template-columns: repeat(3, 1fr);
   gap: 16px;
   margin-top: 14px;
-  border-top: 1px solid var(--color-accent-border);
+  border-top: 1px solid var(--color-border);
   padding-top: 14px;
 }
 
 .calc-preview-item .p-label {
-  font-size: 0.78rem;
+  font-size: 0.76rem;
   color: var(--color-text-muted);
   text-transform: uppercase;
   font-weight: 700;
 }
 
 .calc-preview-item .p-val {
-  font-size: 1.25rem;
-  font-weight: 850;
+  font-family: var(--font-display);
+  font-size: 1.3rem;
+  font-weight: 800;
   color: var(--color-primary);
 }
 
@@ -336,18 +346,15 @@
 }
 
 @media (max-width: 768px) {
-  .stats-grid {
-    grid-template-columns: 1fr;
-  }
-  
+  .stats-grid,
   .form-grid-2,
   .form-grid-3,
   .form-grid-4,
   .calc-preview-grid {
     grid-template-columns: 1fr;
   }
-  
+
   .form-card {
-    padding: 20px;
+    padding: 22px;
   }
 }

@@ -223,20 +223,20 @@ document.addEventListener('DOMContentLoaded', () => {
       const tr = document.createElement('tr');
       let roleBadge = '';
       if (u.role === 'admin') {
-        roleBadge = `<span style="background:#eff6ff;color:#1e40af;padding:2px 8px;border-radius:999px;font-size:0.75rem;font-weight:800;border:1px solid #bfdbfe;">SUPER ADMIN</span>`;
+        roleBadge = `<span style="background:var(--color-primary);color:var(--color-bg);padding:3px 10px;border-radius:999px;font-size:0.74rem;font-weight:700;">SUPER ADMIN</span>`;
       } else if (u.role === 'landlord') {
-        roleBadge = `<span style="background:#ecfdf5;color:#047857;padding:2px 8px;border-radius:999px;font-size:0.75rem;font-weight:800;border:1px solid #a7f3d0;">LANDLORD</span>`;
+        roleBadge = `<span style="background:var(--color-accent-subtle);color:var(--color-accent-dark);padding:3px 10px;border-radius:999px;font-size:0.74rem;font-weight:700;border:1px solid var(--color-accent-border);">LANDLORD</span>`;
       } else {
-        roleBadge = `<span style="background:#fef3c7;color:#92400e;padding:2px 8px;border-radius:999px;font-size:0.75rem;font-weight:800;border:1px solid #fde68a;">VERIFIED TENANT</span>`;
+        roleBadge = `<span style="background:var(--color-secondary-subtle);color:var(--color-primary);padding:3px 10px;border-radius:999px;font-size:0.74rem;font-weight:700;border:1px solid var(--color-secondary-border);">VERIFIED TENANT</span>`;
       }
 
       tr.innerHTML = `
-        <td style="font-weight:800;color:#64748b;">USR-${u.id}</td>
+        <td style="font-weight:800;color:var(--color-text-muted);">USR-${u.id}</td>
         <td><strong>${u.full_name}</strong></td>
         <td>${roleBadge}</td>
         <td>${u.email}</td>
         <td>${u.phone}</td>
-        <td><span style="color:#047857;font-weight:700;">● Active</span></td>
+        <td><span style="color:var(--color-success);font-weight:700;">● Active</span></td>
       `;
       usersTbody.appendChild(tr);
     });

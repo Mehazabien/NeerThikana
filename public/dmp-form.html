@@ -6,6 +6,9 @@
   <title>DMP Police Verification Form - NeerThikana</title>
   <meta name="description" content="Dhaka Metropolitan Police (DMP) CIMS Citizen & Tenant Information Form generator with instant PDF printout." />
   
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,600;0,9..144,700;0,9..144,800;1,9..144,600&family=Hind+Siliguri:wght@400;500;600;700&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="css/style.css" />
   <link rel="stylesheet" href="css/features.css" />
   <link rel="stylesheet" href="css/dmp.css" />
@@ -49,35 +52,35 @@
     
     <div style="display: flex; justify-content: space-between; align-items: flex-start; flex-wrap: wrap; gap: 16px; margin-bottom: 24px;">
       <div>
-        <div style="display: inline-flex; align-items: center; gap: 8px; background: #ecfdf5; border: 1px solid #a7f3d0; color: #065f46; font-size: 0.8rem; font-weight: 700; padding: 4px 10px; border-radius: 20px; margin-bottom: 8px;">
+        <div style="display: inline-flex; align-items: center; gap: 8px; background: var(--color-secondary-subtle); border: 1px solid var(--color-secondary-border); color: var(--color-primary); font-size: 0.78rem; font-weight: 700; padding: 5px 14px; border-radius: 999px; margin-bottom: 10px;">
           <span>👮 Bangladesh Police Compliance</span> &bull; <span>CIMS Standard Form</span>
         </div>
-        <h1 style="font-size: 1.85rem; font-weight: 850; color: var(--color-primary); margin: 0;">
+        <h1 class="section-title" style="font-size: 2.05rem; margin: 0;">
           DMP Tenant Verification Form (ভাড়াটিয়া তথ্য ফরম)
         </h1>
-        <p style="color: var(--color-text-muted); font-size: 0.95rem; margin-top: 6px;">
+        <p style="color: var(--color-text-muted); font-size: 0.96rem; margin-top: 10px;">
           Generate an authentic, print-ready Citizen Information Management System (CIMS) police document for safe renting in Bangladesh.
         </p>
       </div>
 
-      <div style="display: flex; gap: 10px; align-items: center;">
-        <button id="prefill-btn" class="btn btn-secondary" style="font-size: 0.88rem; padding: 9px 15px;">
+      <div style="display: flex; gap: 10px; align-items: center; flex-wrap: wrap;">
+        <button id="prefill-btn" class="btn btn-secondary btn-sm">
           <span>⚡</span> Prefill Sample Data
         </button>
-        <a href="/dmp-view?id=1" class="btn btn-outline" style="font-size: 0.88rem; padding: 9px 15px;">
+        <a href="/dmp-view?id=1" class="btn btn-outline btn-sm">
           <span>📄</span> View Sample PDF
         </a>
       </div>
     </div>
 
     <!-- Form Container -->
-    <div class="card" style="padding: 32px; background: #ffffff; border: 1px solid var(--color-border); border-radius: var(--radius-md); box-shadow: var(--shadow-sm);">
+    <div class="card" style="padding: 32px; background: var(--color-surface); border: 1px solid var(--color-border); border-radius: var(--radius-xl); box-shadow: var(--shadow-sm);">
       
       <form id="dmp-form">
         
         <!-- Section 1: Tenant Information -->
         <div style="margin-bottom: 28px;">
-          <h3 style="font-size: 1.15rem; font-weight: 750; color: var(--color-primary); border-bottom: 2px solid #e2e8f0; padding-bottom: 8px; margin-bottom: 18px; display: flex; align-items: center; gap: 8px;">
+          <h3 style="font-family: var(--font-display); font-size: 1.25rem; font-weight: 700; color: var(--color-primary); border-bottom: 1.5px solid var(--color-border); padding-bottom: 8px; margin-bottom: 18px; display: flex; align-items: center; gap: 8px;">
             <span>1️⃣</span> <span>Tenant Personal Particulars (ভাড়াটিয়ার ব্যক্তিগত তথ্য)</span>
           </h3>
 
@@ -152,14 +155,14 @@
 
         <!-- Section 2: Permanent & Rented Addresses -->
         <div style="margin-bottom: 28px;">
-          <h3 style="font-size: 1.15rem; font-weight: 750; color: var(--color-primary); border-bottom: 2px solid #e2e8f0; padding-bottom: 8px; margin-bottom: 18px; display: flex; align-items: center; gap: 8px;">
-            <span>2️⃣</span> <span>Addresses & Rented Residence (স্থায়ী ও বর্তমান ভাড়া ঠিকানা)</span>
+          <h3 style="font-family: var(--font-display); font-size: 1.25rem; font-weight: 700; color: var(--color-primary); border-bottom: 1.5px solid var(--color-border); padding-bottom: 8px; margin-bottom: 18px; display: flex; align-items: center; gap: 8px;">
+            <span>2️⃣</span> <span>Addresses &amp; Rented Residence (স্থায়ী ও বর্তমান ভাড়া ঠিকানা)</span>
           </h3>
 
-          <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 24px;">
+          <div class="dmp-grid-2" style="gap: 24px;">
             <!-- Permanent Address -->
-            <div style="background: #f8fafc; padding: 18px; border-radius: var(--radius-sm); border: 1px solid #e2e8f0;">
-              <h4 style="font-size: 0.95rem; font-weight: 750; color: #1e293b; margin-bottom: 12px;">
+            <div style="background: var(--color-bg); padding: 18px; border-radius: var(--radius-md); border: 1px solid var(--color-border);">
+              <h4 style="font-family: var(--font-display); font-size: 1rem; font-weight: 700; color: var(--color-primary); margin-bottom: 12px;">
                 🏡 Permanent Address (স্থায়ী ঠিকানা)
               </h4>
               <div style="display: flex; flex-direction: column; gap: 10px;">
@@ -183,8 +186,8 @@
             </div>
 
             <!-- Current Rented Flat -->
-            <div style="background: #f8fafc; padding: 18px; border-radius: var(--radius-sm); border: 1px solid #e2e8f0;">
-              <h4 style="font-size: 0.95rem; font-weight: 750; color: #1e293b; margin-bottom: 12px;">
+            <div style="background: var(--color-bg); padding: 18px; border-radius: var(--radius-md); border: 1px solid var(--color-border);">
+              <h4 style="font-family: var(--font-display); font-size: 1rem; font-weight: 700; color: var(--color-primary); margin-bottom: 12px;">
                 🏢 Current Rented Flat (বর্তমান ভাড়া বাসা)
               </h4>
               <div style="display: flex; flex-direction: column; gap: 10px;">
@@ -229,11 +232,11 @@
 
         <!-- Section 3: Family Members Details -->
         <div style="margin-bottom: 28px;">
-          <div style="display: flex; justify-content: space-between; align-items: center; border-bottom: 2px solid #e2e8f0; padding-bottom: 8px; margin-bottom: 18px;">
-            <h3 style="font-size: 1.15rem; font-weight: 750; color: var(--color-primary); display: flex; align-items: center; gap: 8px; margin: 0;">
+          <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px; border-bottom: 1.5px solid var(--color-border); padding-bottom: 8px; margin-bottom: 18px;">
+            <h3 style="font-family: var(--font-display); font-size: 1.25rem; font-weight: 700; color: var(--color-primary); display: flex; align-items: center; gap: 8px; margin: 0;">
               <span>3️⃣</span> <span>Family Members Residing (পরিবারের অন্যান্য সদস্যদের বিবরণ)</span>
             </h3>
-            <button type="button" id="add-member-btn" class="btn btn-outline" style="font-size: 0.8rem; padding: 6px 12px;">
+            <button type="button" id="add-member-btn" class="btn btn-outline btn-sm">
               <span>➕</span> Add Member (সদস্য যোগ করুন)
             </button>
           </div>
@@ -259,14 +262,14 @@
 
         <!-- Section 4: Household Staff & Emergency Contact -->
         <div style="margin-bottom: 28px;">
-          <h3 style="font-size: 1.15rem; font-weight: 750; color: var(--color-primary); border-bottom: 2px solid #e2e8f0; padding-bottom: 8px; margin-bottom: 18px; display: flex; align-items: center; gap: 8px;">
-            <span>4️⃣</span> <span>Emergency Contact & Household Staff (জরুরী যোগাযোগ ও গৃহকর্মী)</span>
+          <h3 style="font-family: var(--font-display); font-size: 1.25rem; font-weight: 700; color: var(--color-primary); border-bottom: 1.5px solid var(--color-border); padding-bottom: 8px; margin-bottom: 18px; display: flex; align-items: center; gap: 8px;">
+            <span>4️⃣</span> <span>Emergency Contact &amp; Household Staff (জরুরী যোগাযোগ ও গৃহকর্মী)</span>
           </h3>
 
-          <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 16px;">
+          <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 16px;">
             <!-- Emergency Contact -->
-            <div style="background: #f8fafc; padding: 16px; border-radius: var(--radius-sm); border: 1px solid #e2e8f0;">
-              <h4 style="font-size: 0.9rem; font-weight: 750; color: #1e293b; margin-bottom: 10px;">
+            <div style="background: var(--color-bg); padding: 16px; border-radius: var(--radius-md); border: 1px solid var(--color-border);">
+              <h4 style="font-family: var(--font-display); font-size: 0.98rem; font-weight: 700; color: var(--color-primary); margin-bottom: 10px;">
                 🚨 Emergency Contact (জরুরী যোগাযোগকারী)
               </h4>
               <div style="display: flex; flex-direction: column; gap: 8px;">
@@ -278,8 +281,8 @@
             </div>
 
             <!-- Housemaid -->
-            <div style="background: #f8fafc; padding: 16px; border-radius: var(--radius-sm); border: 1px solid #e2e8f0;">
-              <h4 style="font-size: 0.9rem; font-weight: 750; color: #1e293b; margin-bottom: 10px;">
+            <div style="background: var(--color-bg); padding: 16px; border-radius: var(--radius-md); border: 1px solid var(--color-border);">
+              <h4 style="font-family: var(--font-display); font-size: 0.98rem; font-weight: 700; color: var(--color-primary); margin-bottom: 10px;">
                 🧹 Housemaid / Worker (গৃহকর্মী)
               </h4>
               <div style="display: flex; flex-direction: column; gap: 8px;">
@@ -291,8 +294,8 @@
             </div>
 
             <!-- Previous Landlord -->
-            <div style="background: #f8fafc; padding: 16px; border-radius: var(--radius-sm); border: 1px solid #e2e8f0;">
-              <h4 style="font-size: 0.9rem; font-weight: 750; color: #1e293b; margin-bottom: 10px;">
+            <div style="background: var(--color-bg); padding: 16px; border-radius: var(--radius-md); border: 1px solid var(--color-border);">
+              <h4 style="font-family: var(--font-display); font-size: 0.98rem; font-weight: 700; color: var(--color-primary); margin-bottom: 10px;">
                 🏡 Previous Landlord (পূর্ববর্তী বাড়িওয়ালা)
               </h4>
               <div style="display: flex; flex-direction: column; gap: 8px;">
@@ -305,11 +308,11 @@
         </div>
 
         <!-- Submit & Notification -->
-        <div id="form-feedback" style="display: none; padding: 12px 16px; border-radius: var(--radius-sm); margin-bottom: 18px; font-weight: 600;"></div>
+        <div id="form-feedback" style="display: none; padding: 12px 16px; border-radius: var(--radius-md); margin-bottom: 18px; font-weight: 600;"></div>
 
-        <div style="display: flex; justify-content: flex-end; gap: 12px; align-items: center; border-top: 1px solid #e2e8f0; padding-top: 20px;">
+        <div style="display: flex; justify-content: flex-end; gap: 12px; align-items: center; border-top: 1px solid var(--color-border); padding-top: 20px; flex-wrap: wrap;">
           <button type="reset" class="btn btn-secondary">Clear Form</button>
-          <button type="submit" id="submit-btn" class="btn btn-primary" style="padding: 12px 28px; font-size: 1rem;">
+          <button type="submit" id="submit-btn" class="btn btn-primary" style="padding: 0 28px;">
             <span>👮</span> Generate Official CIMS PDF Form
           </button>
         </div>

@@ -9,6 +9,9 @@
   <!-- Leaflet CSS for Mini Map -->
   <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin="" />
 
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,600;0,9..144,700;0,9..144,800;1,9..144,600&family=Hind+Siliguri:wght@400;500;600;700&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="css/style.css" />
   <link rel="stylesheet" href="css/features.css" />
 </head>
@@ -67,13 +70,13 @@
               <!-- Category and Dhaka tags -->
             </div>
             
-            <h1 id="detail-title" style="font-size: 2rem; font-weight: 850; color: var(--color-primary); line-height: 1.25; margin-bottom: 8px;"></h1>
+            <h1 id="detail-title" style="font-family: var(--font-display); font-size: 2.25rem; font-weight: 800; color: var(--color-primary); line-height: 1.18; margin-bottom: 10px;"></h1>
             
             <div style="display: flex; align-items: center; gap: 10px; margin-bottom: 12px;">
-              <span id="title-rating-pill" style="display: inline-flex; align-items: center; gap: 4px; background: #fef3c7; color: #92400e; border: 1px solid #fde68a; padding: 4px 10px; border-radius: 999px; font-weight: 800; font-size: 0.85rem;">
+              <span id="title-rating-pill" style="display: inline-flex; align-items: center; gap: 4px; background: var(--color-secondary-subtle); color: var(--color-primary); border: 1px solid var(--color-secondary-border); padding: 4px 12px; border-radius: 999px; font-weight: 700; font-size: 0.85rem;">
                 ⭐ <span id="title-rating-val">0.0</span> (<span id="title-rating-count">0</span> reviews)
               </span>
-              <a href="#reviews-section" style="font-size: 0.85rem; color: var(--color-primary); font-weight: 700; text-decoration: underline;">Read Reviews</a>
+              <a href="#reviews-section" style="font-size: 0.85rem; color: var(--color-accent); font-weight: 700; text-decoration: underline;">Read Reviews</a>
             </div>
 
             <p id="detail-address" style="color: var(--color-text-muted); font-size: 1rem; margin-bottom: 20px;"></p>
@@ -159,8 +162,8 @@
             </div>
 
             <!-- Submit Review Form -->
-            <div id="write-review-card" class="write-review-box" style="margin-top: 32px; background: #f8fafc; border: 1.5px solid var(--color-border); border-radius: var(--radius-lg); padding: 22px;">
-              <h4 style="font-size: 1.1rem; font-weight: 850; color: var(--color-primary); margin-bottom: 6px;">Share Your Tenancy Experience</h4>
+            <div id="write-review-card" class="write-review-box" style="margin-top: 32px; background: var(--color-bg); border: 1px solid var(--color-border); border-radius: var(--radius-lg); padding: 22px;">
+              <h4 style="font-family: var(--font-display); font-size: 1.2rem; font-weight: 700; color: var(--color-primary); margin-bottom: 6px;">Share Your Tenancy Experience</h4>
               <p style="font-size: 0.85rem; color: var(--color-text-muted); margin-bottom: 16px;">Help future renters understand true living conditions and landlord responsiveness.</p>
 
               <form id="submit-review-form">
@@ -199,12 +202,12 @@
 
         <!-- Sticky Sidebar Right Column: Feature 2 Itemized Cost Sheet -->
         <aside class="details-right">
-          <div class="details-card sticky-contact-box" style="border: 2px solid var(--color-accent);">
-            <div class="total-title" style="color: var(--color-primary); font-size: 0.85rem; font-weight: 800; text-transform: uppercase;">
+          <div class="details-card sticky-contact-box">
+            <div class="total-title" style="color: var(--color-accent); font-size: 0.82rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.6px;">
               Total Monthly Living Cost
             </div>
-            <div style="font-size: 2.2rem; font-weight: 900; color: var(--color-primary); margin: 6px 0 16px 0;" id="detail-total-cost">
-              ৳0<span style="font-size: 0.9rem; font-weight: 600; color: var(--color-text-muted);">/month</span>
+            <div style="font-family: var(--font-display); font-size: 2.55rem; font-weight: 800; color: var(--color-primary); margin: 4px 0 14px 0; line-height: 1.05;" id="detail-total-cost">
+              ৳0<span style="font-family: var(--font-family); font-size: 0.9rem; font-weight: 600; color: var(--color-text-muted);">/month</span>
             </div>
 
             <p style="font-size: 0.85rem; color: var(--color-text-muted); margin-bottom: 16px;">
@@ -261,7 +264,7 @@
                 <span>💬</span> Message Landlord (Chat)
               </a>
 
-              <a href="#" id="book-visit-btn" class="btn btn-secondary btn-block" style="margin-bottom: 8px; border-color: #0d9488; color: #0f766e;">
+              <a href="#" id="book-visit-btn" class="btn btn-secondary btn-block" style="margin-bottom: 8px; border-color: var(--color-secondary); color: var(--color-primary);">
                 <span>📅</span> Book Physical Visit
               </a>
 

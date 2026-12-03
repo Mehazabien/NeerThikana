@@ -6,11 +6,14 @@
   <title>Payment Successful - NeerThikana</title>
   <meta name="description" content="Official Bangladesh digital payment transaction receipt." />
   
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,600;0,9..144,700;0,9..144,800;1,9..144,600&family=Hind+Siliguri:wght@400;500;600;700&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="css/style.css" />
   <link rel="stylesheet" href="css/features.css" />
   <link rel="stylesheet" href="css/checkout.css" />
 </head>
-<body style="background: #f8fafc; min-height: 100vh; display: flex; flex-direction: column;">
+<body style="background: var(--color-bg); min-height: 100vh; display: flex; flex-direction: column;">
 
   <!-- Site Header -->
   <header class="site-header">
@@ -48,37 +51,37 @@
     <div class="receipt-card">
       <div class="receipt-icon-success">✓</div>
       
-      <div style="display: inline-block; background: #fef3c7; border: 1px solid #f59e0b; color: #92400e; font-size: 0.75rem; font-weight: 800; padding: 3px 10px; border-radius: 12px; margin-bottom: 12px;">
+      <div style="display: inline-block; background: var(--color-secondary-subtle); border: 1px solid var(--color-secondary); color: var(--color-primary); font-size: 0.76rem; font-weight: 700; padding: 4px 14px; border-radius: 999px; margin-bottom: 14px;">
         🛡️ DEMO PAYMENT RECEIPT
       </div>
 
-      <h1 style="font-size: 1.7rem; font-weight: 850; color: #0f172a; margin-bottom: 6px;">
+      <h1 style="font-family: var(--font-display); font-size: 1.9rem; font-weight: 800; color: var(--color-primary); margin-bottom: 8px;">
         Payment Received Successfully!
       </h1>
-      <p style="color: #64748b; font-size: 0.95rem; margin-bottom: 24px;">
+      <p style="color: var(--color-text-muted); font-size: 0.96rem; margin-bottom: 24px;">
         Your listing has been promoted and featured status is active nationwide.
       </p>
 
       <!-- Receipt Data Table -->
-      <div style="background: #f8fafc; border: 1px solid #e2e8f0; border-radius: var(--radius-sm); padding: 18px; text-align: left; margin-bottom: 24px;">
-        <div style="display: flex; justify-content: space-between; padding: 6px 0; border-bottom: 1px solid #e2e8f0; font-size: 0.88rem;">
-          <span style="color: #64748b;">Transaction ID:</span>
+      <div style="background: var(--color-bg); border: 1px solid var(--color-border); border-radius: var(--radius-md); padding: 18px; text-align: left; margin-bottom: 24px;">
+        <div style="display: flex; justify-content: space-between; padding: 7px 0; border-bottom: 1px solid var(--color-border); font-size: 0.88rem;">
+          <span style="color: var(--color-text-muted);">Transaction ID:</span>
           <strong id="receipt-trx" style="color: var(--color-primary); font-family: monospace; font-size: 1rem;">BKH7X9ABC</strong>
         </div>
-        <div style="display: flex; justify-content: space-between; padding: 6px 0; border-bottom: 1px solid #e2e8f0; font-size: 0.88rem;">
-          <span style="color: #64748b;">Amount Paid:</span>
-          <strong id="receipt-amount" style="color: #059669; font-size: 1.05rem;">৳499 BDT</strong>
+        <div style="display: flex; justify-content: space-between; padding: 7px 0; border-bottom: 1px solid var(--color-border); font-size: 0.88rem;">
+          <span style="color: var(--color-text-muted);">Amount Paid:</span>
+          <strong id="receipt-amount" style="color: var(--color-accent); font-family: var(--font-display); font-size: 1.2rem;">৳499 BDT</strong>
         </div>
-        <div style="display: flex; justify-content: space-between; padding: 6px 0; border-bottom: 1px solid #e2e8f0; font-size: 0.88rem;">
-          <span style="color: #64748b;">Payment Method:</span>
+        <div style="display: flex; justify-content: space-between; padding: 7px 0; border-bottom: 1px solid var(--color-border); font-size: 0.88rem;">
+          <span style="color: var(--color-text-muted);">Payment Method:</span>
           <span id="receipt-method" style="font-weight: 700; text-transform: uppercase;">BKASH</span>
         </div>
-        <div style="display: flex; justify-content: space-between; padding: 6px 0; border-bottom: 1px solid #e2e8f0; font-size: 0.88rem;">
-          <span style="color: #64748b;">Status:</span>
-          <span style="color: #15803d; font-weight: 800; background: #dcfce7; padding: 2px 8px; border-radius: 10px; font-size: 0.78rem;">COMPLETED</span>
+        <div style="display: flex; justify-content: space-between; padding: 7px 0; border-bottom: 1px solid var(--color-border); font-size: 0.88rem;">
+          <span style="color: var(--color-text-muted);">Status:</span>
+          <span style="color: var(--color-success); font-weight: 700; background: var(--color-success-bg); border: 1px solid var(--color-success-border); padding: 2px 10px; border-radius: 999px; font-size: 0.76rem;">COMPLETED</span>
         </div>
-        <div style="display: flex; justify-content: space-between; padding: 6px 0; font-size: 0.88rem;">
-          <span style="color: #64748b;">Date & Time:</span>
+        <div style="display: flex; justify-content: space-between; padding: 7px 0; font-size: 0.88rem;">
+          <span style="color: var(--color-text-muted);">Date &amp; Time:</span>
           <span id="receipt-date">2026-11-24 15:30 BST</span>
         </div>
       </div>

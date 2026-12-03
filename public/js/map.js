@@ -167,9 +167,9 @@ document.addEventListener('DOMContentLoaded', async () => {
           <div class="popup-cost-box">
             <div>
               <div class="popup-cost-label">Total Monthly Cost</div>
-              <div class="popup-cost-val">${formatBDT(p.total_monthly_cost)}<span style="font-size:0.75rem;font-weight:normal;color:#64748b;">/mo</span></div>
+              <div class="popup-cost-val">${formatBDT(p.total_monthly_cost)}<span style="font-family:var(--font-family);font-size:0.75rem;font-weight:normal;color:var(--color-text-muted);">/mo</span></div>
             </div>
-            <div style="font-size:0.75rem; color:#047857; font-weight:700;">Rent + Utilities</div>
+            <div style="font-size:0.74rem; color:var(--color-success); font-weight:700;">Rent + Utilities</div>
           </div>
           <div class="popup-actions">
             <a href="/property?id=${p.id}" class="btn btn-primary btn-sm" style="text-align:center;">

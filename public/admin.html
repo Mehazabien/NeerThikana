@@ -6,6 +6,9 @@
   <title>System Admin Panel - NeerThikana</title>
   <meta name="description" content="NeerThikana administrative control dashboard. Monitor listings, users, reviews, and moderate content." />
   
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,600;0,9..144,700;0,9..144,800;1,9..144,600&family=Hind+Siliguri:wght@400;500;600;700&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="css/style.css" />
   <link rel="stylesheet" href="css/admin.css" />
 </head>
@@ -50,13 +53,13 @@
     <div class="admin-header-bar">
       <div>
         <div style="display: flex; align-items: center; gap: 10px;">
-          <span style="background: #eff6ff; color: #1e40af; border: 1px solid #bfdbfe; font-size: 0.75rem; font-weight: 800; padding: 4px 10px; border-radius: 999px; text-transform: uppercase;">
+          <span style="background: var(--color-secondary-subtle); color: var(--color-primary); border: 1px solid var(--color-secondary-border); font-size: 0.75rem; font-weight: 700; padding: 4px 12px; border-radius: 999px; text-transform: uppercase;">
             Admin Portal
           </span>
           <span style="font-size: 0.85rem; color: var(--color-text-muted);">Signed in as <strong>Super Admin</strong></span>
         </div>
-        <h1 style="font-size: 1.85rem; font-weight: 850; color: var(--color-primary); margin: 6px 0 0 0;">
-          System Overview & Content Moderation
+        <h1 class="section-title" style="font-size: 2rem; margin: 10px 0 0 0;">
+          System Overview &amp; Content Moderation
         </h1>
       </div>
       <div>

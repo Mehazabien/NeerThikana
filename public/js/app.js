@@ -130,6 +130,15 @@ document.addEventListener('DOMContentLoaded', () => {
           <h3 class="card-title" title="${item.title}">${item.title}</h3>
           <p class="card-address">${item.area_address}</p>
 
+          <!-- Visual Hero of Every Card: Total Monthly Cost -->
+          <div class="total-cost-box">
+            <div class="total-label-wrap">
+              <span class="total-title">Total Monthly Cost</span>
+              <span class="total-subtitle">Rent + All Utilities</span>
+            </div>
+            <div class="total-amount">${formatBDT(totalCost)}<span class="per-mo">/mo</span></div>
+          </div>
+
           <div class="card-features">
             <span class="feature-item"><strong>🛏️ ${item.bedrooms}</strong> Beds</span>
             <span class="feature-item"><strong>🚿 ${item.bathrooms}</strong> Baths</span>
@@ -137,34 +146,25 @@ document.addEventListener('DOMContentLoaded', () => {
             <span class="feature-item"><strong>🏢 ${item.floor_number}F</strong></span>
           </div>
 
-          <!-- Dhaka Spec Badges -->
+          <!-- Bangladesh Spec Badges -->
           <div class="card-tags">
             <span class="spec-tag ${gasBadgeClass}">${gasBadgeText}</span>
             ${item.has_lift ? '<span class="spec-tag tag-lift">Lift Available</span>' : '<span class="spec-tag">Walk-up</span>'}
-            ${item.bachelor_allowed ? '<span class="spec-tag" style="background:#e0f2fe;color:#0369a1;">Bachelor Allowed</span>' : ''}
+            ${item.bachelor_allowed ? '<span class="spec-tag" style="background:var(--color-secondary-subtle);color:var(--color-primary);border-color:var(--color-secondary-border);">Bachelor OK</span>' : ''}
           </div>
 
-          <!-- Cost Breakdown Breakdown -->
+          <!-- Compact Cost Breakdown -->
           <div class="cost-breakdown">
             <div class="cost-row">
-              <span class="cost-label">Base Monthly Rent:</span>
+              <span class="cost-label">Base Monthly Rent</span>
               <span class="cost-value rent-val">${formatBDT(baseRent)}</span>
             </div>
             <div class="cost-row">
               <span class="cost-label" title="Service charge + Gas + Water + Electricity">
-                Est. Utilities & Service:
+                Est. Utilities & Service
               </span>
               <span class="cost-value utility-val">+ ${formatBDT(totalUtilityEstimate)}</span>
             </div>
-          </div>
-
-          <!-- Feature 2 Highlight Box: Total Monthly Cost -->
-          <div class="total-cost-box">
-            <div class="total-label-wrap">
-              <span class="total-title">Total Monthly Cost</span>
-              <span class="total-subtitle">Rent + All Utilities</span>
-            </div>
-            <div class="total-amount">${formatBDT(totalCost)}<span class="per-mo">/mo</span></div>
           </div>
 
           <div class="card-action">

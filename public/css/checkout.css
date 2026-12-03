@@ -1,38 +1,40 @@
 /**
- * NeerThikana - Demo Payment Gateway Styles
- * Signature styles for bKash, Nagad and Visa/Mastercard
+ * NeerThikana - Demo Payment Gateway Styles (Editorial System)
+ * Preserves clear Demo Mode indicator & signature bKash, Nagad, Card tabs
  */
 
 .demo-banner {
-  background: linear-gradient(90deg, #fef3c7 0%, #fef9c3 100%);
-  border: 1.5px solid #f59e0b;
-  border-radius: var(--radius-sm);
-  padding: 12px 18px;
+  background: var(--color-secondary-subtle);
+  border: 1.5px solid var(--color-secondary);
+  border-left: 5px solid var(--color-accent);
+  border-radius: var(--radius-md);
+  padding: 14px 20px;
   display: flex;
   align-items: center;
-  gap: 12px;
+  gap: 14px;
   margin-bottom: 24px;
 }
 
 .demo-banner-icon {
-  font-size: 1.6rem;
+  font-size: 1.65rem;
   line-height: 1;
 }
 
 .demo-banner-text strong {
-  color: #92400e;
-  font-size: 0.95rem;
+  color: var(--color-primary);
+  font-family: var(--font-display);
+  font-size: 1rem;
   display: block;
 }
 
 .demo-banner-text span {
-  color: #78350f;
-  font-size: 0.84rem;
+  color: var(--color-text-muted);
+  font-size: 0.86rem;
 }
 
 .checkout-grid {
   display: grid;
-  grid-template-columns: 1fr 380px;
+  grid-template-columns: 1fr 390px;
   gap: 28px;
   align-items: flex-start;
 }
@@ -52,13 +54,13 @@
 }
 
 .method-card {
-  border: 2px solid #e2e8f0;
+  border: 1.5px solid var(--color-border);
   border-radius: var(--radius-md);
   padding: 16px 12px;
   text-align: center;
   cursor: pointer;
   transition: all 0.2s ease;
-  background: #ffffff;
+  background: var(--color-surface);
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -67,26 +69,26 @@
 }
 
 .method-card:hover {
-  border-color: #cbd5e1;
+  border-color: var(--color-border-strong);
   transform: translateY(-2px);
 }
 
 .method-card.active.bkash {
-  border-color: #e2136e;
-  background: #fdf2f8;
-  box-shadow: 0 4px 12px rgba(226, 19, 110, 0.15);
+  border-color: #E2136E;
+  background: #FDF2F8;
+  box-shadow: 0 4px 14px rgba(226, 19, 110, 0.14);
 }
 
 .method-card.active.nagad {
-  border-color: #f7941d;
-  background: #fff7ed;
-  box-shadow: 0 4px 12px rgba(247, 148, 29, 0.15);
+  border-color: #F7941D;
+  background: #FFF7ED;
+  box-shadow: 0 4px 14px rgba(247, 148, 29, 0.14);
 }
 
 .method-card.active.card {
-  border-color: #2563eb;
-  background: #eff6ff;
-  box-shadow: 0 4px 12px rgba(37, 99, 235, 0.15);
+  border-color: var(--color-primary);
+  background: var(--color-bg);
+  box-shadow: var(--shadow-md);
 }
 
 .method-logo {
@@ -96,37 +98,37 @@
 
 .method-title {
   font-weight: 800;
-  font-size: 0.95rem;
+  font-size: 0.96rem;
 }
 
 .method-badge {
   font-size: 0.68rem;
-  padding: 2px 6px;
-  border-radius: 10px;
+  padding: 2px 8px;
+  border-radius: var(--radius-pill);
   font-weight: 700;
   text-transform: uppercase;
 }
 
 .badge-bkash {
-  background: #fce7f3;
-  color: #be185d;
+  background: #FCE7F3;
+  color: #BE185D;
 }
 
 .badge-nagad {
-  background: #ffedd5;
-  color: #c2410c;
+  background: #FFEDD5;
+  color: #C2410C;
 }
 
 .badge-card {
-  background: #dbeafe;
-  color: #1e40af;
+  background: var(--color-secondary-subtle);
+  color: var(--color-primary);
 }
 
 /* Payment Form Boxes */
 .payment-box {
-  background: #ffffff;
+  background: var(--color-surface);
   border: 1px solid var(--color-border);
-  border-radius: var(--radius-md);
+  border-radius: var(--radius-lg);
   padding: 24px;
   box-shadow: var(--shadow-sm);
   display: none;
@@ -138,11 +140,12 @@
 
 /* Order Summary Box */
 .summary-card {
-  background: #ffffff;
+  background: var(--color-surface);
   border: 1px solid var(--color-border);
-  border-radius: var(--radius-md);
-  padding: 24px;
-  box-shadow: var(--shadow-sm);
+  border-top: 4px solid var(--color-accent);
+  border-radius: var(--radius-lg);
+  padding: 26px;
+  box-shadow: var(--shadow-md);
   position: sticky;
   top: 90px;
 }
@@ -152,35 +155,38 @@
   justify-content: space-between;
   align-items: center;
   padding: 8px 0;
-  font-size: 0.9rem;
-  color: #475569;
+  font-size: 0.92rem;
+  color: var(--color-text-muted);
 }
 
 .summary-row.total {
-  border-top: 2px dashed #cbd5e1;
+  border-top: 2px dashed var(--color-border-strong);
   margin-top: 12px;
   padding-top: 14px;
+  font-family: var(--font-display);
   font-weight: 800;
-  font-size: 1.15rem;
-  color: #0f172a;
+  font-size: 1.25rem;
+  color: var(--color-primary);
 }
 
 .receipt-card {
-  background: #ffffff;
+  background: var(--color-surface);
   border: 1px solid var(--color-border);
-  border-radius: var(--radius-md);
+  border-top: 5px solid var(--color-accent);
+  border-radius: var(--radius-xl);
   max-width: 600px;
   margin: 30px auto;
   padding: 36px;
-  box-shadow: var(--shadow-md);
+  box-shadow: var(--shadow-lg);
   text-align: center;
 }
 
 .receipt-icon-success {
-  width: 70px;
-  height: 70px;
-  background: #dcfce7;
-  color: #15803d;
+  width: 72px;
+  height: 72px;
+  background: var(--color-success-bg);
+  color: var(--color-success);
+  border: 2px solid var(--color-success-border);
   border-radius: 50%;
   display: flex;
   align-items: center;

@@ -140,10 +140,10 @@ document.addEventListener('DOMContentLoaded', () => {
       let actionButtons = '';
       if (a.status === 'pending') {
         actionButtons = `
-          <button class="btn btn-primary btn-sm btn-accept" data-id="${a.id}" style="background:#047857;">
+          <button class="btn btn-primary btn-sm btn-accept" data-id="${a.id}">
             ✓ Accept Visit
           </button>
-          <button class="btn btn-secondary btn-sm btn-decline" data-id="${a.id}" style="color:#b91c1c;">
+          <button class="btn btn-secondary btn-sm btn-decline" data-id="${a.id}" style="color:var(--color-accent-dark); border-color:var(--color-accent-border);">
             ✕ Decline
           </button>
         `;

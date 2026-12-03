@@ -6,6 +6,9 @@
   <title>Landlord Pricing & Subscriptions - NeerThikana</title>
   <meta name="description" content="Landlord subscription plans for property listing promotion, digital tenancy leases, and DMP verification." />
   
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,600;0,9..144,700;0,9..144,800;1,9..144,600&family=Hind+Siliguri:wght@400;500;600;700&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="css/style.css" />
   <link rel="stylesheet" href="css/features.css" />
   <style>
@@ -18,9 +21,9 @@
     }
 
     .pricing-card {
-      background: #ffffff;
-      border: 1.5px solid var(--color-border);
-      border-radius: var(--radius-md);
+      background: var(--color-surface);
+      border: 1px solid var(--color-border);
+      border-radius: var(--radius-lg);
       padding: 32px 28px;
       display: flex;
       flex-direction: column;
@@ -32,40 +35,43 @@
     .pricing-card:hover {
       transform: translateY(-4px);
       box-shadow: var(--shadow-md);
+      border-color: var(--color-accent-border);
     }
 
     .pricing-card.featured-plan {
-      border: 2px solid var(--color-primary);
-      box-shadow: 0 10px 25px -5px rgba(15, 81, 50, 0.15);
-      background: linear-gradient(180deg, #f0fdf4 0%, #ffffff 15%);
+      border: 2px solid var(--color-accent);
+      box-shadow: var(--shadow-lg);
+      background: linear-gradient(180deg, var(--color-bg) 0%, var(--color-surface) 24%);
     }
 
     .pricing-badge-popular {
       position: absolute;
-      top: -12px;
+      top: -13px;
       left: 50%;
       transform: translateX(-50%);
-      background: var(--color-primary);
-      color: #ffffff;
-      font-size: 0.75rem;
-      font-weight: 800;
-      padding: 4px 14px;
-      border-radius: 20px;
-      letter-spacing: 0.5px;
+      background: var(--color-accent);
+      color: #FFFFFF;
+      font-size: 0.74rem;
+      font-weight: 700;
+      padding: 4px 16px;
+      border-radius: 999px;
+      letter-spacing: 0.6px;
       text-transform: uppercase;
     }
 
     .price-value {
-      font-size: 2.5rem;
-      font-weight: 900;
-      color: #0f172a;
+      font-family: var(--font-display);
+      font-size: 2.65rem;
+      font-weight: 800;
+      color: var(--color-primary);
       line-height: 1;
       margin: 16px 0 6px 0;
     }
 
     .price-period {
+      font-family: var(--font-family);
       font-size: 0.88rem;
-      color: #64748b;
+      color: var(--color-text-muted);
       font-weight: 500;
     }
 
@@ -83,13 +89,13 @@
       display: flex;
       align-items: flex-start;
       gap: 10px;
-      font-size: 0.88rem;
-      color: #334155;
-      line-height: 1.4;
+      font-size: 0.9rem;
+      color: var(--color-primary);
+      line-height: 1.45;
     }
 
     .plan-features-list li .check-icon {
-      color: #059669;
+      color: var(--color-accent);
       font-weight: 800;
       font-size: 1rem;
       line-height: 1;
@@ -98,13 +104,13 @@
 
     .current-plan-indicator {
       display: inline-block;
-      background: #dcfce7;
-      color: #15803d;
-      border: 1px solid #86efac;
-      padding: 4px 12px;
-      border-radius: 20px;
-      font-size: 0.8rem;
-      font-weight: 750;
+      background: var(--color-success-bg);
+      color: var(--color-success);
+      border: 1px solid var(--color-success-border);
+      padding: 5px 14px;
+      border-radius: 999px;
+      font-size: 0.82rem;
+      font-weight: 700;
     }
   </style>
 </head>
@@ -146,12 +152,13 @@
   <main class="container" style="padding: 40px 20px 80px 20px;">
     
     <div style="text-align: center; max-width: 680px; margin: 0 auto;">
-      <div style="display: inline-flex; align-items: center; gap: 6px; background: #eff6ff; color: #1e40af; border: 1px solid #bfdbfe; font-size: 0.78rem; font-weight: 750; padding: 4px 12px; border-radius: 20px; margin-bottom: 12px;">
+      <div style="display: inline-flex; align-items: center; gap: 6px; background: var(--color-secondary-subtle); color: var(--color-primary); border: 1px solid var(--color-secondary-border); font-size: 0.78rem; font-weight: 700; padding: 5px 14px; border-radius: 999px; margin-bottom: 14px;">
         <span>💎 Landlord Subscriptions</span> &bull; <span>Transparent Pricing</span>
       </div>
-      <h1 style="font-size: 2.2rem; font-weight: 850; color: var(--color-primary); margin: 0 0 10px 0;">
+      <h1 class="section-title pricing-title-center" style="font-size: 2.35rem; margin: 0 0 10px 0;">
         Simple Plans for Bangladesh Landlords
       </h1>
+      <style>.pricing-title-center::after { margin-left: auto; margin-right: auto; }</style>
       <p style="color: var(--color-text-muted); font-size: 1rem; line-height: 1.5;">
         Feature your rental homes at the top of 64 districts, automate DMP police verification forms, and manage digital tenancy agreements seamlessly.
       </p>
@@ -256,45 +263,45 @@
         Detailed Feature Comparison
       </h2>
 
-      <div style="overflow-x: auto; background: #ffffff; border: 1px solid var(--color-border); border-radius: var(--radius-md);">
-        <table class="dmp-table" style="margin: 0; min-width: 600px;">
+      <div style="overflow-x: auto; background: var(--color-surface); border: 1px solid var(--color-border); border-radius: var(--radius-lg); box-shadow: var(--shadow-sm);">
+        <table class="dmp-table" style="margin: 0; min-width: 600px; width: 100%; border-collapse: collapse;">
           <thead>
-            <tr>
-              <th style="padding: 14px 18px;">Features</th>
-              <th style="text-align: center;">Free Starter</th>
-              <th style="text-align: center; background: #ecfdf5; color: var(--color-primary);">Pro Landlord</th>
-              <th style="text-align: center;">Enterprise Builder</th>
+            <tr style="background: var(--color-bg); border-bottom: 1px solid var(--color-border);">
+              <th style="padding: 14px 18px; text-align: left;">Features</th>
+              <th style="text-align: center; padding: 14px;">Free Starter</th>
+              <th style="text-align: center; padding: 14px; background: var(--color-secondary-subtle); color: var(--color-primary);">Pro Landlord</th>
+              <th style="text-align: center; padding: 14px;">Enterprise Builder</th>
             </tr>
           </thead>
           <tbody>
-            <tr>
+            <tr style="border-bottom: 1px solid var(--color-border);">
               <td style="padding: 12px 18px;">Active Rental Listings Limit</td>
               <td style="text-align: center;">2 Flats</td>
-              <td style="text-align: center; font-weight: 700; background: #f0fdf4;">10 Flats</td>
+              <td style="text-align: center; font-weight: 700; background: var(--color-bg);">10 Flats</td>
               <td style="text-align: center; font-weight: 700;">Unlimited</td>
             </tr>
-            <tr>
-              <td style="padding: 12px 18px;">Featured Badges (Search & Map Top Placement)</td>
+            <tr style="border-bottom: 1px solid var(--color-border);">
+              <td style="padding: 12px 18px;">Featured Badges (Search &amp; Map Top Placement)</td>
               <td style="text-align: center;">-</td>
-              <td style="text-align: center; font-weight: 700; background: #f0fdf4; color: #059669;">3 Included</td>
-              <td style="text-align: center; font-weight: 700; color: #059669;">All Listings</td>
+              <td style="text-align: center; font-weight: 700; background: var(--color-bg); color: var(--color-accent);">3 Included</td>
+              <td style="text-align: center; font-weight: 700; color: var(--color-accent);">All Listings</td>
             </tr>
-            <tr>
+            <tr style="border-bottom: 1px solid var(--color-border);">
               <td style="padding: 12px 18px;">DMP Police Verification CIMS Form Generator</td>
               <td style="text-align: center;">Manual</td>
-              <td style="text-align: center; font-weight: 700; background: #f0fdf4; color: #059669;">✓ Auto-Generated</td>
-              <td style="text-align: center; font-weight: 700; color: #059669;">✓ Bulk Import</td>
+              <td style="text-align: center; font-weight: 700; background: var(--color-bg); color: var(--color-success);">✓ Auto-Generated</td>
+              <td style="text-align: center; font-weight: 700; color: var(--color-success);">✓ Bulk Import</td>
             </tr>
-            <tr>
-              <td style="padding: 12px 18px;">Digital Tenancy Agreements & Print PDF</td>
+            <tr style="border-bottom: 1px solid var(--color-border);">
+              <td style="padding: 12px 18px;">Digital Tenancy Agreements &amp; Print PDF</td>
               <td style="text-align: center;">-</td>
-              <td style="text-align: center; font-weight: 700; background: #f0fdf4; color: #059669;">✓ Included</td>
-              <td style="text-align: center; font-weight: 700; color: #059669;">✓ Custom Branding</td>
+              <td style="text-align: center; font-weight: 700; background: var(--color-bg); color: var(--color-success);">✓ Included</td>
+              <td style="text-align: center; font-weight: 700; color: var(--color-success);">✓ Custom Branding</td>
             </tr>
             <tr>
-              <td style="padding: 12px 18px;">Priority Support & Inquiry Lead Alerts</td>
+              <td style="padding: 12px 18px;">Priority Support &amp; Inquiry Lead Alerts</td>
               <td style="text-align: center;">Standard</td>
-              <td style="text-align: center; font-weight: 700; background: #f0fdf4;">Priority (WhatsApp)</td>
+              <td style="text-align: center; font-weight: 700; background: var(--color-bg);">Priority (WhatsApp)</td>
               <td style="text-align: center; font-weight: 700;">Dedicated Manager</td>
             </tr>
           </tbody>

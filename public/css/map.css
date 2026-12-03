@@ -1,30 +1,30 @@
 /**
- * NeerThikana - Interactive Map Stylesheet
+ * NeerThikana - Interactive Map Stylesheet (Editorial Theme)
  * Leaflet map markers, responsive map view, popups and sidebar
  */
 
 .map-page-wrapper {
   display: flex;
-  height: calc(100vh - 65px);
+  height: calc(100vh - 69px);
   position: relative;
   overflow: hidden;
 }
 
 .map-sidebar {
-  width: 440px;
-  background: #ffffff;
+  width: 430px;
+  background: var(--color-surface);
   border-right: 1px solid var(--color-border);
   display: flex;
   flex-direction: column;
   height: 100%;
   z-index: 10;
-  box-shadow: 2px 0 12px rgba(0, 0, 0, 0.05);
+  box-shadow: 4px 0 18px rgba(18, 51, 50, 0.06);
   flex-shrink: 0;
 }
 
 .map-sidebar-header {
   padding: 18px 20px;
-  background: #f8fafc;
+  background: var(--color-bg);
   border-bottom: 1px solid var(--color-border);
 }
 
@@ -39,11 +39,12 @@
   flex: 1;
   overflow-y: auto;
   padding: 16px 20px;
+  background: var(--color-bg);
 }
 
 .map-property-card {
-  background: #ffffff;
-  border: 1.5px solid var(--color-border);
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
   border-radius: var(--radius-lg);
   padding: 12px;
   margin-bottom: 14px;
@@ -55,17 +56,18 @@
 
 .map-property-card:hover,
 .map-property-card.active {
-  border-color: var(--color-primary);
-  box-shadow: 0 4px 12px rgba(15, 81, 50, 0.12);
+  border-color: var(--color-accent);
+  box-shadow: var(--shadow-md);
   transform: translateY(-1px);
 }
 
 .map-prop-thumb {
   width: 105px;
-  height: 90px;
+  height: 92px;
   border-radius: var(--radius-md);
   object-fit: cover;
   flex-shrink: 0;
+  border: 1px solid var(--color-border);
 }
 
 .map-prop-details {
@@ -76,10 +78,11 @@
 }
 
 .map-prop-title {
-  font-size: 0.95rem;
-  font-weight: 800;
+  font-family: var(--font-display);
+  font-size: 0.98rem;
+  font-weight: 700;
   color: var(--color-primary);
-  line-height: 1.3;
+  line-height: 1.25;
   margin-bottom: 4px;
 }
 
@@ -90,12 +93,14 @@
 }
 
 .map-prop-cost-box {
-  background: #ecfdf5;
-  border: 1px solid #a7f3d0;
+  background: var(--color-bg);
+  border: 1px solid var(--color-border);
+  border-left: 3px solid var(--color-accent);
   border-radius: var(--radius-sm);
-  padding: 3px 8px;
+  padding: 4px 10px;
   display: inline-block;
-  font-size: 0.82rem;
+  font-family: var(--font-display);
+  font-size: 0.92rem;
   font-weight: 800;
   color: var(--color-primary);
 }
@@ -104,7 +109,7 @@
   flex: 1;
   height: 100%;
   position: relative;
-  background: #e2e8f0;
+  background: var(--color-bg-alt);
 }
 
 #leaflet-map {
@@ -114,24 +119,25 @@
 
 /* Custom Marker Pin */
 .custom-pin {
-  background: #0f5132;
-  color: #ffffff;
+  background: var(--color-primary);
+  color: var(--color-bg);
   border-radius: 999px;
-  padding: 4px 10px;
-  font-size: 0.78rem;
-  font-weight: 850;
+  padding: 4px 11px;
+  font-family: var(--font-display);
+  font-size: 0.8rem;
+  font-weight: 800;
   white-space: nowrap;
-  box-shadow: 0 4px 10px rgba(15, 81, 50, 0.35);
-  border: 2px solid #ffffff;
+  box-shadow: 0 4px 12px rgba(18, 51, 50, 0.35);
+  border: 2px solid var(--color-bg);
   display: flex;
   align-items: center;
   gap: 4px;
-  transition: transform 0.15s ease;
+  transition: transform 0.15s ease, background-color 0.15s ease;
 }
 
 .custom-pin:hover {
   transform: scale(1.1);
-  background: #093722;
+  background: var(--color-accent);
   z-index: 1000 !important;
 }
 
@@ -140,31 +146,34 @@
   padding: 0 !important;
   border-radius: var(--radius-lg) !important;
   overflow: hidden;
-  box-shadow: 0 10px 25px rgba(0,0,0,0.2) !important;
+  border: 1px solid var(--color-border);
+  box-shadow: var(--shadow-lg) !important;
 }
 
 .leaflet-popup-content {
   margin: 0 !important;
-  width: 280px !important;
+  width: 285px !important;
   font-family: var(--font-family) !important;
 }
 
 .popup-img {
   width: 100%;
-  height: 130px;
+  height: 135px;
   object-fit: cover;
   display: block;
 }
 
 .popup-body {
   padding: 14px 16px;
+  background: var(--color-surface);
 }
 
 .popup-title {
-  font-size: 1rem;
-  font-weight: 800;
+  font-family: var(--font-display);
+  font-size: 1.05rem;
+  font-weight: 700;
   color: var(--color-primary);
-  line-height: 1.3;
+  line-height: 1.25;
   margin-bottom: 4px;
 }
 
@@ -175,8 +184,9 @@
 }
 
 .popup-cost-box {
-  background: #ecfdf5;
-  border: 1px solid #a7f3d0;
+  background: var(--color-bg);
+  border: 1px solid var(--color-border);
+  border-left: 3px solid var(--color-accent);
   border-radius: var(--radius-md);
   padding: 8px 12px;
   margin-bottom: 12px;
@@ -186,15 +196,16 @@
 }
 
 .popup-cost-label {
-  font-size: 0.72rem;
+  font-size: 0.7rem;
   font-weight: 700;
-  color: var(--color-text-muted);
+  color: var(--color-accent);
   text-transform: uppercase;
 }
 
 .popup-cost-val {
-  font-size: 1.05rem;
-  font-weight: 900;
+  font-family: var(--font-display);
+  font-size: 1.18rem;
+  font-weight: 800;
   color: var(--color-primary);
 }
 

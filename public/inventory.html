@@ -6,6 +6,9 @@
   <title>Landlord Inventory Management - NeerThikana</title>
   <meta name="description" content="Manage your rental property inventory, vacancy status, and monthly returns across Bangladesh on NeerThikana." />
   
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,600;0,9..144,700;0,9..144,800;1,9..144,600&family=Hind+Siliguri:wght@400;500;600;700&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="css/style.css" />
   <link rel="stylesheet" href="css/dashboard.css" />
 </head>
@@ -69,26 +72,26 @@
       </div>
 
       <div class="stat-card">
-        <div class="stat-icon" style="background-color: #ecfdf5; color: #047857;">🟢</div>
+        <div class="stat-icon" style="background-color: var(--color-success-bg); color: var(--color-success); border-color: var(--color-success-border);">🟢</div>
         <div class="stat-info">
           <div class="stat-label">Available Units</div>
-          <div class="stat-value" id="stat-available" style="color: #047857;">0</div>
+          <div class="stat-value" id="stat-available" style="color: var(--color-success);">0</div>
         </div>
       </div>
 
       <div class="stat-card">
-        <div class="stat-icon" style="background-color: #f1f5f9; color: #475569;">🤝</div>
+        <div class="stat-icon" style="background-color: var(--color-bg-alt); color: var(--color-text-muted);">🤝</div>
         <div class="stat-info">
           <div class="stat-label">Rented Units</div>
-          <div class="stat-value" id="stat-rented" style="color: #475569;">0</div>
+          <div class="stat-value" id="stat-rented" style="color: var(--color-text-muted);">0</div>
         </div>
       </div>
 
       <div class="stat-card">
-        <div class="stat-icon" style="background-color: #eff6ff; color: #1d4ed8;">৳</div>
+        <div class="stat-icon" style="background-color: var(--color-secondary-subtle); color: var(--color-primary); border-color: var(--color-secondary-border);">৳</div>
         <div class="stat-info">
           <div class="stat-label">Occupied Monthly Rent</div>
-          <div class="stat-value" id="stat-revenue" style="color: #1d4ed8; font-size: 1.4rem;">৳0</div>
+          <div class="stat-value" id="stat-revenue" style="color: var(--color-accent); font-size: 1.45rem;">৳0</div>
         </div>
       </div>
     </section>

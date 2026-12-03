@@ -6,28 +6,31 @@
   <title>Official DMP Police Verification Document - NeerThikana</title>
   <meta name="description" content="Dhaka Metropolitan Police (DMP) Citizen Information Management System (CIMS) Tenant Form Official Printable Document." />
   
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,600;0,9..144,700;0,9..144,800;1,9..144,600&family=Hind+Siliguri:wght@400;500;600;700&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="css/style.css" />
   <link rel="stylesheet" href="css/dmp.css" />
 </head>
-<body style="background: #f1f5f9; padding-bottom: 60px;">
+<body style="background: var(--color-bg); padding-bottom: 60px;">
 
   <!-- Non-printable Top Actions Bar -->
-  <div class="no-print" style="background: #0f172a; color: #ffffff; padding: 14px 20px; position: sticky; top: 0; z-index: 1000; box-shadow: 0 2px 10px rgba(0,0,0,0.15);">
+  <div class="no-print" style="background: var(--color-primary); color: var(--color-bg); padding: 14px 20px; position: sticky; top: 0; z-index: 1000; border-bottom: 2px solid var(--color-accent);">
     <div class="container" style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 12px;">
-      <div style="display: flex; align-items: center; gap: 10px;">
-        <a href="/dmp-form" class="btn btn-secondary" style="font-size: 0.85rem; padding: 7px 14px; background: rgba(255,255,255,0.15); color: #fff; border: 1px solid rgba(255,255,255,0.25);">
+      <div style="display: flex; align-items: center; gap: 12px;">
+        <a href="/dmp-form" class="btn btn-secondary btn-sm">
           &larr; Back to Form
         </a>
-        <span style="font-size: 0.9rem; font-weight: 700; color: #38bdf8;">
+        <span style="font-size: 0.9rem; font-weight: 700; color: var(--color-secondary);">
           Ref: <span id="top-ref-code">Loading...</span>
         </span>
       </div>
 
       <div style="display: flex; gap: 10px; align-items: center;">
-        <button onclick="window.print()" class="btn btn-primary" style="background: #10b981; border: none; font-size: 0.9rem; padding: 8px 20px; display: flex; align-items: center; gap: 8px;">
+        <button onclick="window.print()" class="btn btn-primary btn-sm">
           <span>🖨️</span> <strong>Print / Save as PDF</strong>
         </button>
-        <a href="/" class="btn btn-outline" style="font-size: 0.85rem; padding: 7px 14px; color: #cbd5e1; border-color: #475569;">
+        <a href="/" class="btn btn-secondary btn-sm">
           Home
         </a>
       </div>
@@ -54,7 +57,7 @@
           <div class="dmp-gov-title">গণপ্রজাতন্ত্রী বাংলাদেশ সরকার / GOVERNMENT OF BANGLADESH</div>
           <div class="dmp-main-title">ঢাকা মেট্রোপলিটন পুলিশ (DMP)</div>
           <div class="dmp-sub-title">সিটিজেন ইনফরমেশন ম্যানেজমেন্ট সিস্টেম (CIMS)</div>
-          <div style="font-size: 0.95rem; font-weight: 800; color: #047857; text-decoration: underline; margin-top: 4px;">
+          <div style="font-size: 0.95rem; font-weight: 800; color: var(--color-accent); text-decoration: underline; margin-top: 4px;">
             ভাড়াটিয়া নিবন্ধন ফরম / TENANT INFORMATION FORM
           </div>
         </div>

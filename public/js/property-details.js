@@ -60,10 +60,10 @@ document.addEventListener('DOMContentLoaded', async () => {
     if (badgeContainer) {
       badgeContainer.innerHTML = `
         <span class="badge-status status-available">${formatCategory(p.category)}</span>
-        <span class="badge-status" style="background:#e0f2fe; color:#0369a1; border:1px solid #bae6fd;">📍 ${p.thana}, ${p.district || 'Dhaka'}</span>
+        <span class="badge-status" style="background:var(--color-secondary-subtle); color:var(--color-primary); border:1px solid var(--color-secondary-border);">📍 ${p.thana}, ${p.district || 'Dhaka'}</span>
         ${p.gas_type === 'titas_line' 
-          ? '<span class="badge-status" style="background:#ecfdf5; color:#047857; border:1px solid #a7f3d0;">Titas Line Gas</span>' 
-          : '<span class="badge-status" style="background:#fef3c7; color:#92400e; border:1px solid #fde68a;">LPG Cylinder</span>'}
+          ? '<span class="badge-status" style="background:var(--color-success-bg); color:var(--color-success); border:1px solid var(--color-success-border);">Titas Line Gas</span>' 
+          : '<span class="badge-status" style="background:var(--color-accent-subtle); color:var(--color-accent-dark); border:1px solid var(--color-accent-border);">LPG Cylinder</span>'}
       `;
     }
 

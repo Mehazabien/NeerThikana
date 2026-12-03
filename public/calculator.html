@@ -6,6 +6,9 @@
   <title>Rent & Utility Split Calculator - NeerThikana</title>
   <meta name="description" content="Transparent rent and utility expense splitter for flatshares, bachelor messes, and student apartments in Bangladesh." />
   
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,600;0,9..144,700;0,9..144,800;1,9..144,600&family=Hind+Siliguri:wght@400;500;600;700&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="css/style.css" />
   <link rel="stylesheet" href="css/features.css" />
 </head>
@@ -47,10 +50,10 @@
   <main class="container" style="padding: 36px 20px 80px 20px;">
     
     <div style="margin-bottom: 24px;">
-      <h1 style="font-size: 2rem; font-weight: 850; color: var(--color-primary);">
-        Rent & Utility Split Calculator (মেস ও ফ্ল্যাটশেয়ার হিসাব)
+      <h1 class="section-title" style="font-size: 2.15rem;">
+        Rent &amp; Utility Split Calculator (মেস ও ফ্ল্যাটশেয়ার হিসাব)
       </h1>
-      <p style="color: var(--color-text-muted); font-size: 0.95rem; margin-top: 4px;">
+      <p style="color: var(--color-text-muted); font-size: 0.96rem; margin-top: 10px;">
         Fairly distribute master bed vs common room rent, and divide shared WASA, Gas, Maid, and WiFi bills with zero friction.
       </p>
     </div>
@@ -163,13 +166,13 @@
             <span class="total-amount" id="res-total-expense" style="font-size: 1.85rem;">৳34,400</span>
           </div>
 
-          <div style="width: 100%; border-top: 1px solid var(--color-accent-border); padding-top: 12px; display: flex; justify-content: space-between; font-size: 0.88rem;">
+          <div style="width: 100%; border-top: 1px solid var(--color-border); padding-top: 12px; display: flex; justify-content: space-between; font-size: 0.88rem;">
             <span>Total Base Rent: <strong id="res-total-rent">৳24,000</strong></span>
-            <span>Total Bills: <strong id="res-total-bills" style="color: #047857;">৳10,400</strong></span>
+            <span>Total Bills: <strong id="res-total-bills" style="color: var(--color-accent);">৳10,400</strong></span>
           </div>
 
-          <div style="font-size: 0.82rem; color: var(--color-primary-dark); font-weight: 600;">
-            Equal Utility Share Per Person: <span id="res-per-person-bill">৳3,467 / person</span>
+          <div style="font-size: 0.84rem; color: var(--color-text-muted); font-weight: 600;">
+            Equal Utility Share Per Person: <span id="res-per-person-bill" style="color: var(--color-primary); font-weight: 700;">৳3,467 / person</span>
           </div>
         </div>
 

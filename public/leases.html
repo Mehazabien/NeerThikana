@@ -6,6 +6,9 @@
   <title>Digital Lease Agreements - NeerThikana Rental Platform</title>
   <meta name="description" content="Manage and generate standard Bangladesh residential tenancy agreements on NeerThikana." />
   
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,600;0,9..144,700;0,9..144,800;1,9..144,600&family=Hind+Siliguri:wght@400;500;600;700&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="css/style.css" />
   <link rel="stylesheet" href="css/dashboard.css" />
   <link rel="stylesheet" href="css/features.css" />
@@ -86,10 +89,10 @@
     </section>
 
     <!-- Modal: Draft New Lease -->
-    <div id="lease-modal" style="display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.5); z-index: 999; align-items: center; justify-content: center; padding: 20px;">
-      <div style="background: #ffffff; width: 100%; max-width: 680px; border-radius: var(--radius-xl); padding: 32px; box-shadow: var(--shadow-lg); max-height: 90vh; overflow-y: auto;">
+    <div id="lease-modal" style="display: none; position: fixed; inset: 0; background: rgba(18, 51, 50, 0.55); backdrop-filter: blur(4px); z-index: 999; align-items: center; justify-content: center; padding: 20px;">
+      <div style="background: var(--color-surface); border: 1px solid var(--color-border); width: 100%; max-width: 680px; border-radius: var(--radius-xl); padding: 32px; box-shadow: var(--shadow-lg); max-height: 90vh; overflow-y: auto;">
         <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px;">
-          <h3 style="font-size: 1.35rem; font-weight: 850; color: var(--color-primary);">Draft Tenancy Agreement</h3>
+          <h3 style="font-family: var(--font-display); font-size: 1.45rem; font-weight: 700; color: var(--color-primary);">Draft Tenancy Agreement</h3>
           <button id="close-lease-modal" style="background: none; border: none; font-size: 1.5rem; cursor: pointer; color: var(--color-text-muted);">&times;</button>
         </div>
 

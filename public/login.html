@@ -6,11 +6,14 @@
   <title>OTP Phone Login - NeerThikana</title>
   <meta name="description" content="Passwordless mobile phone OTP login for tenants and landlords across Bangladesh." />
   
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,600;0,9..144,700;0,9..144,800;1,9..144,600&family=Hind+Siliguri:wght@400;500;600;700&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="css/style.css" />
   <link rel="stylesheet" href="css/features.css" />
   <link rel="stylesheet" href="css/auth.css" />
 </head>
-<body style="background: #f8fafc; min-height: 100vh; display: flex; flex-direction: column;">
+<body style="background: var(--color-bg); min-height: 100vh; display: flex; flex-direction: column;">
 
   <!-- Site Header -->
   <header class="site-header">
@@ -76,7 +79,7 @@
         <span>🔒 Demo OTP Login</span> &bull; <span>Passwordless</span>
       </div>
 
-      <h1 style="font-size: 1.55rem; font-weight: 850; color: var(--color-primary); margin: 0 0 6px 0;">
+      <h1 style="font-family: var(--font-display); font-size: 1.75rem; font-weight: 800; color: var(--color-primary); margin: 0 0 6px 0;">
         Sign In with Mobile OTP
       </h1>
       <p style="color: var(--color-text-muted); font-size: 0.88rem; margin-bottom: 20px;">
@@ -121,11 +124,11 @@
 
         <!-- Prominently Shown Demo OTP Code Banner -->
         <div class="otp-screen-box">
-          <div style="font-size: 0.8rem; color: #1e40af; font-weight: 750;">
+          <div style="font-size: 0.8rem; color: var(--color-primary); font-weight: 700;">
             🔔 DEMO OTP CODE (SMS গেটওয়ে বিহীন ডেমো কোড):
           </div>
           <div class="otp-screen-code" id="demo-code-display">123456</div>
-          <button type="button" id="autofill-otp-btn" class="btn btn-outline" style="font-size: 0.78rem; padding: 4px 12px; background: #ffffff; color: #1d4ed8; border-color: #93c5fd;">
+          <button type="button" id="autofill-otp-btn" class="btn btn-outline btn-sm">
             <span>⚡</span> One-Click Auto-Fill Code
           </button>
         </div>
