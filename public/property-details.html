@@ -93,6 +93,33 @@
             <p id="detail-description" style="color: var(--color-text-main); line-height: 1.8; white-space: pre-line;"></p>
           </div>
 
+          <!-- Reality Check — What Living Here Is Really Like -->
+          <div class="details-card reality-check-card" id="reality-check-section">
+            <div class="reality-check-header">
+              <div>
+                <span class="reality-kicker">🛡️ Verified Past-Tenant Insights</span>
+                <h3 style="margin-bottom: 4px; border-bottom: none; padding-bottom: 0;">Reality Check — What living here is really like</h3>
+                <p style="font-size: 0.86rem; color: var(--color-text-muted); margin: 4px 0 0 0;">
+                  Independent ratings from real tenants. Landlords cannot edit or pay to boost these scores.
+                </p>
+              </div>
+              <a href="#write-review-card" class="btn btn-outline btn-sm">Rate This Home</a>
+            </div>
+
+            <div class="reality-check-body" id="reality-check-body">
+              <div class="reality-hero-score" id="reality-hero-box">
+                <div class="reality-big-num" id="reality-overall-num">—</div>
+                <div class="reality-out-of">out of 5.0</div>
+                <span class="reality-badge reality-amber reality-badge-inline" id="reality-tier-pill" style="margin-top: 8px;">No Ratings Yet</span>
+                <div class="reality-review-sub" id="reality-review-count-label">Be the first tenant to rate</div>
+              </div>
+
+              <div class="reality-bars-list" id="reality-bars-list">
+                <!-- Populated dynamically by property-details.js -->
+              </div>
+            </div>
+          </div>
+
           <!-- Bangladesh Living & Utilities Scorecard -->
           <div class="details-card">
             <h3>Bangladesh Living & Utility Scorecard</h3>
@@ -167,13 +194,13 @@
               <p style="font-size: 0.85rem; color: var(--color-text-muted); margin-bottom: 16px;">Help future renters understand true living conditions and landlord responsiveness.</p>
 
               <form id="submit-review-form">
-                <div class="form-grid-2" style="margin-bottom: 14px;">
+                <div class="form-grid-2" style="margin-bottom: 16px;">
                   <div class="form-group">
                     <label for="review-user-name">Your Full Name *</label>
                     <input type="text" id="review-user-name" value="Rahimul Islam" required placeholder="Enter your name" />
                   </div>
                   <div class="form-group">
-                    <label>Your Overall Rating (1 - 5 Stars) *</label>
+                    <label>Overall Impression *</label>
                     <div class="star-rating-selector" id="star-selector">
                       <span class="star-btn active" data-val="1">★</span>
                       <span class="star-btn active" data-val="2">★</span>
@@ -183,6 +210,79 @@
                       <span class="rating-label-hint" id="rating-label-hint">5 - Excellent</span>
                     </div>
                     <input type="hidden" id="selected-rating-val" value="5" />
+                  </div>
+                </div>
+
+                <!-- 5 Living-Condition Reality Score Category Ratings -->
+                <div class="reality-form-categories">
+                  <div class="reality-form-cat-title">
+                    🛡️ Rate Real Living Conditions (1–5 Stars Each) *
+                  </div>
+                  <div class="reality-cat-grid">
+                    <div class="reality-cat-row" data-cat="gas">
+                      <span class="cat-name">🔥 Gas Supply</span>
+                      <div class="cat-stars" data-target="cat-gas-val">
+                        <span class="cat-star active" data-val="1">★</span>
+                        <span class="cat-star active" data-val="2">★</span>
+                        <span class="cat-star active" data-val="3">★</span>
+                        <span class="cat-star active" data-val="4">★</span>
+                        <span class="cat-star" data-val="5">★</span>
+                      </div>
+                      <span class="cat-val-badge" id="cat-gas-label">4/5</span>
+                      <input type="hidden" id="cat-gas-val" value="4" />
+                    </div>
+
+                    <div class="reality-cat-row" data-cat="water">
+                      <span class="cat-name">💧 Water Supply</span>
+                      <div class="cat-stars" data-target="cat-water-val">
+                        <span class="cat-star active" data-val="1">★</span>
+                        <span class="cat-star active" data-val="2">★</span>
+                        <span class="cat-star active" data-val="3">★</span>
+                        <span class="cat-star active" data-val="4">★</span>
+                        <span class="cat-star active" data-val="5">★</span>
+                      </div>
+                      <span class="cat-val-badge" id="cat-water-label">5/5</span>
+                      <input type="hidden" id="cat-water-val" value="5" />
+                    </div>
+
+                    <div class="reality-cat-row" data-cat="electricity">
+                      <span class="cat-name">⚡ Electricity (Load-shedding)</span>
+                      <div class="cat-stars" data-target="cat-electricity-val">
+                        <span class="cat-star active" data-val="1">★</span>
+                        <span class="cat-star active" data-val="2">★</span>
+                        <span class="cat-star active" data-val="3">★</span>
+                        <span class="cat-star active" data-val="4">★</span>
+                        <span class="cat-star" data-val="5">★</span>
+                      </div>
+                      <span class="cat-val-badge" id="cat-electricity-label">4/5</span>
+                      <input type="hidden" id="cat-electricity-val" value="4" />
+                    </div>
+
+                    <div class="reality-cat-row" data-cat="security">
+                      <span class="cat-name">🔒 Security</span>
+                      <div class="cat-stars" data-target="cat-security-val">
+                        <span class="cat-star active" data-val="1">★</span>
+                        <span class="cat-star active" data-val="2">★</span>
+                        <span class="cat-star active" data-val="3">★</span>
+                        <span class="cat-star active" data-val="4">★</span>
+                        <span class="cat-star active" data-val="5">★</span>
+                      </div>
+                      <span class="cat-val-badge" id="cat-security-label">5/5</span>
+                      <input type="hidden" id="cat-security-val" value="5" />
+                    </div>
+
+                    <div class="reality-cat-row" data-cat="landlord">
+                      <span class="cat-name">🤝 Landlord Behavior</span>
+                      <div class="cat-stars" data-target="cat-landlord-val">
+                        <span class="cat-star active" data-val="1">★</span>
+                        <span class="cat-star active" data-val="2">★</span>
+                        <span class="cat-star active" data-val="3">★</span>
+                        <span class="cat-star active" data-val="4">★</span>
+                        <span class="cat-star active" data-val="5">★</span>
+                      </div>
+                      <span class="cat-val-badge" id="cat-landlord-label">5/5</span>
+                      <input type="hidden" id="cat-landlord-val" value="5" />
+                    </div>
                   </div>
                 </div>
 

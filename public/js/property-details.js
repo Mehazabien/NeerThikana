@@ -58,12 +58,21 @@ document.addEventListener('DOMContentLoaded', async () => {
     // Populate Badges
     const badgeContainer = document.getElementById('detail-badges');
     if (badgeContainer) {
+      const rBadge = p.reality_score !== null && p.reality_score !== undefined
+        ? (() => {
+            const s = Number(p.reality_score);
+            const tier = s >= 4.0 ? 'reality-green' : (s >= 3.0 ? 'reality-amber' : 'reality-red');
+            return `<span class="reality-badge ${tier} reality-badge-inline">🛡️ Reality ${s.toFixed(1)}/5</span>`;
+          })()
+        : '';
+
       badgeContainer.innerHTML = `
         <span class="badge-status status-available">${formatCategory(p.category)}</span>
         <span class="badge-status" style="background:var(--color-secondary-subtle); color:var(--color-primary); border:1px solid var(--color-secondary-border);">📍 ${p.thana}, ${p.district || 'Dhaka'}</span>
         ${p.gas_type === 'titas_line' 
           ? '<span class="badge-status" style="background:var(--color-success-bg); color:var(--color-success); border:1px solid var(--color-success-border);">Titas Line Gas</span>' 
           : '<span class="badge-status" style="background:var(--color-accent-subtle); color:var(--color-accent-dark); border:1px solid var(--color-accent-border);">LPG Cylinder</span>'}
+        ${rBadge}
       `;
     }
 
@@ -160,6 +169,75 @@ document.addEventListener('DOMContentLoaded', async () => {
   }
 });
 
+// Render the "Reality Check — What living here is really like" section
+function renderRealityCheckSection(realityScore, breakdown, totalReviews) {
+  const numEl = document.getElementById('reality-overall-num');
+  const tierEl = document.getElementById('reality-tier-pill');
+  const countEl = document.getElementById('reality-review-count-label');
+  const barsList = document.getElementById('reality-bars-list');
+
+  const categories = [
+    { key: 'gas', label: '🔥 Gas Supply', desc: 'Stove pressure & consistency' },
+    { key: 'water', label: '💧 Water Supply', desc: 'WASA clarity & availability' },
+    { key: 'electricity', label: '⚡ Electricity', desc: 'Load-shedding & backup' },
+    { key: 'security', label: '🔒 Security', desc: 'Gate watch, lighting & safety' },
+    { key: 'landlord', label: '🤝 Landlord Behavior', desc: 'Cooperation & bill honesty' }
+  ];
+
+  if (realityScore === null || realityScore === undefined || !breakdown || totalReviews === 0) {
+    if (numEl) numEl.textContent = '—';
+    if (tierEl) {
+      tierEl.className = 'reality-badge reality-amber reality-badge-inline';
+      tierEl.textContent = 'Not Rated Yet';
+    }
+    if (countEl) countEl.textContent = 'Be the first tenant to rate real conditions';
+    if (barsList) {
+      barsList.innerHTML = categories.map(cat => `
+        <div class="reality-bar-item">
+          <div class="reality-bar-meta">
+            <span class="reality-bar-name">${cat.label}</span>
+            <span class="reality-bar-val">No data</span>
+          </div>
+          <div class="reality-bar-track"><div class="reality-bar-fill" style="width: 0%;"></div></div>
+        </div>
+      `).join('');
+    }
+    return;
+  }
+
+  const score = Number(realityScore);
+  const tierClass = score >= 4.0 ? 'reality-green' : (score >= 3.0 ? 'reality-amber' : 'reality-red');
+  const tierLabel = score >= 4.0 ? 'Verified Great Living' : (score >= 3.0 ? 'Mixed Living Reality' : 'Real Issues Reported');
+
+  if (numEl) numEl.textContent = score.toFixed(1);
+  if (tierEl) {
+    tierEl.className = `reality-badge ${tierClass} reality-badge-inline`;
+    tierEl.textContent = `🛡️ ${tierLabel}`;
+  }
+  if (countEl) {
+    countEl.textContent = `Based on ${totalReviews} verified tenant ${totalReviews === 1 ? 'review' : 'reviews'}`;
+  }
+
+  if (barsList) {
+    barsList.innerHTML = categories.map(cat => {
+      const val = Number(breakdown[cat.key] || 0);
+      const pct = Math.min(100, Math.round((val / 5) * 100));
+      const barTier = val >= 4.0 ? 'fill-green' : (val >= 3.0 ? 'fill-amber' : 'fill-red');
+      return `
+        <div class="reality-bar-item">
+          <div class="reality-bar-meta">
+            <span class="reality-bar-name">${cat.label} <small>${cat.desc}</small></span>
+            <span class="reality-bar-val">${val.toFixed(1)} / 5</span>
+          </div>
+          <div class="reality-bar-track">
+            <div class="reality-bar-fill ${barTier}" style="width: ${pct}%;"></div>
+          </div>
+        </div>
+      `;
+    }).join('');
+  }
+}
+
 // Load and render reviews for this property
 async function loadPropertyReviews(propId) {
   try {
@@ -168,7 +246,17 @@ async function loadPropertyReviews(propId) {
 
     if (!json.success || !json.data) return;
 
-    const { average_rating, total_reviews, rating_breakdown, reviews } = json.data;
+    const {
+      average_rating,
+      total_reviews,
+      rating_breakdown,
+      reality_score,
+      reality_breakdown,
+      reviews
+    } = json.data;
+
+    // Update Reality Check Section
+    renderRealityCheckSection(reality_score, reality_breakdown, total_reviews);
 
     // Title rating pill
     const titleRatingVal = document.getElementById('title-rating-val');
@@ -238,6 +326,12 @@ async function loadPropertyReviews(propId) {
 
         const card = document.createElement('div');
         card.className = 'review-item-card';
+        const gVal = r.gas_rating || r.rating;
+        const wVal = r.water_rating || r.rating;
+        const eVal = r.electricity_rating || r.rating;
+        const sVal = r.security_rating || r.rating;
+        const lVal = r.landlord_rating || r.rating;
+
         card.innerHTML = `
           <div class="review-top">
             <div>
@@ -246,7 +340,14 @@ async function loadPropertyReviews(propId) {
             </div>
             <span class="review-date">${dateStr}</span>
           </div>
-          <div class="review-stars">${stars} (${r.rating}/5)</div>
+          <div class="review-stars">${stars} (${r.rating}/5 Overall)</div>
+          <div class="review-cat-chips">
+            <span>🔥 Gas ${gVal}/5</span>
+            <span>💧 Water ${wVal}/5</span>
+            <span>⚡ Elec ${eVal}/5</span>
+            <span>🔒 Security ${sVal}/5</span>
+            <span>🤝 Landlord ${lVal}/5</span>
+          </div>
           <div class="review-content">${r.review_text}</div>
         `;
         listContainer.appendChild(card);
@@ -290,6 +391,27 @@ function setupReviewForm(propId) {
     });
   });
 
+  // Interactive 5 category star selectors
+  const catStarGroups = document.querySelectorAll('.cat-stars');
+  catStarGroups.forEach(group => {
+    const targetId = group.getAttribute('data-target');
+    const hiddenInput = document.getElementById(targetId);
+    const labelEl = group.parentElement.querySelector('.cat-val-badge');
+    const stars = group.querySelectorAll('.cat-star');
+
+    stars.forEach(st => {
+      st.addEventListener('click', () => {
+        const val = parseInt(st.getAttribute('data-val'), 10);
+        if (hiddenInput) hiddenInput.value = val;
+        if (labelEl) labelEl.textContent = `${val}/5`;
+        stars.forEach(s => {
+          const sVal = parseInt(s.getAttribute('data-val'), 10);
+          s.classList.toggle('active', sVal <= val);
+        });
+      });
+    });
+  });
+
   if (form) {
     form.addEventListener('submit', async (e) => {
       e.preventDefault();
@@ -297,6 +419,12 @@ function setupReviewForm(propId) {
       const userName = document.getElementById('review-user-name').value.trim();
       const rating = parseInt(ratingInput.value, 10);
       const text = document.getElementById('review-text-input').value.trim();
+
+      const gasRating = parseInt(document.getElementById('cat-gas-val')?.value || rating, 10);
+      const waterRating = parseInt(document.getElementById('cat-water-val')?.value || rating, 10);
+      const elecRating = parseInt(document.getElementById('cat-electricity-val')?.value || rating, 10);
+      const secRating = parseInt(document.getElementById('cat-security-val')?.value || rating, 10);
+      const landlordRating = parseInt(document.getElementById('cat-landlord-val')?.value || rating, 10);
 
       if (!text) {
         alert('Please write your review feedback.');
@@ -315,15 +443,20 @@ function setupReviewForm(propId) {
             property_id: propId,
             user_name: userName,
             rating: rating,
+            gas_rating: gasRating,
+            water_rating: waterRating,
+            electricity_rating: elecRating,
+            security_rating: secRating,
+            landlord_rating: landlordRating,
             review_text: text
           })
         });
 
         const json = await res.json();
         if (json.success) {
-          alert('✅ Review Published!\n\nThank you for helping other renters in Bangladesh.');
+          alert(`✅ Review Published!\n\nUpdated Reality Score: ${json.reality_score}/5. Thank you for helping renters across Bangladesh.`);
           document.getElementById('review-text-input').value = '';
-          // Reload reviews
+          // Reload reviews and Reality Check section immediately
           loadPropertyReviews(propId);
         } else {
           alert('Error: ' + (json.message || 'Failed to submit review'));

@@ -217,11 +217,22 @@
             </select>
           </div>
 
+          <!-- Reality Score Filter -->
+          <div class="filter-group">
+            <label for="filter-reality">🛡️ Reality Score (Verified Living)</label>
+            <select id="filter-reality">
+              <option value="all">All Reality Scores</option>
+              <option value="4">Reality Score 4.0+ (Green)</option>
+              <option value="3">Reality Score 3.0+</option>
+            </select>
+          </div>
+
           <!-- Sort Order -->
           <div class="filter-group">
             <label for="filter-sort">Sort Order</label>
             <select id="filter-sort">
               <option value="newest">Newest First</option>
+              <option value="reality_desc">Highest Reality Score</option>
               <option value="cost_asc">Total Cost: Low to High</option>
               <option value="cost_desc">Total Cost: High to Low</option>
             </select>

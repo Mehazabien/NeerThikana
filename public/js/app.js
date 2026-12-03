@@ -8,6 +8,15 @@ function formatBDT(amount) {
   return '৳' + Math.round(Number(amount || 0)).toLocaleString('en-IN');
 }
 
+// Helper: Render Reality Score Badge (Green 4.0+, Amber 3.0-3.9, Red <3.0)
+function renderRealityBadge(score, isOverlay = true) {
+  if (score === null || score === undefined || isNaN(Number(score))) return '';
+  const num = Number(score);
+  const tier = num >= 4.0 ? 'reality-green' : (num >= 3.0 ? 'reality-amber' : 'reality-red');
+  const posClass = isOverlay ? 'reality-badge-overlay' : 'reality-badge-inline';
+  return `<span class="reality-badge ${tier} ${posClass}" title="Verified Tenant Living-Condition Score: ${num.toFixed(1)}/5">🛡️ Reality ${num.toFixed(1)}/5</span>`;
+}
+
 // Category Human Formatter
 function formatCategory(cat) {
   switch (cat) {
@@ -123,6 +132,7 @@ document.addEventListener('DOMContentLoaded', () => {
         <div class="card-image-wrap">
           <img src="${item.cover_image}" alt="${item.title}" class="card-image" loading="lazy" onerror="this.onerror=null;this.src='https://images.unsplash.com/photo-1560518883-ce09059eeffa?auto=format&fit=crop&w=800&q=80';" />
           <span class="card-badge ${isBachelor ? 'badge-bachelor' : ''}">${formatCategory(item.category)}</span>
+          ${renderRealityBadge(item.reality_score, true)}
           <span class="area-tag">📍 ${districtTag}</span>
         </div>
 

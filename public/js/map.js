@@ -45,6 +45,13 @@ document.addEventListener('DOMContentLoaded', async () => {
     return '৳' + Math.round(Number(amount || 0)).toLocaleString('en-IN');
   }
 
+  function renderRealityBadge(score) {
+    if (score === null || score === undefined || isNaN(Number(score))) return '';
+    const num = Number(score);
+    const tier = num >= 4.0 ? 'reality-green' : (num >= 3.0 ? 'reality-amber' : 'reality-red');
+    return `<span class="reality-badge ${tier} reality-badge-inline">🛡️ Reality ${num.toFixed(1)}/5</span>`;
+  }
+
   // Initialize Leaflet Map
   function initMap() {
     currentMap = L.map('leaflet-map').setView([23.6850, 90.3563], 7);
@@ -158,10 +165,11 @@ document.addEventListener('DOMContentLoaded', async () => {
 
       const marker = L.marker([p.latitude, p.longitude], { icon: pinIcon }).addTo(currentMap);
 
-      // Popup Content (Feature 1 requirement: Shows name, district, total monthly cost)
+      // Popup Content (Feature 1 requirement: Shows name, district, total monthly cost + Reality Score badge)
       const popupHTML = `
         <img src="${p.cover_image}" alt="${p.title}" class="popup-img" onerror="this.onerror=null;this.src='https://images.unsplash.com/photo-1560518883-ce09059eeffa?auto=format&fit=crop&w=800&q=80';" />
         <div class="popup-body">
+          ${p.reality_score !== null && p.reality_score !== undefined ? `<div style="margin-bottom:6px;">${renderRealityBadge(p.reality_score)}</div>` : ''}
           <h3 class="popup-title">${p.title}</h3>
           <div class="popup-loc">📍 ${p.thana}, ${p.district} • ${p.bedrooms} Beds</div>
           <div class="popup-cost-box">
@@ -193,6 +201,7 @@ document.addEventListener('DOMContentLoaded', async () => {
           <div>
             <div class="map-prop-title">${p.title}</div>
             <div class="map-prop-loc">📍 ${p.thana}, ${p.district}</div>
+            ${p.reality_score !== null && p.reality_score !== undefined ? `<div style="margin-bottom:6px;">${renderRealityBadge(p.reality_score)}</div>` : ''}
           </div>
           <div style="display: flex; justify-content: space-between; align-items: center; margin-top: 6px;">
             <div class="map-prop-cost-box">${formatBDT(p.total_monthly_cost)}/mo</div>

@@ -7,6 +7,14 @@ function formatBDT(amount) {
   return '৳' + Math.round(Number(amount || 0)).toLocaleString('en-IN');
 }
 
+function renderRealityBadge(score, isOverlay = true) {
+  if (score === null || score === undefined || isNaN(Number(score))) return '';
+  const num = Number(score);
+  const tier = num >= 4.0 ? 'reality-green' : (num >= 3.0 ? 'reality-amber' : 'reality-red');
+  const posClass = isOverlay ? 'reality-badge-overlay' : 'reality-badge-inline';
+  return `<span class="reality-badge ${tier} ${posClass}" title="Verified Tenant Living-Condition Score: ${num.toFixed(1)}/5">🛡️ Reality ${num.toFixed(1)}/5</span>`;
+}
+
 function formatCategory(cat) {
   switch (cat) {
     case 'family': return 'Family Flat';
@@ -28,6 +36,7 @@ document.addEventListener('DOMContentLoaded', () => {
   const bedroomsSelect = document.getElementById('filter-bedrooms');
   const gasSelect = document.getElementById('filter-gas');
   const liftSelect = document.getElementById('filter-lift');
+  const realitySelect = document.getElementById('filter-reality');
   const sortSelect = document.getElementById('filter-sort');
   const resetBtn = document.getElementById('sidebar-reset-btn');
 
@@ -35,6 +44,8 @@ document.addEventListener('DOMContentLoaded', () => {
   const urlParams = new URLSearchParams(window.location.search);
   if (urlParams.get('thana') && thanaSelect) thanaSelect.value = urlParams.get('thana');
   if (urlParams.get('category') && categorySelect) categorySelect.value = urlParams.get('category');
+  if (urlParams.get('reality_min') && realitySelect) realitySelect.value = urlParams.get('reality_min');
+  if (urlParams.get('sort') && sortSelect) sortSelect.value = urlParams.get('sort');
   if (urlParams.get('max_cost') && slider) {
     slider.value = urlParams.get('max_cost');
     if (sliderDisplay) sliderDisplay.textContent = formatBDT(slider.value) + ' / mo';
@@ -66,6 +77,7 @@ document.addEventListener('DOMContentLoaded', () => {
     if (bedroomsSelect && bedroomsSelect.value !== 'all') params.append('bedrooms', bedroomsSelect.value);
     if (gasSelect && gasSelect.value !== 'all') params.append('gas_type', gasSelect.value);
     if (liftSelect && liftSelect.value !== 'all') params.append('has_lift', liftSelect.value);
+    if (realitySelect && realitySelect.value !== 'all') params.append('reality_min', realitySelect.value);
     if (sortSelect) params.append('sort', sortSelect.value);
 
     // Feature 2: Max Total Cost Filter
@@ -124,6 +136,7 @@ document.addEventListener('DOMContentLoaded', () => {
         <div class="card-image-wrap">
           <img src="${item.cover_image}" alt="${item.title}" class="card-image" loading="lazy" onerror="this.onerror=null;this.src='https://images.unsplash.com/photo-1560518883-ce09059eeffa?auto=format&fit=crop&w=800&q=80';" />
           <span class="card-badge ${isBachelor ? 'badge-bachelor' : ''}">${formatCategory(item.category)}</span>
+          ${renderRealityBadge(item.reality_score, true)}
           <span class="area-tag">📍 ${districtTag}</span>
         </div>
 
@@ -184,7 +197,7 @@ document.addEventListener('DOMContentLoaded', () => {
   }
 
   // Reactive selects
-  [thanaSelect, categorySelect, bedroomsSelect, gasSelect, liftSelect, sortSelect].forEach(elem => {
+  [thanaSelect, categorySelect, bedroomsSelect, gasSelect, liftSelect, realitySelect, sortSelect].forEach(elem => {
     if (elem) elem.addEventListener('change', fetchAndRender);
   });
 

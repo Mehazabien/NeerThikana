@@ -5,8 +5,9 @@
 const express = require('express');
 const router = express.Router();
 const db = require('../config/db');
+const { getAllRealityStatsMap, getPropertyRealityStats } = require('../utils/realityScore');
 
-// GET /api/properties - Filter & Search with Total Monthly Cost (Nationwide)
+// GET /api/properties - Filter & Search with Total Monthly Cost & Reality Score (Nationwide)
 router.get('/', async (req, res) => {
   try {
     const {
@@ -20,6 +21,7 @@ router.get('/', async (req, res) => {
       gas_type,
       has_lift,
       bachelor_allowed,
+      reality_min,
       sort
     } = req.query;
 
@@ -39,10 +41,26 @@ router.get('/', async (req, res) => {
       WHERE p.status != 'inactive'
     `);
 
+    const realityMap = getAllRealityStatsMap();
     const locFilter = (location || district || thana || '').trim();
 
+    // Enrich properties with Reality Score stats from tenant reviews
+    const enriched = properties.map(item => {
+      const rStats = realityMap.get(Number(item.id)) || {
+        reality_score: null,
+        reality_breakdown: null,
+        review_count: 0
+      };
+      return {
+        ...item,
+        reality_score: rStats.reality_score,
+        reality_breakdown: rStats.reality_breakdown,
+        review_count: rStats.review_count
+      };
+    });
+
     // In-memory filter pipeline (ensures seamless consistency across MySQL and fallback store)
-    let filtered = properties.filter(item => {
+    let filtered = enriched.filter(item => {
       // 1. Filter by Status (Only available properties on public search by default)
       if (item.status !== 'available') return false;
 
@@ -110,6 +128,13 @@ router.get('/', async (req, res) => {
         if (Number(item.bachelor_allowed) !== bachVal) return false;
       }
 
+      // 9. Filter by Minimum Reality Score (e.g. Reality Score 4.0+)
+      if (reality_min && !isNaN(Number(reality_min))) {
+        if (item.reality_score === null || Number(item.reality_score) < Number(reality_min)) {
+          return false;
+        }
+      }
+
       return true;
     });
 
@@ -118,6 +143,13 @@ router.get('/', async (req, res) => {
       filtered.sort((a, b) => Number(a.total_monthly_cost) - Number(b.total_monthly_cost));
     } else if (sort === 'cost_desc') {
       filtered.sort((a, b) => Number(b.total_monthly_cost) - Number(a.total_monthly_cost));
+    } else if (sort === 'reality_desc') {
+      filtered.sort((a, b) => {
+        const scoreA = a.reality_score !== null ? Number(a.reality_score) : -1;
+        const scoreB = b.reality_score !== null ? Number(b.reality_score) : -1;
+        if (scoreB !== scoreA) return scoreB - scoreA;
+        return (b.review_count || 0) - (a.review_count || 0);
+      });
     } else {
       // Default: newest first
       filtered.sort((a, b) => new Date(b.created_at) - new Date(a.created_at));
@@ -170,11 +202,15 @@ router.get('/:id', async (req, res) => {
     const totalMonthlyCost = baseRent + serviceCharge + gasBill + waterBill + electricityBill;
     const totalUtilityEstimate = serviceCharge + gasBill + waterBill + electricityBill;
     const advanceAmount = baseRent * Number(property.advance_deposit_months || 2);
+    const realityStats = getPropertyRealityStats(propId);
 
     res.json({
       success: true,
       data: {
         ...property,
+        reality_score: realityStats.reality_score,
+        reality_breakdown: realityStats.reality_breakdown,
+        review_count: realityStats.review_count,
         cost_breakdown: {
           base_rent: baseRent,
           service_charge: serviceCharge,
