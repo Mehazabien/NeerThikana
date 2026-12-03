@@ -142,11 +142,9 @@ document.addEventListener('DOMContentLoaded', () => {
 
           <!-- Visual Hero of Every Card: Total Monthly Cost -->
           <div class="total-cost-box">
-            <div class="total-label-wrap">
-              <span class="total-title">Total Monthly Cost</span>
-              <span class="total-subtitle">Rent + All Utilities</span>
-            </div>
+            <span class="total-title">Total Monthly Cost</span>
             <div class="total-amount">${formatBDT(totalCost)}<span class="per-mo">/mo</span></div>
+            <span class="total-subtitle">Rent + Gas + WASA + Elec</span>
           </div>
 
           <div class="card-features">
