@@ -39,9 +39,9 @@
           <li><a href="/calculator"><span>🧮</span> Split Calc</a></li>
           <li><a href="/dmp-form"><span>👮</span> DMP Form</a></li>
           <li><a href="/pricing"><span>💎</span> Pricing</a></li>
-          <li><a href="/admin"><span>⚙️</span> Admin</a></li>
+          <li hidden><a href="/admin"><span>⚙️</span> Admin</a></li>
           <li><a href="/login" id="nav-login-btn"><span>🔑</span> Login</a></li>
-          <li><a href="/inventory" class="nav-inventory-btn"><span>📋</span> Inventory</a></li>
+          <li hidden><a href="/inventory" class="nav-inventory-btn"><span>📋</span> Inventory</a></li>
         </ul>
       </nav>
     </div>
@@ -66,12 +66,7 @@
     <!-- Role Switcher Toolbar -->
     <div class="role-switcher-bar">
       <div class="role-switcher-label">
-        <span>👤</span> <strong>Perspective View:</strong>
-      </div>
-      <div class="role-pills">
-        <button class="role-pill-btn active" id="appt-role-all" data-role="all">All Visits</button>
-        <button class="role-pill-btn" id="appt-role-landlord" data-role="landlord">Landlord (Kabir Chowdhury)</button>
-        <button class="role-pill-btn" id="appt-role-tenant" data-role="tenant">Tenant (Rahimul Islam)</button>
+        <span>🔒</span> <strong>Signed in as:</strong> <span id="appts-user-identity">Loading session...</span>
       </div>
     </div>
 
@@ -106,11 +101,11 @@
           <div class="form-grid-2" style="margin-bottom: 16px;">
             <div class="form-group">
               <label for="modal-tenant-name">Your Full Name *</label>
-              <input type="text" id="modal-tenant-name" value="Rahimul Islam" required />
+              <input type="text" id="modal-tenant-name" value="" required />
             </div>
             <div class="form-group">
               <label for="modal-tenant-phone">Contact Phone *</label>
-              <input type="tel" id="modal-tenant-phone" value="01671998877" required />
+              <input type="tel" id="modal-tenant-phone" value="" required />
             </div>
           </div>
 

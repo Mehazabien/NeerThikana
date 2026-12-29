@@ -5,13 +5,12 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>System Admin Panel - NeerThikana</title>
   <meta name="description" content="NeerThikana administrative control dashboard. Monitor listings, users, reviews, and moderate content." />
-  
-    <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,600;0,9..144,700;0,9..144,800;1,9..144,600&family=Hind+Siliguri:wght@400;500;600;700&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="css/style.css" />
   <link rel="stylesheet" href="css/admin.css" />
-  <script src="js/auth-session.js"></script>
+  <script src="js/auth-session.js" data-require-auth="true"></script>
 </head>
 <body>
 
@@ -39,9 +38,9 @@
           <li><a href="/calculator"><span>🧮</span> Split Calc</a></li>
           <li><a href="/dmp-form"><span>👮</span> DMP Form</a></li>
           <li><a href="/pricing"><span>💎</span> Pricing</a></li>
-          <li><a href="/admin" class="active"><span>⚙️</span> Admin</a></li>
+          <li hidden><a href="/admin" class="active"><span>⚙️</span> Admin</a></li>
           <li><a href="/login" id="nav-login-btn"><span>🔑</span> Login</a></li>
-          <li><a href="/inventory" class="nav-inventory-btn"><span>📋</span> Inventory</a></li>
+          <li hidden><a href="/inventory" class="nav-inventory-btn"><span>📋</span> Inventory</a></li>
         </ul>
       </nav>
     </div>
@@ -49,7 +48,7 @@
 
   <!-- Admin Main Dashboard -->
   <main class="container" style="padding: 36px 20px 80px 20px;">
-    
+
     <!-- Admin Header Banner -->
     <div class="admin-header-bar">
       <div>
@@ -57,7 +56,7 @@
           <span style="background: var(--color-secondary-subtle); color: var(--color-primary); border: 1px solid var(--color-secondary-border); font-size: 0.75rem; font-weight: 700; padding: 4px 12px; border-radius: 999px; text-transform: uppercase;">
             Admin Portal
           </span>
-          <span style="font-size: 0.85rem; color: var(--color-text-muted);">Signed in as <strong>Super Admin</strong></span>
+          <span style="font-size: 0.85rem; color: var(--color-text-muted);">Signed in as <strong id="admin-identity-name">Verifying session...</strong></span>
         </div>
         <h1 class="section-title" style="font-size: 2rem; margin: 10px 0 0 0;">
           System Overview &amp; Content Moderation
@@ -68,52 +67,52 @@
       </div>
     </div>
 
-    <!-- 5 KPI Stat Cards (Requirement 3: See total homes, total users, etc.) -->
+    <!-- 5 KPI Stat Cards -->
     <div class="admin-kpi-grid">
       <div class="admin-kpi-card">
         <div class="admin-kpi-icon">🏠</div>
-        <div class="admin-kpi-val" id="kpi-total-homes">107</div>
+        <div class="admin-kpi-val" id="kpi-total-homes">—</div>
         <div class="admin-kpi-label">Total Homes Listed</div>
       </div>
 
       <div class="admin-kpi-card">
         <div class="admin-kpi-icon">👥</div>
-        <div class="admin-kpi-val" id="kpi-total-users">5</div>
+        <div class="admin-kpi-val" id="kpi-total-users">—</div>
         <div class="admin-kpi-label">Total Registered Users</div>
       </div>
 
       <div class="admin-kpi-card">
         <div class="admin-kpi-icon">⭐</div>
-        <div class="admin-kpi-val" id="kpi-total-reviews">7</div>
+        <div class="admin-kpi-val" id="kpi-total-reviews">—</div>
         <div class="admin-kpi-label">Tenant Reviews</div>
       </div>
 
       <div class="admin-kpi-card">
         <div class="admin-kpi-icon">📍</div>
-        <div class="admin-kpi-val" id="kpi-districts">64</div>
+        <div class="admin-kpi-val" id="kpi-districts">—</div>
         <div class="admin-kpi-label">Districts Active</div>
       </div>
 
       <div class="admin-kpi-card">
         <div class="admin-kpi-icon">💰</div>
-        <div class="admin-kpi-val" id="kpi-rent-volume">৳2.8M</div>
+        <div class="admin-kpi-val" id="kpi-rent-volume">—</div>
         <div class="admin-kpi-label">Monthly Rent Volume</div>
       </div>
     </div>
 
-    <!-- Section 1: Listings Management & Moderation (Requirement 3: See all listings, delete any bad listing) -->
+    <!-- Section 1: Listings Management & Moderation -->
     <div class="admin-section-card">
       <div class="admin-section-header">
         <div>
           <h2 style="font-size: 1.35rem; font-weight: 850; color: var(--color-primary); margin: 0 0 4px 0;">
-            All Rental Listings & Moderation
+            All Rental Listings &amp; Moderation
           </h2>
           <p style="font-size: 0.85rem; color: var(--color-text-muted); margin: 0;">
             Review any listing across Bangladesh and delete bad, fraudulent, or outdated properties immediately.
           </p>
         </div>
         <span id="admin-listings-count" style="font-weight: 800; color: var(--color-primary); font-size: 0.95rem;">
-          Showing 107 listings
+          Loading...
         </span>
       </div>
 
@@ -163,7 +162,7 @@
             <tr>
               <th style="width: 50px;">ID</th>
               <th style="width: 70px;">Photo</th>
-              <th>Property Title & Location</th>
+              <th>Property Title &amp; Location</th>
               <th>Category</th>
               <th>Total Cost (Rent+Bills)</th>
               <th>Landlord</th>
@@ -183,7 +182,7 @@
       </div>
     </div>
 
-    <!-- Section 2: Platform Users Directory (Requirement 3: See total users) -->
+    <!-- Section 2: Platform Users Directory -->
     <div class="admin-section-card">
       <div class="admin-section-header">
         <div>

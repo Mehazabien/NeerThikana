@@ -1,23 +1,15 @@
 /**
- * NeerThikana - Rent & Utility Split Calculator Script
- * Implements Feature 6: Flatshare / Bachelor Mess Expense Splitter
+ * NeerThikana - Rent & Utility Split Calculator Script (XSS-safe)
  */
-
 document.addEventListener('DOMContentLoaded', () => {
-  // Preset definitions
+  const esc = (v) => window.NeerSafe ? window.NeerSafe.escapeHtml(v) : String(v || '');
+
   const presets = {
     '3bed': {
       title: 'Bashundhara R/A Bachelor Mess',
       month: 'November 2026',
       baseRent: 24000,
-      bills: {
-        gas: 1400,
-        water: 1200,
-        elec: 2200,
-        wifi: 1500,
-        maid: 3500,
-        waste: 600
-      },
+      bills: { gas: 1400, water: 1200, elec: 2200, wifi: 1500, maid: 3500, waste: 600 },
       roommates: [
         { name: 'Rahimul Islam (Master Bed)', rent: 9000 },
         { name: 'Tanvir Ahmed (Bed 2 Attached)', rent: 8000 },
@@ -28,14 +20,7 @@ document.addEventListener('DOMContentLoaded', () => {
       title: 'Dhanmondi Shared Flat',
       month: 'November 2026',
       baseRent: 18000,
-      bills: {
-        gas: 1080,
-        water: 1000,
-        elec: 1800,
-        wifi: 1200,
-        maid: 2500,
-        waste: 500
-      },
+      bills: { gas: 1080, water: 1000, elec: 1800, wifi: 1200, maid: 2500, waste: 500 },
       roommates: [
         { name: 'Fahim Hasan (Master Bed)', rent: 10000 },
         { name: 'Arifur Rahman (Bed 2)', rent: 8000 }
@@ -45,14 +30,7 @@ document.addEventListener('DOMContentLoaded', () => {
       title: 'Rajshahi University Student Mess',
       month: 'November 2026',
       baseRent: 16000,
-      bills: {
-        gas: 1400,
-        water: 800,
-        elec: 1200,
-        wifi: 1000,
-        maid: 2000,
-        waste: 400
-      },
+      bills: { gas: 1400, water: 800, elec: 1200, wifi: 1000, maid: 2000, waste: 400 },
       roommates: [
         { name: 'Sabbir Hossain (Seat 1)', rent: 4000 },
         { name: 'Mehedi Hasan (Seat 2)', rent: 4000 },
@@ -62,10 +40,8 @@ document.addEventListener('DOMContentLoaded', () => {
     }
   };
 
-  // State
   let currentRoommates = [...presets['3bed'].roommates];
 
-  // DOM Elements
   const titleInput = document.getElementById('calc-title');
   const monthInput = document.getElementById('calc-month');
   const baseRentInput = document.getElementById('calc-base-rent');
@@ -75,7 +51,7 @@ document.addEventListener('DOMContentLoaded', () => {
   const billWifi = document.getElementById('bill-wifi');
   const billMaid = document.getElementById('bill-maid');
   const billWaste = document.getElementById('bill-waste');
-  
+
   const roommatesContainer = document.getElementById('roommates-container');
   const addRoommateBtn = document.getElementById('add-roommate-btn');
   const allocatedRentSumEl = document.getElementById('allocated-rent-sum');
@@ -88,7 +64,6 @@ document.addEventListener('DOMContentLoaded', () => {
   const clipboardPreview = document.getElementById('clipboard-preview');
   const copySummaryBtn = document.getElementById('copy-summary-btn');
 
-  // Preset buttons
   const preset3bed = document.getElementById('preset-3bed');
   const preset2bed = document.getElementById('preset-2bed');
   const preset4bed = document.getElementById('preset-4bed');
@@ -100,10 +75,7 @@ document.addEventListener('DOMContentLoaded', () => {
   function loadPreset(presetKey) {
     const data = presets[presetKey];
     if (!data) return;
-
-    [preset3bed, preset2bed, preset4bed].forEach(b => {
-      if (b) b.classList.remove('active');
-    });
+    [preset3bed, preset2bed, preset4bed].forEach(b => { if (b) b.classList.remove('active'); });
     if (presetKey === '3bed' && preset3bed) preset3bed.classList.add('active');
     if (presetKey === '2bed' && preset2bed) preset2bed.classList.add('active');
     if (presetKey === '4bed' && preset4bed) preset4bed.classList.add('active');
@@ -111,38 +83,34 @@ document.addEventListener('DOMContentLoaded', () => {
     titleInput.value = data.title;
     monthInput.value = data.month;
     baseRentInput.value = data.baseRent;
-
     billGas.value = data.bills.gas;
     billWater.value = data.bills.water;
     billElec.value = data.bills.elec;
     billWifi.value = data.bills.wifi;
     billMaid.value = data.bills.maid;
     billWaste.value = data.bills.waste;
-
     currentRoommates = JSON.parse(JSON.stringify(data.roommates));
     renderRoommateRows();
     calculateAndRender();
   }
 
-  // Preset event listeners
   if (preset3bed) preset3bed.addEventListener('click', () => loadPreset('3bed'));
   if (preset2bed) preset2bed.addEventListener('click', () => loadPreset('2bed'));
   if (preset4bed) preset4bed.addEventListener('click', () => loadPreset('4bed'));
 
-  // Render input rows for roommates
   function renderRoommateRows() {
-    roommatesContainer.innerHTML = '';
+    roommatesContainer.textContent = '';
     currentRoommates.forEach((m, idx) => {
       const row = document.createElement('div');
       row.className = 'roommate-row';
       row.innerHTML = `
         <div class="form-group" style="margin-bottom: 0;">
           <label style="font-size: 0.78rem; margin-bottom: 2px;">Name / Bed Position</label>
-          <input type="text" class="roommate-name" data-idx="${idx}" value="${m.name}" placeholder="e.g. Shakil (Bed 2)" />
+          <input type="text" class="roommate-name" data-idx="${idx}" placeholder="e.g. Shakil (Bed 2)" />
         </div>
         <div class="form-group" style="margin-bottom: 0;">
           <label style="font-size: 0.78rem; margin-bottom: 2px;">Room Rent (৳)</label>
-          <input type="number" class="roommate-rent" data-idx="${idx}" value="${m.rent}" min="0" step="100" />
+          <input type="number" class="roommate-rent" data-idx="${idx}" min="0" step="100" />
         </div>
         <div>
           <label style="font-size: 0.78rem; margin-bottom: 2px; visibility: hidden;">Del</label>
@@ -150,21 +118,20 @@ document.addEventListener('DOMContentLoaded', () => {
         </div>
       `;
 
-      // Input changes
       const nameInput = row.querySelector('.roommate-name');
       const rentInput = row.querySelector('.roommate-rent');
       const delBtn = row.querySelector('.btn-remove-row');
+      nameInput.value = m.name || '';
+      rentInput.value = m.rent || 0;
 
       nameInput.addEventListener('input', (e) => {
         currentRoommates[idx].name = e.target.value;
         calculateAndRender();
       });
-
       rentInput.addEventListener('input', (e) => {
         currentRoommates[idx].rent = parseFloat(e.target.value) || 0;
         calculateAndRender();
       });
-
       delBtn.addEventListener('click', () => {
         if (currentRoommates.length <= 1) {
           alert('You must have at least 1 person in the calculation.');
@@ -179,34 +146,21 @@ document.addEventListener('DOMContentLoaded', () => {
     });
   }
 
-  // Add Roommate
   if (addRoommateBtn) {
     addRoommateBtn.addEventListener('click', () => {
       const newIdx = currentRoommates.length + 1;
       const baseRent = parseFloat(baseRentInput.value) || 0;
       const avgRent = Math.round(baseRent / (currentRoommates.length + 1));
-      currentRoommates.push({
-        name: `Flatmate ${newIdx}`,
-        rent: avgRent
-      });
+      currentRoommates.push({ name: `Flatmate ${newIdx}`, rent: avgRent });
       renderRoommateRows();
       calculateAndRender();
     });
   }
 
-  // Live recalculate on any bill or rent change
-  [
-    titleInput, monthInput, baseRentInput,
-    billGas, billWater, billElec, billWifi, billMaid, billWaste
-  ].forEach(input => {
-    if (input) {
-      input.addEventListener('input', () => {
-        calculateAndRender();
-      });
-    }
+  [titleInput, monthInput, baseRentInput, billGas, billWater, billElec, billWifi, billMaid, billWaste].forEach(input => {
+    if (input) input.addEventListener('input', calculateAndRender);
   });
 
-  // Calculate & update DOM
   function calculateAndRender() {
     const title = titleInput.value.trim() || 'Flatshare Calculation';
     const month = monthInput.value.trim() || 'Current Month';
@@ -221,11 +175,9 @@ document.addEventListener('DOMContentLoaded', () => {
 
     const totalBills = gas + water + elec + wifi + maid + waste;
     const totalExpense = baseRent + totalBills;
-
     const numMembers = currentRoommates.length || 1;
     const perPersonUtility = Math.round(totalBills / numMembers);
 
-    // Sum allocated rent
     const sumAllocated = currentRoommates.reduce((acc, m) => acc + (parseFloat(m.rent) || 0), 0);
     const rentDiff = baseRent - sumAllocated;
 
@@ -240,17 +192,14 @@ document.addEventListener('DOMContentLoaded', () => {
       allocatedRentSumEl.style.color = '#dc2626';
     }
 
-    // Top Totals
     resTotalExpense.textContent = formatBDT(totalExpense);
     resTotalRent.textContent = formatBDT(baseRent);
     resTotalBills.textContent = formatBDT(totalBills);
     resPerPersonBill.textContent = `${formatBDT(perPersonUtility)} / person (${numMembers} total)`;
 
-    // Member Results Cards
-    memberResultsList.innerHTML = '';
+    memberResultsList.textContent = '';
     const breakdown = currentRoommates.map((m, idx) => {
       const roomRent = parseFloat(m.rent) || 0;
-      // Last person takes remainder to avoid rounding mismatch
       const myUtility = idx === numMembers - 1
         ? totalBills - (perPersonUtility * (numMembers - 1))
         : perPersonUtility;
@@ -260,26 +209,16 @@ document.addEventListener('DOMContentLoaded', () => {
       card.className = 'member-result-card';
       card.innerHTML = `
         <div>
-          <div class="member-result-name">${m.name || `Flatmate ${idx + 1}`}</div>
-          <div class="member-result-sub">
-            Room Rent: <strong>${formatBDT(roomRent)}</strong> + Shared Bills: <strong>${formatBDT(myUtility)}</strong>
-          </div>
+          <div class="member-result-name">${esc(m.name || `Flatmate ${idx + 1}`)}</div>
+          <div class="member-result-sub">Room Rent: <strong>${esc(formatBDT(roomRent))}</strong> + Shared Bills: <strong>${esc(formatBDT(myUtility))}</strong></div>
         </div>
-        <div class="member-result-amount">
-          ${formatBDT(totalPayable)}
-        </div>
+        <div class="member-result-amount">${esc(formatBDT(totalPayable))}</div>
       `;
       memberResultsList.appendChild(card);
 
-      return {
-        name: m.name || `Flatmate ${idx + 1}`,
-        roomRent,
-        myUtility,
-        totalPayable
-      };
+      return { name: m.name || `Flatmate ${idx + 1}`, roomRent, myUtility, totalPayable };
     });
 
-    // Formatted Messenger / WhatsApp summary
     let summary = `🏡 *NeerThikana Flat Expense Split - ${month}*\n`;
     summary += `📍 *Flat:* ${title}\n`;
     summary += `───────────────────────────────────\n`;
@@ -294,45 +233,32 @@ document.addEventListener('DOMContentLoaded', () => {
     summary += `📊 *Total Monthly Expense:* ${formatBDT(totalExpense)}\n`;
     summary += `───────────────────────────────────\n`;
     summary += `👥 *Individual Payable Shares (Rent + Bills):*\n`;
-
     breakdown.forEach((mb, i) => {
       summary += `${i + 1}. *${mb.name}*: ${formatBDT(mb.totalPayable)} (Rent ${formatBDT(mb.roomRent)} + Bills ${formatBDT(mb.myUtility)})\n`;
     });
-
     summary += `───────────────────────────────────\n`;
     summary += `Generated via NeerThikana Smart Rental Bangladesh`;
-
     clipboardPreview.textContent = summary;
   }
 
-  // Copy to clipboard
   if (copySummaryBtn) {
     copySummaryBtn.addEventListener('click', async () => {
       const text = clipboardPreview.textContent;
       try {
         await navigator.clipboard.writeText(text);
-        const originalHTML = copySummaryBtn.innerHTML;
-        copySummaryBtn.innerHTML = `<span>✅</span> Copied!`;
+        copySummaryBtn.textContent = '✅ Copied!';
         copySummaryBtn.classList.remove('btn-primary');
         copySummaryBtn.classList.add('btn-success');
         setTimeout(() => {
-          copySummaryBtn.innerHTML = originalHTML;
+          copySummaryBtn.textContent = '📋 Copy Summary';
           copySummaryBtn.classList.add('btn-primary');
           copySummaryBtn.classList.remove('btn-success');
         }, 2500);
-      } catch (err) {
-        // Fallback
-        const textarea = document.createElement('textarea');
-        textarea.value = text;
-        document.body.appendChild(textarea);
-        textarea.select();
-        document.execCommand('copy');
-        document.body.removeChild(textarea);
-        alert('Copied summary to clipboard!');
+      } catch {
+        alert('Copy failed — please select and copy the summary text manually.');
       }
     });
   }
 
-  // Initial load
   loadPreset('3bed');
 });

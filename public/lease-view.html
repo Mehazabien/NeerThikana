@@ -26,7 +26,7 @@
       </a>
       <div style="display: flex; gap: 12px; align-items: center;">
         <a href="/leases" class="btn btn-secondary btn-sm">← Back to All Leases</a>
-        <button class="btn btn-primary btn-sm" onclick="window.print()">
+        <button class="btn btn-primary btn-sm" data-action="print">
           <span>🖨️</span> Print Agreement (PDF)
         </button>
       </div>
@@ -62,16 +62,16 @@
         <div class="lease-parties-grid">
           <div>
             <div style="font-weight: 800; color: var(--color-primary); margin-bottom: 6px;">FIRST PARTY (LANDLORD / মালিক)</div>
-            <div><strong>Full Name:</strong> <span id="party-landlord-name">Kabir Chowdhury</span></div>
-            <div><strong>Phone Number:</strong> <span id="party-landlord-phone">01711223344</span></div>
-            <div><strong>National ID (NID):</strong> <span id="party-landlord-nid">19822691234567890</span></div>
+            <div><strong>Full Name:</strong> <span id="party-landlord-name">—</span></div>
+            <div><strong>Phone Number:</strong> <span id="party-landlord-phone">—</span></div>
+            <div><strong>National ID (NID):</strong> <span id="party-landlord-nid">—</span></div>
             <div><strong>Status:</strong> Lawful Owner / Authorized Attorney</div>
           </div>
           <div>
             <div style="font-weight: 800; color: var(--color-primary); margin-bottom: 6px;">SECOND PARTY (TENANT / ভাড়াটিয়া)</div>
-            <div><strong>Full Name:</strong> <span id="party-tenant-name">Rahimul Islam</span></div>
-            <div><strong>Phone Number:</strong> <span id="party-tenant-phone">01671998877</span></div>
-            <div><strong>National ID (NID):</strong> <span id="party-tenant-nid">19912699876543210</span></div>
+            <div><strong>Full Name:</strong> <span id="party-tenant-name">—</span></div>
+            <div><strong>Phone Number:</strong> <span id="party-tenant-phone">—</span></div>
+            <div><strong>National ID (NID):</strong> <span id="party-tenant-nid">—</span></div>
             <div><strong>Status:</strong> Principal Resident / Primary Tenant</div>
           </div>
         </div>

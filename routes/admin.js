@@ -1,40 +1,40 @@
 /**
  * NeerThikana - Admin Panel API Routes
- * Implements Feature: System overview, listing management, and moderation
+ * Strictly protected by server-side requireAdmin middleware (401 logged-out, 403 non-admin).
+ * Returns only whitelisted fields — never password hashes, OTPs, tokens, or secrets.
  */
 const express = require('express');
 const router = express.Router();
-const fs = require('fs');
-const path = require('path');
+const { requireAdmin } = require('../middleware/auth');
+const { readStore, writeStore, getCollection } = require('../utils/store');
+const {
+  parsePositiveInt,
+  sanitizeString,
+  isValidEnum,
+  safeImageUrl,
+  whitelistUser
+} = require('../utils/security');
 
-const storePath = path.join(__dirname, '..', 'data', 'store.json');
+const ALLOWED_STATUSES = new Set(['available', 'rented', 'inactive']);
+const ALLOWED_CATEGORIES = new Set(['family', 'bachelor_male', 'bachelor_female', 'sublet']);
 
-function getStore() {
-  return JSON.parse(fs.readFileSync(storePath, 'utf8'));
-}
-
-function saveStore(data) {
-  fs.writeFileSync(storePath, JSON.stringify(data, null, 2), 'utf8');
-}
+// Apply requireAdmin to EVERY endpoint in /api/admin/*
+router.use(requireAdmin);
 
 // GET /api/admin/stats - High-level platform statistics
 router.get('/stats', (req, res) => {
   try {
-    const store = getStore();
-    const props = store.properties || [];
-    const costs = store.property_costs || [];
-    const users = store.users || [];
-    const reviews = store.reviews || [];
-    const appointments = store.visit_appointments || [];
-    const leases = store.lease_agreements || [];
+    const store = readStore();
+    const props = getCollection(store, 'properties');
+    const costs = getCollection(store, 'property_costs');
+    const users = getCollection(store, 'users');
+    const reviews = getCollection(store, 'reviews');
+    const appointments = getCollection(store, 'visit_appointments');
+    const leases = getCollection(store, 'lease_agreements');
 
     const available = props.filter(p => p.status === 'available').length;
     const rented = props.filter(p => p.status === 'rented').length;
-    
-    // Unique districts
     const uniqueDistricts = new Set(props.map(p => p.district)).size;
-
-    // Total monthly rent under management
     const totalRent = costs.reduce((acc, c) => acc + (parseFloat(c.base_rent) || 0), 0);
     const totalLivingCost = costs.reduce((acc, c) => acc + (parseFloat(c.total_monthly_cost) || 0), 0);
 
@@ -53,33 +53,48 @@ router.get('/stats', (req, res) => {
         total_monthly_living_volume: totalLivingCost
       }
     });
-  } catch (err) {
-    console.error('Error fetching admin stats:', err);
-    res.status(500).json({ success: false, message: 'Server error loading stats' });
+  } catch {
+    res.status(500).json({ success: false, message: 'Server error loading stats.' });
   }
 });
 
-// GET /api/admin/properties - Manage all listings with search/filter
+// GET /api/admin/properties - Manage all listings with validated search/filter
 router.get('/properties', (req, res) => {
   try {
-    const { search, district, status, category } = req.query;
-    const store = getStore();
+    const search = sanitizeString(req.query.search, 100).toLowerCase();
+    const district = sanitizeString(req.query.district, 60).toLowerCase();
+    const status = sanitizeString(req.query.status, 20).toLowerCase();
+    const category = sanitizeString(req.query.category, 30).toLowerCase();
 
-    let list = store.properties.map(p => {
-      const cost = (store.property_costs || []).find(c => c.property_id === p.id) || {};
-      const photo = (store.property_photos || []).find(ph => ph.property_id === p.id && ph.is_cover) ||
-                    (store.property_photos || []).find(ph => ph.property_id === p.id) || {};
-      const landlord = (store.users || []).find(u => u.id === p.landlord_id) || {};
-      const reviewList = (store.reviews || []).filter(r => r.property_id === p.id);
-      const avgRating = reviewList.length > 0 
-        ? parseFloat((reviewList.reduce((acc, r) => acc + r.rating, 0) / reviewList.length).toFixed(1))
+    const store = readStore();
+    const properties = getCollection(store, 'properties');
+    const costs = getCollection(store, 'property_costs');
+    const photos = getCollection(store, 'property_photos');
+    const users = getCollection(store, 'users');
+    const reviews = getCollection(store, 'reviews');
+
+    let list = properties.map(p => {
+      const cost = costs.find(c => Number(c.property_id) === Number(p.id)) || {};
+      const photo = photos.find(ph => Number(ph.property_id) === Number(p.id) && ph.is_cover) ||
+                    photos.find(ph => Number(ph.property_id) === Number(p.id)) || {};
+      const landlord = users.find(u => Number(u.id) === Number(p.landlord_id)) || {};
+      const reviewList = reviews.filter(r => Number(r.property_id) === Number(p.id));
+      const avgRating = reviewList.length > 0
+        ? parseFloat((reviewList.reduce((acc, r) => acc + Number(r.rating || 0), 0) / reviewList.length).toFixed(1))
         : null;
 
       return {
-        ...p,
-        base_rent: cost.base_rent || 0,
-        total_monthly_cost: cost.total_monthly_cost || 0,
-        cover_image: photo.photo_url || 'https://images.unsplash.com/photo-1560518883-ce09059eeffa?auto=format&fit=crop&w=800&q=80',
+        id: Number(p.id),
+        landlord_id: Number(p.landlord_id),
+        title: p.title || '',
+        district: p.district || 'Dhaka',
+        thana: p.thana || '',
+        area_address: p.area_address || '',
+        category: p.category || 'family',
+        status: p.status || 'available',
+        base_rent: Number(cost.base_rent || 0),
+        total_monthly_cost: Number(cost.total_monthly_cost || 0),
+        cover_image: safeImageUrl(photo.photo_url),
         landlord_name: landlord.full_name || 'Landlord',
         landlord_phone: landlord.phone || '',
         review_count: reviewList.length,
@@ -87,27 +102,25 @@ router.get('/properties', (req, res) => {
       };
     });
 
-    // Filtering
-    if (search && search.trim()) {
-      const q = search.trim().toLowerCase();
-      list = list.filter(p => 
-        (p.title && p.title.toLowerCase().includes(q)) ||
-        (p.district && p.district.toLowerCase().includes(q)) ||
-        (p.thana && p.thana.toLowerCase().includes(q)) ||
-        (p.area_address && p.area_address.toLowerCase().includes(q)) ||
-        (p.id && String(p.id) === q)
+    if (search) {
+      list = list.filter(p =>
+        p.title.toLowerCase().includes(search) ||
+        p.district.toLowerCase().includes(search) ||
+        p.thana.toLowerCase().includes(search) ||
+        p.area_address.toLowerCase().includes(search) ||
+        String(p.id) === search
       );
     }
 
-    if (district && district.toLowerCase() !== 'all') {
-      list = list.filter(p => p.district && p.district.toLowerCase() === district.toLowerCase());
+    if (district && district !== 'all') {
+      list = list.filter(p => p.district.toLowerCase() === district);
     }
 
-    if (status && status.toLowerCase() !== 'all') {
+    if (status && status !== 'all' && isValidEnum(status, ALLOWED_STATUSES)) {
       list = list.filter(p => p.status === status);
     }
 
-    if (category && category.toLowerCase() !== 'all') {
+    if (category && category !== 'all' && isValidEnum(category, ALLOWED_CATEGORIES)) {
       list = list.filter(p => p.category === category);
     }
 
@@ -116,64 +129,64 @@ router.get('/properties', (req, res) => {
       count: list.length,
       data: list
     });
-  } catch (err) {
-    console.error('Error fetching admin properties:', err);
-    res.status(500).json({ success: false, message: 'Server error loading properties' });
+  } catch {
+    res.status(500).json({ success: false, message: 'Server error loading properties.' });
   }
 });
 
-// DELETE /api/admin/properties/:id - Delete any bad or reported listing
+// DELETE /api/admin/properties/:id - Delete any listing
 router.delete('/properties/:id', (req, res) => {
   try {
-    const propId = parseInt(req.params.id, 10);
-    const store = getStore();
+    const propId = parsePositiveInt(req.params.id);
+    if (!propId) {
+      return res.status(400).json({ success: false, message: 'Invalid property ID.' });
+    }
 
-    const initialCount = store.properties.length;
-    store.properties = store.properties.filter(p => p.id !== propId);
+    const store = readStore();
+    const properties = getCollection(store, 'properties');
+    const initialCount = properties.length;
+    store.properties = properties.filter(p => Number(p.id) !== propId);
 
     if (store.properties.length === initialCount) {
-      return res.status(404).json({ success: false, message: 'Property not found' });
+      return res.status(404).json({ success: false, message: 'Property not found.' });
     }
 
-    // Clean up relations
-    if (store.property_costs) {
-      store.property_costs = store.property_costs.filter(c => c.property_id !== propId);
-    }
-    if (store.property_photos) {
-      store.property_photos = store.property_photos.filter(ph => ph.property_id !== propId);
-    }
-    if (store.reviews) {
-      store.reviews = store.reviews.filter(r => r.property_id !== propId);
-    }
-    if (store.visit_appointments) {
-      store.visit_appointments = store.visit_appointments.filter(a => a.property_id !== propId);
-    }
-    if (store.conversations) {
-      store.conversations = store.conversations.filter(c => c.property_id !== propId);
-    }
+    store.property_costs = getCollection(store, 'property_costs').filter(c => Number(c.property_id) !== propId);
+    store.property_photos = getCollection(store, 'property_photos').filter(ph => Number(ph.property_id) !== propId);
+    store.reviews = getCollection(store, 'reviews').filter(r => Number(r.property_id) !== propId);
+    store.visit_appointments = getCollection(store, 'visit_appointments').filter(a => Number(a.property_id) !== propId);
+    const removedConvIds = new Set(
+      getCollection(store, 'conversations')
+        .filter(c => Number(c.property_id) === propId)
+        .map(c => Number(c.id))
+    );
+    store.conversations = getCollection(store, 'conversations').filter(c => Number(c.property_id) !== propId);
+    store.messages = getCollection(store, 'messages').filter(m => !removedConvIds.has(Number(m.conversation_id)));
 
-    saveStore(store);
+    writeStore(store);
 
     res.json({
       success: true,
-      message: `Property ID #${propId} has been deleted by Admin.`
+      message: `Property ID #${propId} has been deleted.`
     });
-  } catch (err) {
-    console.error('Error deleting property by admin:', err);
-    res.status(500).json({ success: false, message: 'Server error deleting property' });
+  } catch {
+    res.status(500).json({ success: false, message: 'Server error deleting property.' });
   }
 });
 
-// GET /api/admin/users - Platform users list
+// GET /api/admin/users - Platform users directory (whitelisted fields only)
 router.get('/users', (req, res) => {
   try {
-    const store = getStore();
+    const store = readStore();
+    const users = getCollection(store, 'users').map(u =>
+      whitelistUser(u, { includeContact: true, includePlan: true })
+    );
     res.json({
       success: true,
-      data: store.users || []
+      data: users
     });
-  } catch (err) {
-    res.status(500).json({ success: false, message: 'Server error loading users' });
+  } catch {
+    res.status(500).json({ success: false, message: 'Server error loading users.' });
   }
 });
 

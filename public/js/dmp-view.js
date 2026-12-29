@@ -1,26 +1,28 @@
 /**
- * NeerThikana - DMP Official Printable Document Viewer JS
+ * NeerThikana - DMP Official Printable Document Viewer JS (XSS-safe)
  */
-
 document.addEventListener('DOMContentLoaded', async () => {
   const urlParams = new URLSearchParams(window.location.search);
-  const formId = urlParams.get('id') || '1';
+  const formId = urlParams.get('id');
+
+  if (!formId) {
+    alert('No DMP verification record ID specified.');
+    window.location.href = '/dmp-form';
+    return;
+  }
 
   try {
-    const res = await fetch(`/api/dmp/${formId}`);
+    const res = await fetch(`/api/dmp/${encodeURIComponent(formId)}`);
     const result = await res.json();
 
-    if (!result.success || !result.data) {
+    if (!res.ok || !result.success || !result.data) {
       throw new Error(result.message || 'Unable to load DMP verification record');
     }
 
     const d = result.data;
+    document.getElementById('top-ref-code').textContent = d.ref_code || '-';
+    document.getElementById('doc-ref-badge').textContent = d.ref_code || '-';
 
-    // Header & Ref
-    document.getElementById('top-ref-code').textContent = d.ref_code || 'DMP-CIMS-2026-0001';
-    document.getElementById('doc-ref-badge').textContent = d.ref_code || 'DMP-CIMS-2026-0001';
-
-    // 1. Tenant Particulars
     document.getElementById('view-name').textContent = d.tenant_name || '-';
     document.getElementById('view-father').textContent = d.father_name || '-';
     document.getElementById('view-mother').textContent = d.mother_name || '-';
@@ -32,14 +34,12 @@ document.addEventListener('DOMContentLoaded', async () => {
     document.getElementById('view-occupation').textContent = d.occupation || '-';
     document.getElementById('view-workplace').textContent = d.workplace_address || '-';
 
-    // 2. Permanent Address
     const perm = d.permanent_address || {};
     document.getElementById('view-perm-village').textContent = perm.village_road || '-';
     document.getElementById('view-perm-post').textContent = perm.post_office || '-';
     document.getElementById('view-perm-thana').textContent = perm.thana || '-';
     document.getElementById('view-perm-district').textContent = perm.district || '-';
 
-    // 3. Rented Address
     const rent = d.rented_address || {};
     document.getElementById('view-rent-flat').textContent = rent.flat_floor || '-';
     document.getElementById('view-rent-holding').textContent = rent.holding_no || '-';
@@ -49,27 +49,36 @@ document.addEventListener('DOMContentLoaded', async () => {
     document.getElementById('view-landlord-name').textContent = rent.landlord_name || '-';
     document.getElementById('view-landlord-phone').textContent = rent.landlord_phone || '-';
 
-    // 4. Family Members
     const tbody = document.getElementById('view-members-tbody');
-    tbody.innerHTML = '';
-    const members = d.family_members && d.family_members.length > 0 ? d.family_members : [
-      { name: 'N/A (Single Occupant)', age: '-', relation: 'Self', occupation: '-', phone: '-' }
-    ];
+    tbody.textContent = '';
+    const members = Array.isArray(d.family_members) && d.family_members.length > 0
+      ? d.family_members
+      : [{ name: 'N/A (Single Occupant)', age: '-', relation: 'Self', occupation: '-', phone: '-' }];
 
     members.forEach((m, idx) => {
       const row = document.createElement('tr');
-      row.innerHTML = `
-        <td style="text-align: center;">${idx + 1}</td>
-        <td><strong>${m.name || '-'}</strong></td>
-        <td>${m.age || '-'}</td>
-        <td>${m.relation || '-'}</td>
-        <td>${m.occupation || '-'}</td>
-        <td>${m.phone || '-'}</td>
-      `;
+      const idxTd = document.createElement('td');
+      idxTd.style.textAlign = 'center';
+      idxTd.textContent = String(idx + 1);
+
+      const nameTd = document.createElement('td');
+      const strong = document.createElement('strong');
+      strong.textContent = m.name || '-';
+      nameTd.appendChild(strong);
+
+      const ageTd = document.createElement('td');
+      ageTd.textContent = m.age || '-';
+      const relTd = document.createElement('td');
+      relTd.textContent = m.relation || '-';
+      const occTd = document.createElement('td');
+      occTd.textContent = m.occupation || '-';
+      const phoneTd = document.createElement('td');
+      phoneTd.textContent = m.phone || '-';
+
+      row.append(idxTd, nameTd, ageTd, relTd, occTd, phoneTd);
       tbody.appendChild(row);
     });
 
-    // 5. Staff & Emergency
     const maid = d.housemaid || {};
     document.getElementById('view-maid-name').textContent = maid.name || 'N/A';
     document.getElementById('view-maid-contact').textContent = `${maid.nid ? 'NID: ' + maid.nid : ''} ${maid.phone ? 'Mob: ' + maid.phone : ''}`.trim() || 'N/A';
@@ -80,9 +89,7 @@ document.addEventListener('DOMContentLoaded', async () => {
 
     const prev = d.previous_landlord || {};
     document.getElementById('view-prev-landlord').textContent = `${prev.name || 'N/A'} - ${prev.phone || ''} ${prev.address ? '(' + prev.address + ')' : ''}`.trim() || 'N/A';
-
   } catch (err) {
-    console.error('Failed to load DMP form:', err);
     alert('Unable to load police form: ' + err.message);
   }
 });

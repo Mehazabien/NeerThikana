@@ -1,23 +1,22 @@
 /**
  * NeerThikana - Landlord Subscriptions & Pricing Plans Routes
- * Implements Feature 4: Landlord Membership Plans (Free Starter, Pro Landlord, Enterprise)
+ * Public catalog (/plans); authenticated user-scoped /current and /select.
+ * Never trusts user_id from query params or request body.
  */
 const express = require('express');
 const router = express.Router();
-const fs = require('fs');
-const path = require('path');
+const { requireAuth } = require('../middleware/auth');
+const { readStore, writeStore, getCollection } = require('../utils/store');
+const { sanitizeString, isValidEnum, createRateLimiter } = require('../utils/security');
 
-const storePath = path.join(__dirname, '..', 'data', 'store.json');
+const ALLOWED_PLAN_IDS = new Set(['free', 'pro', 'enterprise']);
 
-function getStore() {
-  return JSON.parse(fs.readFileSync(storePath, 'utf8'));
-}
+const writeLimiter = createRateLimiter({
+  windowMs: 60 * 1000,
+  max: 10,
+  message: 'Too many subscription changes. Please wait a moment.'
+});
 
-function saveStore(data) {
-  fs.writeFileSync(storePath, JSON.stringify(data, null, 2), 'utf8');
-}
-
-// Available membership tiers
 const plans = [
   {
     id: 'free',
@@ -73,63 +72,73 @@ const plans = [
   }
 ];
 
-// GET /api/subscriptions/plans - List all plans
+// GET /api/subscriptions/plans - Public pricing catalog
 router.get('/plans', (req, res) => {
   res.json({ success: true, data: plans });
 });
 
-// GET /api/subscriptions/current - Get current plan for landlord
-router.get('/current', (req, res) => {
+// GET /api/subscriptions/current - Authenticated user's own subscription only
+router.get('/current', requireAuth, (req, res) => {
   try {
-    const userId = parseInt(req.query.user_id || '1', 10);
-    const store = getStore();
-    const user = (store.users || []).find(u => u.id === userId);
+    const store = readStore();
+    const users = getCollection(store, 'users');
+    const isAdmin = req.user.role === 'admin' && !req.user.is_demo;
+    const user = isAdmin ? null : users.find(u => Number(u.id) === Number(req.user.id));
 
-    const currentPlanId = user && user.subscription_plan ? user.subscription_plan.toLowerCase() : 'free';
-    const planDetail = plans.find(p => p.id === currentPlanId || p.name.toLowerCase() === currentPlanId) || plans[0];
+    const currentPlanName = (user && user.subscription_plan ? user.subscription_plan : 'free').toLowerCase();
+    const planDetail = plans.find(p => p.id === currentPlanName || p.name.toLowerCase() === currentPlanName) || plans[0];
 
     res.json({
       success: true,
       data: {
-        user_id: userId,
+        user_id: req.user.id,
         plan: planDetail,
         status: 'active',
         valid_until: '2027-11-24T00:00:00.000Z'
       }
     });
-  } catch (err) {
-    res.status(500).json({ success: false, message: 'Server error loading subscription' });
+  } catch {
+    res.status(500).json({ success: false, message: 'Server error loading subscription.' });
   }
 });
 
-// POST /api/subscriptions/select - Change / Upgrade plan
-router.post('/select', (req, res) => {
+// POST /api/subscriptions/select - Update authenticated user's own plan only
+router.post('/select', requireAuth, writeLimiter, (req, res) => {
   try {
-    const { user_id, plan_id } = req.body;
-    const userId = parseInt(user_id || '1', 10);
-    const selectedPlan = plans.find(p => p.id === plan_id) || plans[0];
-
-    const store = getStore();
-    const user = (store.users || []).find(u => u.id === userId);
-
-    if (user) {
-      user.subscription_plan = selectedPlan.name;
-      user.plan_updated_at = new Date().toISOString();
-      saveStore(store);
+    const isAdmin = req.user.role === 'admin' && !req.user.is_demo;
+    if (isAdmin) {
+      return res.status(400).json({ success: false, message: 'Admin accounts do not use landlord subscriptions.' });
     }
+
+    const planId = sanitizeString(req.body.plan_id, 20).toLowerCase();
+    if (!isValidEnum(planId, ALLOWED_PLAN_IDS)) {
+      return res.status(400).json({ success: false, message: 'Invalid subscription plan ID.' });
+    }
+
+    const selectedPlan = plans.find(p => p.id === planId);
+    const store = readStore();
+    const users = getCollection(store, 'users');
+    const user = users.find(u => Number(u.id) === Number(req.user.id));
+
+    if (!user) {
+      return res.status(404).json({ success: false, message: 'Account not found.' });
+    }
+
+    user.subscription_plan = selectedPlan.name;
+    user.plan_updated_at = new Date().toISOString();
+    writeStore(store);
 
     res.json({
       success: true,
-      message: `Successfully updated subscription to ${selectedPlan.name}!`,
+      message: `Successfully updated subscription to ${selectedPlan.name}.`,
       data: {
-        user_id: userId,
+        user_id: Number(user.id),
         plan: selectedPlan,
         status: 'active'
       }
     });
-  } catch (err) {
-    console.error('Error selecting plan:', err);
-    res.status(500).json({ success: false, message: 'Server error updating plan' });
+  } catch {
+    res.status(500).json({ success: false, message: 'Server error updating subscription.' });
   }
 });
 

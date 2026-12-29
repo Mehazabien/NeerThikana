@@ -1,26 +1,29 @@
 /**
- * NeerThikana - Landlord Subscriptions & Pricing JS
+ * NeerThikana - Landlord Subscriptions & Pricing JS (session-verified, no localStorage role/user reliance)
  */
-
 document.addEventListener('DOMContentLoaded', async () => {
   const currentPlanName = document.getElementById('current-plan-name');
   const planAlert = document.getElementById('plan-alert');
   const selectBtns = document.querySelectorAll('.select-plan-btn');
 
-  // Load current subscription
   let activePlanId = 'free';
+  const session = await window.NeerAuth.getSession();
 
   async function loadCurrentPlan() {
+    if (!session.authenticated) {
+      currentPlanName.textContent = 'Sign in to view your plan';
+      updateButtons();
+      return;
+    }
     try {
-      const res = await fetch('/api/subscriptions/current?user_id=1');
+      const res = await fetch('/api/subscriptions/current');
       const data = await res.json();
       if (data.success && data.data && data.data.plan) {
         activePlanId = data.data.plan.id;
         currentPlanName.textContent = data.data.plan.name;
         updateButtons();
       }
-    } catch (err) {
-      console.log('Using default subscription plan');
+    } catch {
       currentPlanName.textContent = 'Free Starter';
     }
   }
@@ -28,7 +31,7 @@ document.addEventListener('DOMContentLoaded', async () => {
   function updateButtons() {
     selectBtns.forEach(btn => {
       const pId = btn.getAttribute('data-plan');
-      if (pId === activePlanId) {
+      if (session.authenticated && pId === activePlanId) {
         btn.textContent = '✓ Current Plan';
         btn.classList.remove('btn-primary', 'btn-outline');
         btn.classList.add('btn-secondary');
@@ -52,21 +55,22 @@ document.addEventListener('DOMContentLoaded', async () => {
     });
   }
 
-  // Handle Plan Selection
   selectBtns.forEach(btn => {
     btn.addEventListener('click', async () => {
-      const targetPlan = btn.getAttribute('data-plan');
+      if (!session.authenticated) {
+        window.location.href = '/login?msg=' + encodeURIComponent('Please sign in to manage your subscription') + '&redirect=/pricing';
+        return;
+      }
 
-      // If user clicks a paid plan, allow them to choose direct activation or checkout flow
+      const targetPlan = btn.getAttribute('data-plan');
       if (targetPlan !== 'free') {
-        const proceedCheckout = confirm(`Would you like to proceed to the Demo Payment checkout for the ${targetPlan === 'pro' ? 'Pro Landlord (৳999)' : 'Enterprise (৳2,499)'} plan?`);
+        const proceedCheckout = confirm(`Proceed to Demo Payment checkout for the ${targetPlan === 'pro' ? 'Pro Landlord (৳999)' : 'Enterprise (৳2,499)'} plan?`);
         if (proceedCheckout) {
-          window.location.href = `/checkout?plan=${targetPlan}&amount=${targetPlan === 'pro' ? 999 : 2499}`;
+          window.location.href = `/checkout?plan=${encodeURIComponent(targetPlan)}&amount=${targetPlan === 'pro' ? 999 : 2499}`;
           return;
         }
       }
 
-      // Direct selection / save to account
       btn.disabled = true;
       btn.textContent = 'Updating Plan...';
 
@@ -74,29 +78,14 @@ document.addEventListener('DOMContentLoaded', async () => {
         const res = await fetch('/api/subscriptions/select', {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({
-            user_id: 1,
-            plan_id: targetPlan
-          })
+          body: JSON.stringify({ plan_id: targetPlan })
         });
         const data = await res.json();
-
         if (data.success && data.data) {
           activePlanId = data.data.plan.id;
           currentPlanName.textContent = data.data.plan.name;
           updateButtons();
-
-          // Also update localStorage if user is logged in
-          const storedUser = localStorage.getItem('neerthikana_user');
-          if (storedUser) {
-            try {
-              const u = JSON.parse(storedUser);
-              u.subscription_plan = data.data.plan.name;
-              localStorage.setItem('neerthikana_user', JSON.stringify(u));
-            } catch (e) {}
-          }
-
-          showAlert(`🎉 Successfully switched to ${data.data.plan.name}! Saved to landlord account.`, 'success');
+          showAlert(`Successfully switched to ${data.data.plan.name}!`, 'success');
         } else {
           throw new Error(data.message || 'Failed to update plan');
         }

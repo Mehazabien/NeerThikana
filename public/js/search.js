@@ -1,8 +1,6 @@
 /**
- * NeerThikana - Advanced Search by Total Monthly Cost Script
- * Implements Feature 2: Search by total monthly cost (including utilities)
+ * NeerThikana - Advanced Search by Total Monthly Cost Script (XSS-safe)
  */
-
 function formatBDT(amount) {
   return '৳' + Math.round(Number(amount || 0)).toLocaleString('en-IN');
 }
@@ -26,6 +24,9 @@ function formatCategory(cat) {
 }
 
 document.addEventListener('DOMContentLoaded', () => {
+  const esc = (v) => window.NeerSafe.escapeHtml(v);
+  const safeUrl = (u) => window.NeerSafe.safeUrl(u);
+
   const searchGrid = document.getElementById('search-listings-grid');
   const resultsCount = document.getElementById('search-results-count');
   const searchForm = document.getElementById('advanced-search-form');
@@ -40,7 +41,6 @@ document.addEventListener('DOMContentLoaded', () => {
   const sortSelect = document.getElementById('filter-sort');
   const resetBtn = document.getElementById('sidebar-reset-btn');
 
-  // Parse existing URL parameters if navigated from home
   const urlParams = new URLSearchParams(window.location.search);
   if (urlParams.get('thana') && thanaSelect) thanaSelect.value = urlParams.get('thana');
   if (urlParams.get('category') && categorySelect) categorySelect.value = urlParams.get('category');
@@ -51,24 +51,16 @@ document.addEventListener('DOMContentLoaded', () => {
     if (sliderDisplay) sliderDisplay.textContent = formatBDT(slider.value) + ' / mo';
   }
 
-  // Update slider display in real-time
   if (slider && sliderDisplay) {
     slider.addEventListener('input', () => {
       sliderDisplay.textContent = formatBDT(slider.value) + ' / mo';
     });
-    // Trigger on change for quick live filtering
-    slider.addEventListener('change', () => {
-      fetchAndRender();
-    });
+    slider.addEventListener('change', () => fetchAndRender());
   }
 
   async function fetchAndRender() {
     if (searchGrid) {
-      searchGrid.innerHTML = `
-        <div style="grid-column: 1 / -1; text-align: center; padding: 40px;">
-          <p style="color: var(--color-primary); font-weight: 700;">Filtering rental homes across Bangladesh...</p>
-        </div>
-      `;
+      searchGrid.innerHTML = '<div style="grid-column: 1 / -1; text-align: center; padding: 40px;"><p style="color: var(--color-primary); font-weight: 700;">Filtering rental homes across Bangladesh...</p></div>';
     }
 
     const params = new URLSearchParams();
@@ -79,35 +71,23 @@ document.addEventListener('DOMContentLoaded', () => {
     if (liftSelect && liftSelect.value !== 'all') params.append('has_lift', liftSelect.value);
     if (realitySelect && realitySelect.value !== 'all') params.append('reality_min', realitySelect.value);
     if (sortSelect) params.append('sort', sortSelect.value);
-
-    // Feature 2: Max Total Cost Filter
-    if (slider) {
-      params.append('max_total_cost', slider.value);
-    }
+    if (slider) params.append('max_total_cost', slider.value);
 
     try {
       const res = await fetch(`/api/properties?${params.toString()}`);
       const json = await res.json();
-      if (json.success) {
-        renderResults(json.data);
-      }
-    } catch (err) {
-      console.error('Error fetching search results:', err);
+      if (json.success) renderResults(json.data);
+    } catch {
+      console.error('Error fetching search results');
     }
   }
 
   function renderResults(items) {
     if (!searchGrid) return;
-    searchGrid.innerHTML = '';
+    searchGrid.textContent = '';
 
     if (items.length === 0) {
-      searchGrid.innerHTML = `
-        <div class="no-results">
-          <div class="no-results-icon">🔎</div>
-          <h3>No homes within this monthly budget</h3>
-          <p>Try sliding the Total Monthly Cost slider higher or selecting a different Thana.</p>
-        </div>
-      `;
+      searchGrid.innerHTML = '<div class="no-results"><div class="no-results-icon">🔎</div><h3>No homes within this monthly budget</h3><p>Try sliding the Total Monthly Cost slider higher or selecting a different Thana.</p></div>';
       if (resultsCount) resultsCount.textContent = '0 properties found';
       return;
     }
@@ -117,15 +97,15 @@ document.addEventListener('DOMContentLoaded', () => {
     }
 
     items.forEach(item => {
-      const baseRent = Number(item.base_rent);
-      const serviceCharge = Number(item.service_charge);
-      const gas = Number(item.est_gas_bill);
-      const water = Number(item.est_water_bill);
-      const electricity = Number(item.est_electricity_bill);
+      const baseRent = Number(item.base_rent || 0);
+      const serviceCharge = Number(item.service_charge || 0);
+      const gas = Number(item.est_gas_bill || 0);
+      const water = Number(item.est_water_bill || 0);
+      const electricity = Number(item.est_electricity_bill || 0);
       const totalCost = Number(item.total_monthly_cost || (baseRent + serviceCharge + gas + water + electricity));
       const totalUtilityEstimate = serviceCharge + gas + water + electricity;
 
-      const isBachelor = item.category.includes('bachelor');
+      const isBachelor = String(item.category || '').includes('bachelor');
       const gasBadgeText = item.gas_type === 'titas_line' ? 'Titas Line Gas' : 'LPG Cylinder';
       const gasBadgeClass = item.gas_type === 'titas_line' ? 'tag-titas' : 'tag-lpg';
       const districtTag = item.district && item.district !== item.thana ? `${item.thana}, ${item.district}` : item.thana;
@@ -134,32 +114,31 @@ document.addEventListener('DOMContentLoaded', () => {
       card.className = 'listing-card';
       card.innerHTML = `
         <div class="card-image-wrap">
-          <img src="${item.cover_image}" alt="${item.title}" class="card-image" loading="lazy" onerror="this.onerror=null;this.src='https://images.unsplash.com/photo-1560518883-ce09059eeffa?auto=format&fit=crop&w=800&q=80';" />
-          <span class="card-badge ${isBachelor ? 'badge-bachelor' : ''}">${formatCategory(item.category)}</span>
+          <img src="${esc(safeUrl(item.cover_image))}" alt="${esc(item.title)}" class="card-image" loading="lazy" data-fallback="${esc(window.NeerSafe.DEFAULT_PROP_IMG)}" />
+          <span class="card-badge ${isBachelor ? 'badge-bachelor' : ''}">${esc(formatCategory(item.category))}</span>
           ${renderRealityBadge(item.reality_score, true)}
-          <span class="area-tag">📍 ${districtTag}</span>
+          <span class="area-tag">📍 ${esc(districtTag)}</span>
         </div>
 
         <div class="card-content">
-          <h3 class="card-title" title="${item.title}">${item.title}</h3>
-          <p class="card-address">${item.area_address}</p>
+          <h3 class="card-title" title="${esc(item.title)}">${esc(item.title)}</h3>
+          <p class="card-address">${esc(item.area_address)}</p>
 
-          <!-- Visual Hero of Every Card: Total Monthly Cost -->
           <div class="total-cost-box">
             <span class="total-title">Total Monthly Cost</span>
-            <div class="total-amount">${formatBDT(totalCost)}<span class="per-mo">/mo</span></div>
+            <div class="total-amount">${esc(formatBDT(totalCost))}<span class="per-mo">/mo</span></div>
             <span class="total-subtitle">Rent + Gas + WASA + Elec</span>
           </div>
 
           <div class="card-features">
-            <span class="feature-item"><strong>🛏️ ${item.bedrooms}</strong> Beds</span>
-            <span class="feature-item"><strong>🚿 ${item.bathrooms}</strong> Baths</span>
-            <span class="feature-item"><strong>📐 ${item.size_sqft}</strong> sqft</span>
-            <span class="feature-item"><strong>🏢 ${item.floor_number}F</strong></span>
+            <span class="feature-item"><strong>🛏️ ${esc(item.bedrooms)}</strong> Beds</span>
+            <span class="feature-item"><strong>🚿 ${esc(item.bathrooms)}</strong> Baths</span>
+            <span class="feature-item"><strong>📐 ${esc(item.size_sqft)}</strong> sqft</span>
+            <span class="feature-item"><strong>🏢 ${esc(item.floor_number)}F</strong></span>
           </div>
 
           <div class="card-tags">
-            <span class="spec-tag ${gasBadgeClass}">${gasBadgeText}</span>
+            <span class="spec-tag ${gasBadgeClass}">${esc(gasBadgeText)}</span>
             ${item.has_lift ? '<span class="spec-tag tag-lift">Lift</span>' : '<span class="spec-tag">Walk-up</span>'}
             ${item.bachelor_allowed ? '<span class="spec-tag" style="background:var(--color-secondary-subtle);color:var(--color-primary);border-color:var(--color-secondary-border);">Bachelor OK</span>' : ''}
           </div>
@@ -167,24 +146,24 @@ document.addEventListener('DOMContentLoaded', () => {
           <div class="cost-breakdown">
             <div class="cost-row">
               <span class="cost-label">Base Monthly Rent</span>
-              <span class="cost-value">${formatBDT(baseRent)}</span>
+              <span class="cost-value">${esc(formatBDT(baseRent))}</span>
             </div>
             <div class="cost-row">
               <span class="cost-label">Estimated Utilities</span>
-              <span class="cost-value utility-val">+ ${formatBDT(totalUtilityEstimate)}</span>
+              <span class="cost-value utility-val">+ ${esc(formatBDT(totalUtilityEstimate))}</span>
             </div>
           </div>
 
           <div class="card-action">
-            <a href="/property?id=${item.id}" class="btn btn-primary btn-block">
-              View Details & Cost Breakdown
-            </a>
+            <a href="/property?id=${encodeURIComponent(item.id)}" class="btn btn-primary btn-block">View Details &amp; Cost Breakdown</a>
           </div>
         </div>
       `;
 
       searchGrid.appendChild(card);
     });
+
+    window.NeerSafe.bindImageFallbacks(searchGrid);
   }
 
   if (searchForm) {
@@ -194,7 +173,6 @@ document.addEventListener('DOMContentLoaded', () => {
     });
   }
 
-  // Reactive selects
   [thanaSelect, categorySelect, bedroomsSelect, gasSelect, liftSelect, realitySelect, sortSelect].forEach(elem => {
     if (elem) elem.addEventListener('change', fetchAndRender);
   });
@@ -211,6 +189,5 @@ document.addEventListener('DOMContentLoaded', () => {
     });
   }
 
-  // Initial fetch
   fetchAndRender();
 });

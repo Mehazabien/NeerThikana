@@ -63,6 +63,16 @@ document.addEventListener('DOMContentLoaded', () => {
         submitBtn.textContent = 'Publishing Property...';
       }
 
+      const rawPhotoUrl = document.getElementById('form-photo').value.trim();
+      if (rawPhotoUrl && !/^https?:\/\//i.test(rawPhotoUrl)) {
+        alert('Photo URL must start with http:// or https://');
+        if (submitBtn) {
+          submitBtn.disabled = false;
+          submitBtn.textContent = 'Publish Property to Inventory';
+        }
+        return;
+      }
+
       const payload = {
         title: document.getElementById('form-title').value.trim(),
         category: document.getElementById('form-category').value,

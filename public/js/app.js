@@ -1,14 +1,10 @@
 /**
- * NeerThikana - Homepage Script
- * Fetches real property data from backend REST API and renders listings
+ * NeerThikana - Homepage Script (XSS-safe)
  */
-
-// Helper: Format BDT currency
 function formatBDT(amount) {
   return '৳' + Math.round(Number(amount || 0)).toLocaleString('en-IN');
 }
 
-// Helper: Render Reality Score Badge (Green 4.0+, Amber 3.0-3.9, Red <3.0)
 function renderRealityBadge(score, isOverlay = true) {
   if (score === null || score === undefined || isNaN(Number(score))) return '';
   const num = Number(score);
@@ -17,7 +13,6 @@ function renderRealityBadge(score, isOverlay = true) {
   return `<span class="reality-badge ${tier} ${posClass}" title="Verified Tenant Living-Condition Score: ${num.toFixed(1)}/5">🛡️ Reality ${num.toFixed(1)}/5</span>`;
 }
 
-// Category Human Formatter
 function formatCategory(cat) {
   switch (cat) {
     case 'family': return 'Family Flat';
@@ -29,6 +24,9 @@ function formatCategory(cat) {
 }
 
 document.addEventListener('DOMContentLoaded', () => {
+  const esc = (v) => window.NeerSafe ? window.NeerSafe.escapeHtml(v) : String(v || '');
+  const safeUrl = (u) => window.NeerSafe ? window.NeerSafe.safeUrl(u) : u;
+
   const listingsGrid = document.getElementById('listings-grid');
   const resultsCount = document.getElementById('results-count');
   const heroSearchForm = document.getElementById('hero-search-form');
@@ -36,24 +34,10 @@ document.addEventListener('DOMContentLoaded', () => {
   const maxCostSelect = document.getElementById('search-max-cost');
   const categorySelect = document.getElementById('search-category');
   const resetBtn = document.getElementById('reset-btn');
-  const mobileToggle = document.getElementById('mobile-toggle');
-  const navMenu = document.getElementById('nav-menu');
 
-  // Mobile menu toggle
-  if (mobileToggle && navMenu) {
-    mobileToggle.addEventListener('click', () => {
-      navMenu.classList.toggle('nav-open');
-    });
-  }
-
-  // Fetch properties from backend API
   async function loadProperties(filters = {}) {
     if (listingsGrid) {
-      listingsGrid.innerHTML = `
-        <div style="grid-column: 1 / -1; text-align: center; padding: 40px;">
-          <p style="color: var(--color-primary); font-weight: 700;">Loading rental accommodations across Bangladesh...</p>
-        </div>
-      `;
+      listingsGrid.innerHTML = '<div style="grid-column: 1 / -1; text-align: center; padding: 40px;"><p style="color: var(--color-primary); font-weight: 700;">Loading rental accommodations across Bangladesh...</p></div>';
     }
 
     try {
@@ -70,38 +54,22 @@ document.addEventListener('DOMContentLoaded', () => {
       } else {
         showError('Failed to load listings.');
       }
-    } catch (err) {
-      console.error('API Error:', err);
+    } catch {
       showError('Could not connect to server. Please verify server is running.');
     }
   }
 
   function showError(msg) {
-    if (listingsGrid) {
-      listingsGrid.innerHTML = `
-        <div class="no-results">
-          <div class="no-results-icon">⚠️</div>
-          <h3>${msg}</h3>
-          <p>Please check your connection and try again.</p>
-        </div>
-      `;
-    }
+    if (!listingsGrid) return;
+    listingsGrid.innerHTML = `<div class="no-results"><div class="no-results-icon">⚠️</div><h3>${esc(msg)}</h3><p>Please check your connection and try again.</p></div>`;
   }
 
-  // Render cards into grid
   function renderListings(items) {
     if (!listingsGrid) return;
-    listingsGrid.innerHTML = '';
+    listingsGrid.textContent = '';
 
     if (items.length === 0) {
-      listingsGrid.innerHTML = `
-        <div class="no-results">
-          <div class="no-results-icon">🔍</div>
-          <h3>No matching homes found</h3>
-          <p>No properties match this budget or criteria. Try increasing your max total cost limit.</p>
-          <button id="inline-reset-btn" class="btn btn-secondary">Clear Search Filters</button>
-        </div>
-      `;
+      listingsGrid.innerHTML = '<div class="no-results"><div class="no-results-icon">🔍</div><h3>No matching homes found</h3><p>No properties match this budget or criteria. Try increasing your max total cost limit.</p><button id="inline-reset-btn" class="btn btn-secondary">Clear Search Filters</button></div>';
       const inlineReset = document.getElementById('inline-reset-btn');
       if (inlineReset) inlineReset.addEventListener('click', resetSearch);
       if (resultsCount) resultsCount.textContent = '0 properties found';
@@ -113,15 +81,15 @@ document.addEventListener('DOMContentLoaded', () => {
     }
 
     items.forEach(item => {
-      const baseRent = Number(item.base_rent);
-      const serviceCharge = Number(item.service_charge);
-      const gas = Number(item.est_gas_bill);
-      const water = Number(item.est_water_bill);
-      const electricity = Number(item.est_electricity_bill);
+      const baseRent = Number(item.base_rent || 0);
+      const serviceCharge = Number(item.service_charge || 0);
+      const gas = Number(item.est_gas_bill || 0);
+      const water = Number(item.est_water_bill || 0);
+      const electricity = Number(item.est_electricity_bill || 0);
       const totalCost = Number(item.total_monthly_cost || (baseRent + serviceCharge + gas + water + electricity));
       const totalUtilityEstimate = serviceCharge + gas + water + electricity;
 
-      const isBachelor = item.category.includes('bachelor');
+      const isBachelor = String(item.category || '').includes('bachelor');
       const gasBadgeText = item.gas_type === 'titas_line' ? 'Titas Line Gas' : 'LPG Cylinder';
       const gasBadgeClass = item.gas_type === 'titas_line' ? 'tag-titas' : 'tag-lpg';
       const districtTag = item.district && item.district !== item.thana ? `${item.thana}, ${item.district}` : item.thana;
@@ -130,64 +98,58 @@ document.addEventListener('DOMContentLoaded', () => {
       card.className = 'listing-card';
       card.innerHTML = `
         <div class="card-image-wrap">
-          <img src="${item.cover_image}" alt="${item.title}" class="card-image" loading="lazy" onerror="this.onerror=null;this.src='https://images.unsplash.com/photo-1560518883-ce09059eeffa?auto=format&fit=crop&w=800&q=80';" />
-          <span class="card-badge ${isBachelor ? 'badge-bachelor' : ''}">${formatCategory(item.category)}</span>
+          <img src="${esc(safeUrl(item.cover_image))}" alt="${esc(item.title)}" class="card-image" loading="lazy" data-fallback="${esc(window.NeerSafe.DEFAULT_PROP_IMG)}" />
+          <span class="card-badge ${isBachelor ? 'badge-bachelor' : ''}">${esc(formatCategory(item.category))}</span>
           ${renderRealityBadge(item.reality_score, true)}
-          <span class="area-tag">📍 ${districtTag}</span>
+          <span class="area-tag">📍 ${esc(districtTag)}</span>
         </div>
 
         <div class="card-content">
-          <h3 class="card-title" title="${item.title}">${item.title}</h3>
-          <p class="card-address">${item.area_address}</p>
+          <h3 class="card-title" title="${esc(item.title)}">${esc(item.title)}</h3>
+          <p class="card-address">${esc(item.area_address)}</p>
 
-          <!-- Visual Hero of Every Card: Total Monthly Cost -->
           <div class="total-cost-box">
             <span class="total-title">Total Monthly Cost</span>
-            <div class="total-amount">${formatBDT(totalCost)}<span class="per-mo">/mo</span></div>
+            <div class="total-amount">${esc(formatBDT(totalCost))}<span class="per-mo">/mo</span></div>
             <span class="total-subtitle">Rent + Gas + WASA + Elec</span>
           </div>
 
           <div class="card-features">
-            <span class="feature-item"><strong>🛏️ ${item.bedrooms}</strong> Beds</span>
-            <span class="feature-item"><strong>🚿 ${item.bathrooms}</strong> Baths</span>
-            <span class="feature-item"><strong>📐 ${item.size_sqft}</strong> sqft</span>
-            <span class="feature-item"><strong>🏢 ${item.floor_number}F</strong></span>
+            <span class="feature-item"><strong>🛏️ ${esc(item.bedrooms)}</strong> Beds</span>
+            <span class="feature-item"><strong>🚿 ${esc(item.bathrooms)}</strong> Baths</span>
+            <span class="feature-item"><strong>📐 ${esc(item.size_sqft)}</strong> sqft</span>
+            <span class="feature-item"><strong>🏢 ${esc(item.floor_number)}F</strong></span>
           </div>
 
-          <!-- Bangladesh Spec Badges -->
           <div class="card-tags">
-            <span class="spec-tag ${gasBadgeClass}">${gasBadgeText}</span>
+            <span class="spec-tag ${gasBadgeClass}">${esc(gasBadgeText)}</span>
             ${item.has_lift ? '<span class="spec-tag tag-lift">Lift Available</span>' : '<span class="spec-tag">Walk-up</span>'}
             ${item.bachelor_allowed ? '<span class="spec-tag" style="background:var(--color-secondary-subtle);color:var(--color-primary);border-color:var(--color-secondary-border);">Bachelor OK</span>' : ''}
           </div>
 
-          <!-- Compact Cost Breakdown -->
           <div class="cost-breakdown">
             <div class="cost-row">
               <span class="cost-label">Base Monthly Rent</span>
-              <span class="cost-value rent-val">${formatBDT(baseRent)}</span>
+              <span class="cost-value rent-val">${esc(formatBDT(baseRent))}</span>
             </div>
             <div class="cost-row">
-              <span class="cost-label" title="Service charge + Gas + Water + Electricity">
-                Est. Utilities & Service
-              </span>
-              <span class="cost-value utility-val">+ ${formatBDT(totalUtilityEstimate)}</span>
+              <span class="cost-label" title="Service charge + Gas + Water + Electricity">Est. Utilities &amp; Service</span>
+              <span class="cost-value utility-val">+ ${esc(formatBDT(totalUtilityEstimate))}</span>
             </div>
           </div>
 
           <div class="card-action">
-            <a href="/property?id=${item.id}" class="btn btn-primary btn-block">
-              View Details & Cost Breakdown
-            </a>
+            <a href="/property?id=${encodeURIComponent(item.id)}" class="btn btn-primary btn-block">View Details &amp; Cost Breakdown</a>
           </div>
         </div>
       `;
 
       listingsGrid.appendChild(card);
     });
+
+    if (window.NeerSafe) window.NeerSafe.bindImageFallbacks(listingsGrid);
   }
 
-  // Search Submission
   if (heroSearchForm) {
     heroSearchForm.addEventListener('submit', (e) => {
       e.preventDefault();
@@ -196,7 +158,6 @@ document.addEventListener('DOMContentLoaded', () => {
         max_total_cost: maxCostSelect.value,
         category: categorySelect.value
       });
-      // Scroll to listings section
       const listSec = document.getElementById('listings-section');
       if (listSec) listSec.scrollIntoView({ behavior: 'smooth' });
     });
@@ -218,7 +179,6 @@ document.addEventListener('DOMContentLoaded', () => {
     });
   }
 
-  // Quick Locality Chips
   document.querySelectorAll('.locality-chip').forEach(chip => {
     chip.addEventListener('click', () => {
       document.querySelectorAll('.locality-chip').forEach(c => c.classList.remove('active'));
@@ -231,6 +191,5 @@ document.addEventListener('DOMContentLoaded', () => {
     });
   });
 
-  // Initial Load
-  loadProperties({});
+  if (listingsGrid) loadProperties({});
 });

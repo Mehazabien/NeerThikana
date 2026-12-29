@@ -1,7 +1,6 @@
 /**
- * NeerThikana - Demo Payment Checkout JS
+ * NeerThikana - Demo Payment Checkout JS (XSS-safe & session-verified)
  */
-
 document.addEventListener('DOMContentLoaded', () => {
   let selectedMethod = 'bkash';
   let selectedAmount = 499;
@@ -21,31 +20,23 @@ document.addEventListener('DOMContentLoaded', () => {
   const payNowBtn = document.getElementById('pay-now-btn');
   const propertySelect = document.getElementById('property-select');
 
-  // Check URL query parameters for pre-selected property or plan
   const urlParams = new URLSearchParams(window.location.search);
   const paramPropId = urlParams.get('property_id');
-  const paramPlan = urlParams.get('plan');
   const paramAmount = urlParams.get('amount');
-
-  if (paramAmount) {
+  if (paramAmount && Number.isFinite(parseFloat(paramAmount))) {
     selectedAmount = parseFloat(paramAmount);
   }
 
-  // Method tab click
   methodCards.forEach(card => {
     card.addEventListener('click', () => {
       methodCards.forEach(c => c.classList.remove('active'));
       card.classList.add('active');
       selectedMethod = card.getAttribute('data-method');
-
-      Object.keys(paymentBoxes).forEach(m => {
-        paymentBoxes[m].classList.remove('active');
-      });
-      paymentBoxes[selectedMethod].classList.add('active');
+      Object.keys(paymentBoxes).forEach(m => paymentBoxes[m].classList.remove('active'));
+      if (paymentBoxes[selectedMethod]) paymentBoxes[selectedMethod].classList.add('active');
     });
   });
 
-  // Package radio selection
   document.querySelectorAll('input[name="pkg_choice"]').forEach(radio => {
     radio.addEventListener('change', (e) => {
       selectedAmount = parseFloat(e.target.value);
@@ -58,67 +49,73 @@ document.addEventListener('DOMContentLoaded', () => {
     summaryPkgName.textContent = selectedPkgName;
     summaryPkgSubtotal.textContent = `৳${selectedAmount}`;
     summaryTotal.textContent = `৳${selectedAmount}`;
-    payBtnLabel.textContent = `Pay ৳${selectedAmount} (Demo)`;
+    if (payBtnLabel) payBtnLabel.textContent = `Pay ৳${selectedAmount} (Demo)`;
   }
 
-  // Load properties into dropdown if available
-  fetch('/api/properties')
+  // Load only properties owned by the signed-in landlord/admin (using safe DOM Option elements)
+  fetch('/api/landlord/inventory')
     .then(r => r.json())
     .then(data => {
-      const props = data.data || [];
-      if (props.length > 0) {
-        propertySelect.innerHTML = props.slice(0, 15).map(p => `
-          <option value="${p.id}" ${paramPropId && parseInt(paramPropId, 10) === p.id ? 'selected' : ''}>
-            #${p.id} - ${p.title} (${p.district} - ৳${p.total_monthly_cost || p.rent_amount})
-          </option>
-        `).join('');
+      const props = (data && data.data) || [];
+      if (propertySelect) {
+        propertySelect.textContent = '';
+        if (props.length === 0) {
+          const opt = document.createElement('option');
+          opt.value = '';
+          opt.textContent = 'Account Plan / General Demo Checkout';
+          propertySelect.appendChild(opt);
+          return;
+        }
+        props.slice(0, 20).forEach(p => {
+          const opt = document.createElement('option');
+          opt.value = String(p.id);
+          opt.textContent = `#${p.id} - ${p.title} (${p.district} - ৳${p.total_monthly_cost || p.base_rent})`;
+          if (paramPropId && parseInt(paramPropId, 10) === Number(p.id)) opt.selected = true;
+          propertySelect.appendChild(opt);
+        });
       }
     })
-    .catch(err => console.log('Loaded default properties list'));
+    .catch(() => {});
 
-  // Trigger payment
   payNowBtn.addEventListener('click', async () => {
     payNowBtn.disabled = true;
-    payNowBtn.innerHTML = '<span>⏳</span> Processing Demo Transaction...';
+    payNowBtn.textContent = '⏳ Processing Demo Transaction...';
 
-    const propId = propertySelect.value;
-    let accountNum = '01711223344';
+    const propId = propertySelect ? propertySelect.value : '';
+    let accountNum = '';
     if (selectedMethod === 'bkash') {
-      accountNum = document.getElementById('bkash-number').value.trim() || '01711223344';
+      accountNum = document.getElementById('bkash-number').value.trim();
     } else if (selectedMethod === 'nagad') {
-      accountNum = document.getElementById('nagad-number').value.trim() || '01811223344';
-    } else {
-      accountNum = '•••• •••• •••• 4242';
+      accountNum = document.getElementById('nagad-number').value.trim();
     }
-
-    const payload = {
-      property_id: propId,
-      package_name: selectedPkgName,
-      amount: selectedAmount,
-      payment_method: selectedMethod,
-      account_number: accountNum,
-      customer_name: 'Valued Landlord',
-      customer_phone: accountNum.startsWith('01') ? accountNum : '01711223344'
-    };
 
     try {
       const res = await fetch('/api/payments/checkout', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(payload)
+        body: JSON.stringify({
+          property_id: propId || null,
+          package_name: selectedPkgName,
+          payment_method: selectedMethod,
+          account_number: accountNum
+        })
       });
       const data = await res.json();
-
       if (data.success && data.data) {
-        // Redirect to success receipt
-        window.location.href = `/payment-success?trx_id=${data.data.trx_id}&amount=${data.data.amount}&method=${data.data.payment_method}&property_id=${data.data.property_id}`;
+        const qs = new URLSearchParams({
+          trx_id: data.data.trx_id,
+          amount: String(data.data.amount),
+          method: data.data.payment_method,
+          property_id: String(data.data.property_id || '')
+        });
+        window.location.href = `/payment-success?${qs.toString()}`;
       } else {
         throw new Error(data.message || 'Payment simulation failed');
       }
     } catch (err) {
       alert('Error during checkout: ' + err.message);
       payNowBtn.disabled = false;
-      payNowBtn.innerHTML = '<span>💳</span> <span id="pay-btn-label">Pay ' + selectedAmount + ' (Demo)</span>';
+      payNowBtn.textContent = `Pay ৳${selectedAmount} (Demo)`;
     }
   });
 });

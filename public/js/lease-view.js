@@ -28,13 +28,13 @@ document.addEventListener('DOMContentLoaded', async () => {
     document.getElementById('doc-date').textContent = new Date(doc.created_at).toLocaleDateString('en-US', { month: 'long', day: 'numeric', year: 'numeric' });
 
     // Parties
-    document.getElementById('party-landlord-name').textContent = doc.landlord.name || 'Kabir Chowdhury';
-    document.getElementById('party-landlord-phone').textContent = doc.landlord.phone || '01711223344';
-    document.getElementById('party-landlord-nid').textContent = doc.landlord.nid || '19822691234567890';
+    document.getElementById('party-landlord-name').textContent = doc.landlord.name || '—';
+    document.getElementById('party-landlord-phone').textContent = doc.landlord.phone || '—';
+    document.getElementById('party-landlord-nid').textContent = doc.landlord.nid || '—';
 
-    document.getElementById('party-tenant-name').textContent = doc.tenant.name || 'Rahimul Islam';
-    document.getElementById('party-tenant-phone').textContent = doc.tenant.phone || '01671998877';
-    document.getElementById('party-tenant-nid').textContent = doc.tenant.nid || '19912699876543210';
+    document.getElementById('party-tenant-name').textContent = doc.tenant.name || '—';
+    document.getElementById('party-tenant-phone').textContent = doc.tenant.phone || '—';
+    document.getElementById('party-tenant-nid').textContent = doc.tenant.nid || '—';
 
     // Property specs
     const p = doc.property || {};

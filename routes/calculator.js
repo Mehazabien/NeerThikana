@@ -1,69 +1,63 @@
 /**
  * NeerThikana - Rent & Utility Split Calculator API Routes
- * Implements Feature 6: Flatshare / Bachelor Mess Expense Splitter
+ * /calculate is public (stateless computation with strict validation).
+ * /saved and /save require authentication and are scoped to req.user.id.
  */
 const express = require('express');
 const router = express.Router();
-const fs = require('fs');
-const path = require('path');
+const { requireAuth } = require('../middleware/auth');
+const { readStore, writeStore, getCollection, nextId } = require('../utils/store');
+const {
+  sanitizeString,
+  parseNumberInRange,
+  createRateLimiter
+} = require('../utils/security');
 
-const storePath = path.join(__dirname, '..', 'data', 'store.json');
+const writeLimiter = createRateLimiter({
+  windowMs: 60 * 1000,
+  max: 20,
+  message: 'Too many save requests. Please wait a moment.'
+});
 
-function getStore() {
-  return JSON.parse(fs.readFileSync(storePath, 'utf8'));
-}
-
-function saveStore(data) {
-  fs.writeFileSync(storePath, JSON.stringify(data, null, 2), 'utf8');
-}
-
-// POST /api/calculator/calculate - Calculate split and format breakdown
+// POST /api/calculator/calculate - Stateless validated split calculator
 router.post('/calculate', (req, res) => {
   try {
-    const {
-      title,
-      month_year,
-      total_rent,
-      utilities, // { wasa_water, gas_bill, electricity_prepaid, wifi_internet, maid_khala, waste_cleaning, other }
-      roommates // [ { name, room_rent, is_fixed_rent } ]
-    } = req.body;
+    const body = req.body || {};
+    const title = sanitizeString(body.title, 120) || 'Flatshare Calculation';
+    const monthStr = sanitizeString(body.month_year, 40) || 'Current Month';
+    const baseRent = parseNumberInRange(body.total_rent, 0, 10000000, 0);
+    const utils = (body.utilities && typeof body.utilities === 'object') ? body.utilities : {};
 
-    const baseRent = parseFloat(total_rent || 0);
-
-    const wat = parseFloat(utilities.wasa_water || 0);
-    const gas = parseFloat(utilities.gas_bill || 0);
-    const elec = parseFloat(utilities.electricity_prepaid || 0);
-    const wifi = parseFloat(utilities.wifi_internet || 0);
-    const maid = parseFloat(utilities.maid_khala || 0);
-    const waste = parseFloat(utilities.waste_cleaning || 0);
-    const other = parseFloat(utilities.other || 0);
+    const wat = parseNumberInRange(utils.wasa_water, 0, 1000000, 0);
+    const gas = parseNumberInRange(utils.gas_bill, 0, 1000000, 0);
+    const elec = parseNumberInRange(utils.electricity_prepaid, 0, 1000000, 0);
+    const wifi = parseNumberInRange(utils.wifi_internet, 0, 1000000, 0);
+    const maid = parseNumberInRange(utils.maid_khala, 0, 1000000, 0);
+    const waste = parseNumberInRange(utils.waste_cleaning, 0, 1000000, 0);
+    const other = parseNumberInRange(utils.other, 0, 1000000, 0);
 
     const totalUtilities = wat + gas + elec + wifi + maid + waste + other;
     const totalFlatExpense = baseRent + totalUtilities;
 
-    const numMembers = Array.isArray(roommates) && roommates.length > 0 ? roommates.length : 1;
+    const rawRoommates = Array.isArray(body.roommates) ? body.roommates.slice(0, 30) : [];
+    const numMembers = rawRoommates.length > 0 ? rawRoommates.length : 1;
     const perPersonUtilityShare = Math.round(totalUtilities / numMembers);
 
-    // Calculate individual member shares
-    const memberBreakdown = (roommates || []).map((m, idx) => {
-      const roomRent = parseFloat(m.room_rent || (baseRent / numMembers));
+    const memberBreakdown = rawRoommates.map((m, idx) => {
+      const roomRent = parseNumberInRange(m && m.room_rent, 0, 10000000, baseRent / numMembers);
       const myUtility = idx === numMembers - 1
-        ? totalUtilities - (perPersonUtilityShare * (numMembers - 1)) // ensure exact cents balance
+        ? totalUtilities - (perPersonUtilityShare * (numMembers - 1))
         : perPersonUtilityShare;
-      const totalPayable = roomRent + myUtility;
-
       return {
-        name: m.name || `Flatmate ${idx + 1}`,
+        name: sanitizeString(m && m.name, 80) || `Flatmate ${idx + 1}`,
         room_rent: Math.round(roomRent),
         utility_share: Math.round(myUtility),
-        total_payable: Math.round(totalPayable)
+        total_payable: Math.round(roomRent + myUtility)
       };
     });
 
-    // Generate WhatsApp / Messenger copyable text summary
-    const monthStr = month_year || 'Current Month';
     let summaryText = `🏡 *NeerThikana Flat Expense Split - ${monthStr}*\n`;
-    if (title) summaryText += `📍 Flat: ${title}\n`;
+    summaryText += `📍 Flat: ${title}\n`;
     summaryText += `-----------------------------------\n`;
     summaryText += `💰 *Base Flat Rent:* ৳${Math.round(baseRent).toLocaleString('en-IN')}\n`;
     summaryText += `💡 *Shared Utilities:* ৳${Math.round(totalUtilities).toLocaleString('en-IN')}\n`;
@@ -76,7 +70,6 @@ router.post('/calculate', (req, res) => {
     summaryText += `📊 *Total Monthly Expense:* ৳${Math.round(totalFlatExpense).toLocaleString('en-IN')}\n`;
     summaryText += `-----------------------------------\n`;
     summaryText += `👥 *Individual Breakdown (Rent + Utilities):*\n`;
-
     memberBreakdown.forEach((mb, i) => {
       summaryText += `${i + 1}. *${mb.name}*: ৳${mb.total_payable.toLocaleString('en-IN')} (Rent ৳${mb.room_rent.toLocaleString('en-IN')} + Bills ৳${mb.utility_share.toLocaleString('en-IN')})\n`;
     });
@@ -86,7 +79,7 @@ router.post('/calculate', (req, res) => {
     res.json({
       success: true,
       data: {
-        title: title || 'Flatshare Calculation',
+        title,
         month_year: monthStr,
         base_rent: Math.round(baseRent),
         total_utilities: Math.round(totalUtilities),
@@ -96,51 +89,53 @@ router.post('/calculate', (req, res) => {
         clipboard_summary: summaryText
       }
     });
-  } catch (err) {
-    console.error('Error calculating split:', err);
-    res.status(500).json({ success: false, message: 'Calculation error' });
+  } catch {
+    res.status(500).json({ success: false, message: 'Calculation error.' });
   }
 });
 
-// GET /api/calculator/saved - List saved calculations
-router.get('/saved', (req, res) => {
+// GET /api/calculator/saved - List authenticated user's saved calculations (admin sees all)
+router.get('/saved', requireAuth, (req, res) => {
   try {
-    const store = getStore();
-    res.json({
-      success: true,
-      data: store.split_calculations || []
-    });
-  } catch (err) {
-    res.status(500).json({ success: false, message: 'Failed to fetch saved calculations' });
+    const store = readStore();
+    const all = getCollection(store, 'split_calculations');
+    const isAdmin = req.user.role === 'admin' && !req.user.is_demo;
+    const scoped = isAdmin ? all : all.filter(s => Number(s.user_id) === Number(req.user.id));
+    res.json({ success: true, data: scoped });
+  } catch {
+    res.status(500).json({ success: false, message: 'Failed to fetch saved calculations.' });
   }
 });
 
-// POST /api/calculator/save - Save a split calculation
-router.post('/save', (req, res) => {
+// POST /api/calculator/save - Save a validated split calculation owned by req.user.id
+router.post('/save', requireAuth, writeLimiter, (req, res) => {
   try {
-    const store = getStore();
-    if (!store.split_calculations) store.split_calculations = [];
-
-    const newId = store.split_calculations.length > 0
-      ? Math.max(...store.split_calculations.map(s => s.id)) + 1
-      : 1;
+    const body = req.body || {};
+    const store = readStore();
+    const calcs = getCollection(store, 'split_calculations');
+    const isAdmin = req.user.role === 'admin' && !req.user.is_demo;
 
     const calculation = {
-      id: newId,
-      ...req.body,
+      id: nextId(calcs),
+      user_id: isAdmin ? null : Number(req.user.id),
+      title: sanitizeString(body.title, 120) || 'Flatshare Calculation',
+      month_year: sanitizeString(body.month_year, 40) || 'Current Month',
+      total_rent: parseNumberInRange(body.total_rent, 0, 10000000, 0),
+      total_utilities: parseNumberInRange(body.total_utilities, 0, 10000000, 0),
+      total_expense: parseNumberInRange(body.total_expense, 0, 20000000, 0),
       created_at: new Date().toISOString()
     };
 
-    store.split_calculations.unshift(calculation);
-    saveStore(store);
+    calcs.unshift(calculation);
+    writeStore(store);
 
     res.status(201).json({
       success: true,
-      message: 'Calculation saved successfully!',
+      message: 'Calculation saved successfully.',
       data: calculation
     });
-  } catch (err) {
-    res.status(500).json({ success: false, message: 'Failed to save calculation' });
+  } catch {
+    res.status(500).json({ success: false, message: 'Failed to save calculation.' });
   }
 });
 

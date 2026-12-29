@@ -1,214 +1,263 @@
 /**
  * NeerThikana - Tenant-Landlord Messaging API Routes
- * Implements Feature 3: In-App Direct Messaging
+ * Strictly authenticated; only conversation participants (or admin) may read/send messages.
+ * Never trusts sender_id, sender_role, or sender_name from client request.
  */
 const express = require('express');
 const router = express.Router();
-const fs = require('fs');
-const path = require('path');
+const { requireAuth } = require('../middleware/auth');
+const { readStore, writeStore, getCollection, nextId } = require('../utils/store');
+const {
+  parsePositiveInt,
+  sanitizeString,
+  safeImageUrl,
+  createRateLimiter
+} = require('../utils/security');
 
-const storePath = path.join(__dirname, '..', 'data', 'store.json');
+const sendLimiter = createRateLimiter({
+  windowMs: 60 * 1000,
+  max: 30,
+  message: 'Too many messages sent. Please wait a moment.'
+});
 
-function getStore() {
-  return JSON.parse(fs.readFileSync(storePath, 'utf8'));
+router.use(requireAuth);
+
+function isAdminUser(user) {
+  return user && user.role === 'admin' && !user.is_demo;
 }
 
-function saveStore(data) {
-  fs.writeFileSync(storePath, JSON.stringify(data, null, 2), 'utf8');
-}
-
-// GET /api/messages/conversations - List conversations for a user
+// GET /api/messages/conversations - List conversations for the authenticated user
 router.get('/conversations', (req, res) => {
   try {
-    const store = getStore();
-    const role = req.query.role || 'tenant'; // 'tenant' or 'landlord'
-    const userId = parseInt(req.query.user_id || (role === 'landlord' ? '1' : '4'), 10);
+    const store = readStore();
+    const conversations = getCollection(store, 'conversations');
+    const properties = getCollection(store, 'properties');
+    const photos = getCollection(store, 'property_photos');
+    const users = getCollection(store, 'users');
+    const messages = getCollection(store, 'messages');
 
-    const convs = (store.conversations || []).filter(c => {
-      return role === 'landlord' ? c.landlord_id === userId : c.tenant_id === userId;
-    });
+    const userId = isAdminUser(req.user) ? null : Number(req.user.id);
+    const convs = isAdminUser(req.user)
+      ? conversations
+      : conversations.filter(c => Number(c.tenant_id) === userId || Number(c.landlord_id) === userId);
 
-    // Enrich conversation metadata
     const enriched = convs.map(c => {
-      const prop = (store.properties || []).find(p => p.id === c.property_id) || {
-        title: 'Rental Flat',
-        thana: 'Dhaka',
-        district: 'Dhaka'
-      };
-      const photo = (store.property_photos || []).find(ph => ph.property_id === c.property_id) || {
-        photo_url: 'https://images.unsplash.com/photo-1502672260266-1c1ef2d93688?auto=format&fit=crop&w=800&q=80'
-      };
-      const tenant = (store.users || []).find(u => u.id === c.tenant_id) || { full_name: 'Rahimul Islam' };
-      const landlord = (store.users || []).find(u => u.id === c.landlord_id) || { full_name: 'Kabir Chowdhury' };
+      const prop = properties.find(p => Number(p.id) === Number(c.property_id)) || {};
+      const photo = photos.find(ph => Number(ph.property_id) === Number(c.property_id) && ph.is_cover) ||
+                    photos.find(ph => Number(ph.property_id) === Number(c.property_id)) || {};
+      const tenant = users.find(u => Number(u.id) === Number(c.tenant_id)) || {};
+      const landlord = users.find(u => Number(u.id) === Number(c.landlord_id)) || {};
 
-      const convMessages = (store.messages || []).filter(m => m.conversation_id === c.id);
+      const convMessages = messages.filter(m => Number(m.conversation_id) === Number(c.id));
       const lastMsg = convMessages.length > 0 ? convMessages[convMessages.length - 1] : null;
-      const unreadCount = convMessages.filter(m => !m.is_read && m.sender_role !== role).length;
+      const unreadCount = isAdminUser(req.user)
+        ? 0
+        : convMessages.filter(m => !m.is_read && Number(m.sender_id) !== userId).length;
 
       return {
-        id: c.id,
-        property_id: c.property_id,
-        property_title: prop.title,
-        property_location: `${prop.thana}, ${prop.district}`,
-        property_image: photo.photo_url,
-        tenant_id: c.tenant_id,
-        tenant_name: tenant.full_name,
-        landlord_id: c.landlord_id,
-        landlord_name: landlord.full_name,
+        id: Number(c.id),
+        property_id: Number(c.property_id),
+        property_title: prop.title || 'Rental Flat',
+        property_location: `${prop.thana || 'Dhaka'}, ${prop.district || 'Dhaka'}`,
+        property_image: safeImageUrl(photo.photo_url),
+        tenant_id: Number(c.tenant_id),
+        tenant_name: tenant.full_name || 'Tenant',
+        landlord_id: Number(c.landlord_id),
+        landlord_name: landlord.full_name || 'Landlord',
         last_message: lastMsg ? lastMsg.message_text : 'No messages yet',
         last_message_time: lastMsg ? lastMsg.created_at : c.created_at,
         unread_count: unreadCount
       };
     });
 
-    // Sort by most recent activity
     enriched.sort((a, b) => new Date(b.last_message_time) - new Date(a.last_message_time));
 
     res.json({ success: true, count: enriched.length, data: enriched });
-  } catch (err) {
-    console.error('Error fetching conversations:', err);
-    res.status(500).json({ success: false, message: 'Failed to load conversations' });
+  } catch {
+    res.status(500).json({ success: false, message: 'Failed to load conversations.' });
   }
 });
 
-// GET /api/messages/conversations/:id - Get conversation history
+// GET /api/messages/conversations/:id - Get conversation history (participants or admin only)
 router.get('/conversations/:id', (req, res) => {
   try {
-    const convId = parseInt(req.params.id, 10);
-    const role = req.query.role || 'tenant';
-    const store = getStore();
+    const convId = parsePositiveInt(req.params.id);
+    if (!convId) {
+      return res.status(400).json({ success: false, message: 'Invalid conversation ID.' });
+    }
 
-    const conversation = (store.conversations || []).find(c => c.id === convId);
+    const store = readStore();
+    const conversations = getCollection(store, 'conversations');
+    const conversation = conversations.find(c => Number(c.id) === convId);
     if (!conversation) {
-      return res.status(404).json({ success: false, message: 'Conversation thread not found' });
+      return res.status(404).json({ success: false, message: 'Conversation thread not found.' });
     }
 
-    const prop = (store.properties || []).find(p => p.id === conversation.property_id) || {};
-    const photo = (store.property_photos || []).find(ph => ph.property_id === conversation.property_id) || {};
-    const tenant = (store.users || []).find(u => u.id === conversation.tenant_id) || {};
-    const landlord = (store.users || []).find(u => u.id === conversation.landlord_id) || {};
+    const admin = isAdminUser(req.user);
+    const userId = admin ? null : Number(req.user.id);
+    const isParticipant = Number(conversation.tenant_id) === userId || Number(conversation.landlord_id) === userId;
+    if (!admin && !isParticipant) {
+      return res.status(403).json({ success: false, message: 'Forbidden: you are not a participant in this conversation.' });
+    }
 
-    // Mark messages sent by the other party as read
+    const properties = getCollection(store, 'properties');
+    const photos = getCollection(store, 'property_photos');
+    const users = getCollection(store, 'users');
+    const messages = getCollection(store, 'messages');
+
+    const prop = properties.find(p => Number(p.id) === Number(conversation.property_id)) || {};
+    const photo = photos.find(ph => Number(ph.property_id) === Number(conversation.property_id) && ph.is_cover) ||
+                  photos.find(ph => Number(ph.property_id) === Number(conversation.property_id)) || {};
+    const tenant = users.find(u => Number(u.id) === Number(conversation.tenant_id)) || {};
+    const landlord = users.find(u => Number(u.id) === Number(conversation.landlord_id)) || {};
+
     let updated = false;
-    (store.messages || []).forEach(m => {
-      if (m.conversation_id === convId && m.sender_role !== role && !m.is_read) {
-        m.is_read = true;
-        updated = true;
-      }
-    });
-
-    if (updated) {
-      saveStore(store);
+    if (!admin) {
+      messages.forEach(m => {
+        if (Number(m.conversation_id) === convId && Number(m.sender_id) !== userId && !m.is_read) {
+          m.is_read = true;
+          updated = true;
+        }
+      });
+      if (updated) writeStore(store);
     }
 
-    const convMessages = (store.messages || [])
-      .filter(m => m.conversation_id === convId)
-      .sort((a, b) => new Date(a.created_at) - new Date(b.created_at));
+    const convMessages = messages
+      .filter(m => Number(m.conversation_id) === convId)
+      .sort((a, b) => new Date(a.created_at) - new Date(b.created_at))
+      .map(m => ({
+        id: Number(m.id),
+        conversation_id: Number(m.conversation_id),
+        sender_id: Number(m.sender_id),
+        sender_role: m.sender_role,
+        sender_name: m.sender_name || 'User',
+        message_text: m.message_text || '',
+        is_read: Boolean(m.is_read),
+        created_at: m.created_at
+      }));
 
     res.json({
       success: true,
       data: {
         conversation: {
-          id: conversation.id,
-          property_id: conversation.property_id,
-          property_title: prop.title,
-          property_location: `${prop.thana}, ${prop.district}`,
-          property_image: photo.photo_url,
-          tenant_name: tenant.full_name,
-          tenant_phone: tenant.phone,
-          landlord_name: landlord.full_name,
-          landlord_phone: landlord.phone
+          id: Number(conversation.id),
+          property_id: Number(conversation.property_id),
+          property_title: prop.title || 'Rental Flat',
+          property_location: `${prop.thana || 'Dhaka'}, ${prop.district || 'Dhaka'}`,
+          property_image: safeImageUrl(photo.photo_url),
+          tenant_id: Number(conversation.tenant_id),
+          tenant_name: tenant.full_name || 'Tenant',
+          tenant_phone: tenant.phone || '',
+          landlord_id: Number(conversation.landlord_id),
+          landlord_name: landlord.full_name || 'Landlord',
+          landlord_phone: landlord.phone || ''
         },
         messages: convMessages
       }
     });
-  } catch (err) {
-    console.error('Error loading thread:', err);
-    res.status(500).json({ success: false, message: 'Failed to load thread' });
+  } catch {
+    res.status(500).json({ success: false, message: 'Failed to load conversation.' });
   }
 });
 
-// POST /api/messages/send - Send a message or start a new thread
-router.post('/send', (req, res) => {
+// POST /api/messages/send - Send message as authenticated user (participants or admin only)
+router.post('/send', sendLimiter, (req, res) => {
   try {
-    const {
-      conversation_id,
-      property_id,
-      sender_id,
-      sender_role,
-      sender_name,
-      message_text
-    } = req.body;
-
-    if (!message_text || !message_text.trim()) {
-      return res.status(400).json({ success: false, message: 'Message text cannot be empty' });
+    const messageText = sanitizeString(req.body.message_text, 2000);
+    if (!messageText) {
+      return res.status(400).json({ success: false, message: 'Message text cannot be empty.' });
     }
 
-    const store = getStore();
-    if (!store.conversations) store.conversations = [];
-    if (!store.messages) store.messages = [];
+    const store = readStore();
+    const conversations = getCollection(store, 'conversations');
+    const messages = getCollection(store, 'messages');
+    const properties = getCollection(store, 'properties');
 
-    let targetConvId = parseInt(conversation_id || '0', 10);
+    const admin = isAdminUser(req.user);
+    const senderId = admin ? 0 : Number(req.user.id);
+    const convIdParam = req.body.conversation_id ? parsePositiveInt(req.body.conversation_id) : null;
+    const propIdParam = req.body.property_id ? parsePositiveInt(req.body.property_id) : null;
 
-    // If conversation_id is not provided, look up by property_id and sender
-    if (!targetConvId && property_id) {
-      const propId = parseInt(property_id, 10);
-      const prop = (store.properties || []).find(p => p.id === propId);
-      if (!prop) {
-        return res.status(404).json({ success: false, message: 'Property not found' });
+    if (req.body.conversation_id && !convIdParam) {
+      return res.status(400).json({ success: false, message: 'Invalid conversation ID.' });
+    }
+    if (req.body.property_id && !propIdParam) {
+      return res.status(400).json({ success: false, message: 'Invalid property ID.' });
+    }
+
+    let conversation = null;
+
+    if (convIdParam) {
+      conversation = conversations.find(c => Number(c.id) === convIdParam);
+      if (!conversation) {
+        return res.status(404).json({ success: false, message: 'Conversation not found.' });
       }
-
-      const tenantId = sender_role === 'tenant' ? (parseInt(sender_id, 10) || 4) : 4;
-      const landlordId = prop.landlord_id;
-
-      let existing = store.conversations.find(c => c.property_id === propId && c.tenant_id === tenantId && c.landlord_id === landlordId);
-
-      if (!existing) {
-        targetConvId = store.conversations.length > 0 ? Math.max(...store.conversations.map(c => c.id)) + 1 : 1;
-        const newConv = {
-          id: targetConvId,
-          property_id: propId,
-          tenant_id: tenantId,
+      const isParticipant = Number(conversation.tenant_id) === senderId || Number(conversation.landlord_id) === senderId;
+      if (!admin && !isParticipant) {
+        return res.status(403).json({ success: false, message: 'Forbidden: you are not a participant in this conversation.' });
+      }
+    } else if (propIdParam) {
+      const prop = properties.find(p => Number(p.id) === propIdParam);
+      if (!prop) {
+        return res.status(404).json({ success: false, message: 'Property not found.' });
+      }
+      const landlordId = Number(prop.landlord_id);
+      if (admin) {
+        return res.status(400).json({ success: false, message: 'Admin must specify an existing conversation_id.' });
+      }
+      if (landlordId === senderId) {
+        return res.status(400).json({ success: false, message: 'You cannot start a conversation with yourself.' });
+      }
+      // Demo users may only message landlords? Actually a demo tenant messaging a property owner
+      // creates a thread whose participant IDs are the demo tenant and the property's landlord.
+      // That never exposes other tenants' threads.
+      conversation = conversations.find(c =>
+        Number(c.property_id) === propIdParam &&
+        Number(c.tenant_id) === senderId &&
+        Number(c.landlord_id) === landlordId
+      );
+      if (!conversation) {
+        conversation = {
+          id: nextId(conversations),
+          property_id: propIdParam,
+          tenant_id: senderId,
           landlord_id: landlordId,
           created_at: new Date().toISOString(),
           updated_at: new Date().toISOString()
         };
-        store.conversations.push(newConv);
-      } else {
-        targetConvId = existing.id;
-        existing.updated_at = new Date().toISOString();
+        conversations.push(conversation);
       }
+    } else {
+      return res.status(400).json({ success: false, message: 'Please provide conversation_id or property_id.' });
     }
 
-    const newMsgId = store.messages.length > 0 ? Math.max(...store.messages.map(m => m.id)) + 1 : 1;
+    const senderRole = admin
+      ? 'admin'
+      : (Number(conversation.landlord_id) === senderId ? 'landlord' : 'tenant');
+
     const newMsg = {
-      id: newMsgId,
-      conversation_id: targetConvId,
-      sender_id: parseInt(sender_id || (sender_role === 'landlord' ? '1' : '4'), 10),
-      sender_role: sender_role || 'tenant',
-      sender_name: sender_name || (sender_role === 'landlord' ? 'Kabir Chowdhury' : 'Rahimul Islam'),
-      message_text: message_text.trim(),
+      id: nextId(messages),
+      conversation_id: Number(conversation.id),
+      sender_id: senderId,
+      sender_role: senderRole,
+      sender_name: req.user.full_name || 'User',
+      message_text: messageText,
       is_read: false,
       created_at: new Date().toISOString()
     };
 
-    store.messages.push(newMsg);
-
-    // Update conversation timestamp
-    const c = store.conversations.find(conv => conv.id === targetConvId);
-    if (c) c.updated_at = newMsg.created_at;
-
-    saveStore(store);
+    messages.push(newMsg);
+    conversation.updated_at = newMsg.created_at;
+    writeStore(store);
 
     res.status(201).json({
       success: true,
-      message: 'Message sent successfully',
+      message: 'Message sent successfully.',
       data: newMsg,
-      conversation_id: targetConvId
+      conversation_id: Number(conversation.id)
     });
-  } catch (err) {
-    console.error('Error sending message:', err);
-    res.status(500).json({ success: false, message: 'Failed to send message' });
+  } catch {
+    res.status(500).json({ success: false, message: 'Failed to send message.' });
   }
 });
 

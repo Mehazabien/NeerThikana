@@ -1,100 +1,137 @@
 /**
  * NeerThikana - Landlord Inventory Management API Routes
- * Implements Feature 1: Rental listings and landlord inventory management
+ * Strictly requires authenticated landlord or admin role.
+ * Ownership is enforced from req.user.id — never from request body or query params.
  */
 const express = require('express');
 const router = express.Router();
 const db = require('../config/db');
+const { requireRole } = require('../middleware/auth');
+const {
+  sanitizeString,
+  parsePositiveInt,
+  parseIntInRange,
+  parseNumberInRange,
+  isValidEnum,
+  isValidDateString,
+  isSafeHttpUrl,
+  whitelistPropertyPublic,
+  createRateLimiter
+} = require('../utils/security');
 
-const DEFAULT_LANDLORD_ID = parseInt(process.env.DEMO_LANDLORD_ID || '1', 10);
+const ALLOWED_CATEGORIES = new Set(['family', 'bachelor_male', 'bachelor_female', 'sublet']);
+const ALLOWED_GAS_TYPES = new Set(['titas_line', 'lpg_cylinder', 'none']);
+const ALLOWED_WATER_TYPES = new Set(['wasa_24_7', 'wasa_scheduled', 'deep_tubewell']);
+const ALLOWED_ELEC_TYPES = new Set(['prepaid', 'postpaid']);
+const ALLOWED_GEN_TYPES = new Set(['full', 'partial', 'none']);
+const ALLOWED_STATUSES = new Set(['available', 'rented', 'inactive']);
 
-// GET /api/landlord/inventory - View all properties owned by landlord
+const writeLimiter = createRateLimiter({
+  windowMs: 60 * 1000,
+  max: 20,
+  message: 'Too many property changes. Please slow down.'
+});
+
+// Only authenticated landlords and admins may access /api/landlord/*
+router.use(requireRole('landlord', 'admin'));
+
+// GET /api/landlord/inventory - View properties owned by the authenticated landlord (admin sees all)
 router.get('/inventory', async (req, res) => {
   try {
-    const landlordId = req.query.landlord_id ? parseInt(req.query.landlord_id, 10) : DEFAULT_LANDLORD_ID;
+    const isAdmin = req.user.role === 'admin' && !req.user.is_demo;
+    const ownerId = isAdmin ? null : Number(req.user.id);
 
-    const properties = await db.query(`
-      SELECT 
-        p.*,
-        c.base_rent,
-        c.service_charge,
-        c.est_gas_bill,
-        c.est_water_bill,
-        c.est_electricity_bill,
-        c.total_monthly_cost,
-        (SELECT photo_url FROM property_photos ph WHERE ph.property_id = p.id AND ph.is_cover = 1 LIMIT 1) as cover_image
-      FROM properties p
-      JOIN property_costs c ON p.id = c.property_id
-      WHERE p.landlord_id = ?
-      ORDER BY p.id DESC
-    `, [landlordId]);
+    const sql = isAdmin
+      ? `SELECT p.*, c.base_rent, c.service_charge, c.est_gas_bill, c.est_water_bill, c.est_electricity_bill, c.total_monthly_cost,
+           (SELECT photo_url FROM property_photos ph WHERE ph.property_id = p.id AND ph.is_cover = 1 LIMIT 1) as cover_image
+         FROM properties p
+         JOIN property_costs c ON p.id = c.property_id
+         ORDER BY p.id DESC`
+      : `SELECT p.*, c.base_rent, c.service_charge, c.est_gas_bill, c.est_water_bill, c.est_electricity_bill, c.total_monthly_cost,
+           (SELECT photo_url FROM property_photos ph WHERE ph.property_id = p.id AND ph.is_cover = 1 LIMIT 1) as cover_image
+         FROM properties p
+         JOIN property_costs c ON p.id = c.property_id
+         WHERE p.landlord_id = ?
+         ORDER BY p.id DESC`;
 
-    const landlordProps = properties.filter(p => p.landlord_id === landlordId);
+    const properties = await db.query(sql, isAdmin ? [] : [ownerId]);
+    const scopedProps = isAdmin
+      ? properties
+      : properties.filter(p => Number(p.landlord_id) === ownerId);
 
-    // Summary statistics for landlord dashboard
     const stats = {
-      total: landlordProps.length,
-      available: landlordProps.filter(p => p.status === 'available').length,
-      rented: landlordProps.filter(p => p.status === 'rented').length,
-      total_monthly_expected_revenue: landlordProps
+      total: scopedProps.length,
+      available: scopedProps.filter(p => p.status === 'available').length,
+      rented: scopedProps.filter(p => p.status === 'rented').length,
+      total_monthly_expected_revenue: scopedProps
         .filter(p => p.status === 'rented')
-        .reduce((sum, p) => sum + Number(p.base_rent), 0)
+        .reduce((sum, p) => sum + Number(p.base_rent || 0), 0)
     };
 
     res.json({
       success: true,
       stats,
-      data: landlordProps
+      data: scopedProps.map(p => whitelistPropertyPublic(p, { includeLandlordPhone: false }))
     });
-  } catch (err) {
-    console.error('Error fetching landlord inventory:', err);
-    res.status(500).json({ success: false, message: 'Failed to load inventory' });
+  } catch {
+    res.status(500).json({ success: false, message: 'Failed to load inventory.' });
   }
 });
 
-// POST /api/landlord/properties - Add a new property to inventory
-router.post('/properties', async (req, res) => {
+// POST /api/landlord/properties - Add a new property owned by req.user.id
+router.post('/properties', writeLimiter, async (req, res) => {
   try {
-    const landlordId = req.body.landlord_id ? parseInt(req.body.landlord_id, 10) : DEFAULT_LANDLORD_ID;
-    const {
-      title,
-      description,
-      category,
-      district,
-      thana,
-      area_address,
-      size_sqft,
-      bedrooms,
-      bathrooms,
-      balconies,
-      floor_number,
-      total_floors,
-      has_lift,
-      gas_type,
-      water_supply,
-      electricity_type,
-      generator_backup,
-      bachelor_allowed,
-      available_from,
-      // Cost fields (Feature 2)
-      base_rent,
-      service_charge,
-      est_gas_bill,
-      est_water_bill,
-      est_electricity_bill,
-      advance_deposit_months,
-      photo_url
-    } = req.body;
+    const isAdmin = req.user.role === 'admin' && !req.user.is_demo;
+    const ownerId = isAdmin ? 1 : Number(req.user.id);
 
-    // Validation
-    if (!title || !thana || !area_address || !base_rent) {
+    const title = sanitizeString(req.body.title, 180);
+    const description = sanitizeString(req.body.description, 2000) || 'No description provided.';
+    const categoryRaw = sanitizeString(req.body.category, 30).toLowerCase() || 'family';
+    const district = sanitizeString(req.body.district, 60) || 'Dhaka';
+    const thana = sanitizeString(req.body.thana, 60);
+    const areaAddress = sanitizeString(req.body.area_address, 250);
+    const baseRent = parseNumberInRange(req.body.base_rent, 1, 10000000, null);
+
+    if (!title || !thana || !areaAddress || baseRent === null) {
       return res.status(400).json({
         success: false,
-        message: 'Please provide Title, Location/Thana, Address, and Base Rent.'
+        message: 'Please provide valid Title, Location/Thana, Address, and Base Rent.'
       });
     }
 
-    // 1. Insert into properties
+    if (!isValidEnum(categoryRaw, ALLOWED_CATEGORIES)) {
+      return res.status(400).json({ success: false, message: 'Invalid property category.' });
+    }
+
+    const gasType = isValidEnum(req.body.gas_type, ALLOWED_GAS_TYPES) ? req.body.gas_type : 'titas_line';
+    const waterSupply = isValidEnum(req.body.water_supply, ALLOWED_WATER_TYPES) ? req.body.water_supply : 'wasa_24_7';
+    const electricityType = isValidEnum(req.body.electricity_type, ALLOWED_ELEC_TYPES) ? req.body.electricity_type : 'prepaid';
+    const generatorBackup = isValidEnum(req.body.generator_backup, ALLOWED_GEN_TYPES) ? req.body.generator_backup : 'partial';
+
+    const rawDate = sanitizeString(req.body.available_from, 20);
+    const availableFrom = isValidDateString(rawDate) ? rawDate : new Date().toISOString().split('T')[0];
+
+    const sizeSqft = parseIntInRange(req.body.size_sqft, 50, 50000, 1000);
+    const bedrooms = parseIntInRange(req.body.bedrooms, 0, 20, 2);
+    const bathrooms = parseIntInRange(req.body.bathrooms, 0, 20, 2);
+    const balconies = parseIntInRange(req.body.balconies, 0, 20, 1);
+    const floorNumber = parseIntInRange(req.body.floor_number, 0, 100, 2);
+    const totalFloors = parseIntInRange(req.body.total_floors, 1, 100, 6);
+    const serviceCharge = parseNumberInRange(req.body.service_charge, 0, 1000000, 0);
+    const estGasBill = parseNumberInRange(req.body.est_gas_bill, 0, 500000, 0);
+    const estWaterBill = parseNumberInRange(req.body.est_water_bill, 0, 500000, 0);
+    const estElecBill = parseNumberInRange(req.body.est_electricity_bill, 0, 500000, 0);
+    const advMonths = parseIntInRange(req.body.advance_deposit_months, 0, 24, 2);
+
+    const rawPhotoUrl = sanitizeString(req.body.photo_url, 1000);
+    if (rawPhotoUrl && !isSafeHttpUrl(rawPhotoUrl, false)) {
+      return res.status(400).json({
+        success: false,
+        message: 'Photo URL must be a valid http:// or https:// URL.'
+      });
+    }
+    const imageToUse = rawPhotoUrl || 'https://images.unsplash.com/photo-1560448204-e02f11c3d0e2?auto=format&fit=crop&w=800&q=80';
+
     const propResult = await db.query(`
       INSERT INTO properties (
         landlord_id, district, title, description, category, thana, area_address,
@@ -103,60 +140,47 @@ router.post('/properties', async (req, res) => {
         bachelor_allowed, status, available_from
       ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
     `, [
-      landlordId,
-      district || 'Dhaka',
+      ownerId,
+      district,
       title,
-      description || 'No description provided.',
-      category || 'family',
+      description,
+      categoryRaw,
       thana,
-      area_address,
-      parseInt(size_sqft || '1000', 10),
-      parseInt(bedrooms || '2', 10),
-      parseInt(bathrooms || '2', 10),
-      parseInt(balconies || '1', 10),
-      parseInt(floor_number || '2', 10),
-      parseInt(total_floors || '6', 10),
-      has_lift ? 1 : 0,
-      gas_type || 'titas_line',
-      water_supply || 'wasa_24_7',
-      electricity_type || 'prepaid',
-      generator_backup || 'partial',
-      bachelor_allowed ? 1 : 0,
+      areaAddress,
+      sizeSqft,
+      bedrooms,
+      bathrooms,
+      balconies,
+      floorNumber,
+      totalFloors,
+      req.body.has_lift ? 1 : 0,
+      gasType,
+      waterSupply,
+      electricityType,
+      generatorBackup,
+      req.body.bachelor_allowed ? 1 : 0,
       'available',
-      available_from || new Date().toISOString().split('T')[0]
+      availableFrom
     ]);
 
     const propertyId = propResult.insertId;
-
-    // 2. Insert into property_costs
-    const bRent = parseFloat(base_rent || 0);
-    const sCharge = parseFloat(service_charge || 0);
-    const gBill = parseFloat(est_gas_bill || 0);
-    const wBill = parseFloat(est_water_bill || 0);
-    const eBill = parseFloat(est_electricity_bill || 0);
-    const advMonths = parseInt(advance_deposit_months || '2', 10);
 
     await db.query(`
       INSERT INTO property_costs (
         property_id, base_rent, service_charge, est_gas_bill, est_water_bill, est_electricity_bill, advance_deposit_months
       ) VALUES (?, ?, ?, ?, ?, ?, ?)
-    `, [propertyId, bRent, sCharge, gBill, wBill, eBill, advMonths]);
-
-    // 3. Insert cover photo
-    const imageToUse = photo_url && photo_url.trim().length > 0 
-      ? photo_url.trim() 
-      : 'https://images.unsplash.com/photo-1560448204-e02f11c3d0e2?auto=format&fit=crop&w=800&q=80';
+    `, [propertyId, baseRent, serviceCharge, estGasBill, estWaterBill, estElecBill, advMonths]);
 
     await db.query(`
       INSERT INTO property_photos (property_id, photo_url, is_cover)
       VALUES (?, ?, 1)
     `, [propertyId, imageToUse]);
 
-    const totalCost = bRent + sCharge + gBill + wBill + eBill;
+    const totalCost = baseRent + serviceCharge + estGasBill + estWaterBill + estElecBill;
 
     res.status(201).json({
       success: true,
-      message: 'Property listed successfully in landlord inventory!',
+      message: 'Property listed successfully in your inventory.',
       data: {
         id: propertyId,
         title,
@@ -164,48 +188,74 @@ router.post('/properties', async (req, res) => {
         total_monthly_cost: totalCost
       }
     });
-  } catch (err) {
-    console.error('Error creating property in inventory:', err);
-    res.status(500).json({ success: false, message: 'Failed to create listing' });
+  } catch {
+    res.status(500).json({ success: false, message: 'Failed to create listing.' });
   }
 });
 
-// PATCH /api/landlord/properties/:id/status - Toggle Available / Rented
-router.patch('/properties/:id/status', async (req, res) => {
+// PATCH /api/landlord/properties/:id/status - Toggle Available / Rented (owner or admin only)
+router.patch('/properties/:id/status', writeLimiter, async (req, res) => {
   try {
-    const propId = parseInt(req.params.id, 10);
-    const { status } = req.body;
-
-    if (!['available', 'rented', 'inactive'].includes(status)) {
-      return res.status(400).json({ success: false, message: 'Invalid status value' });
+    const propId = parsePositiveInt(req.params.id);
+    if (!propId) {
+      return res.status(400).json({ success: false, message: 'Invalid property ID.' });
     }
 
-    await db.query(`UPDATE properties SET status = ? WHERE id = ?`, [status, propId]);
+    const status = sanitizeString(req.body.status, 20).toLowerCase();
+    if (!isValidEnum(status, ALLOWED_STATUSES)) {
+      return res.status(400).json({ success: false, message: 'Invalid status value.' });
+    }
+
+    const rows = await db.query('SELECT * FROM properties WHERE id = ?', [propId]);
+    const prop = rows.find(p => Number(p.id) === propId);
+    if (!prop) {
+      return res.status(404).json({ success: false, message: 'Property not found.' });
+    }
+
+    const isAdmin = req.user.role === 'admin' && !req.user.is_demo;
+    if (!isAdmin && Number(prop.landlord_id) !== Number(req.user.id)) {
+      return res.status(403).json({ success: false, message: 'Forbidden: you do not own this property.' });
+    }
+
+    await db.query('UPDATE properties SET status = ? WHERE id = ?', [status, propId]);
 
     res.json({
       success: true,
-      message: `Property status updated to "${status}"`,
+      message: `Property status updated to "${status}".`,
       status
     });
-  } catch (err) {
-    console.error('Error updating property status:', err);
-    res.status(500).json({ success: false, message: 'Failed to update status' });
+  } catch {
+    res.status(500).json({ success: false, message: 'Failed to update status.' });
   }
 });
 
-// DELETE /api/landlord/properties/:id - Delete property listing
-router.delete('/properties/:id', async (req, res) => {
+// DELETE /api/landlord/properties/:id - Delete property listing (owner or admin only)
+router.delete('/properties/:id', writeLimiter, async (req, res) => {
   try {
-    const propId = parseInt(req.params.id, 10);
-    await db.query(`DELETE FROM properties WHERE id = ?`, [propId]);
+    const propId = parsePositiveInt(req.params.id);
+    if (!propId) {
+      return res.status(400).json({ success: false, message: 'Invalid property ID.' });
+    }
+
+    const rows = await db.query('SELECT * FROM properties WHERE id = ?', [propId]);
+    const prop = rows.find(p => Number(p.id) === propId);
+    if (!prop) {
+      return res.status(404).json({ success: false, message: 'Property not found.' });
+    }
+
+    const isAdmin = req.user.role === 'admin' && !req.user.is_demo;
+    if (!isAdmin && Number(prop.landlord_id) !== Number(req.user.id)) {
+      return res.status(403).json({ success: false, message: 'Forbidden: you do not own this property.' });
+    }
+
+    await db.query('DELETE FROM properties WHERE id = ?', [propId]);
 
     res.json({
       success: true,
       message: 'Property listing removed from inventory successfully.'
     });
-  } catch (err) {
-    console.error('Error deleting property:', err);
-    res.status(500).json({ success: false, message: 'Failed to delete property' });
+  } catch {
+    res.status(500).json({ success: false, message: 'Failed to delete property.' });
   }
 });
 

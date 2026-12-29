@@ -1,7 +1,6 @@
 /**
- * NeerThikana - DMP Police Verification Form JS
+ * NeerThikana - DMP Police Verification Form JS (XSS-safe)
  */
-
 document.addEventListener('DOMContentLoaded', () => {
   const membersTbody = document.getElementById('members-tbody');
   const addMemberBtn = document.getElementById('add-member-btn');
@@ -9,36 +8,49 @@ document.addEventListener('DOMContentLoaded', () => {
   const form = document.getElementById('dmp-form');
   const feedback = document.getElementById('form-feedback');
 
-  // Add a family member row
+  function makeCellInput(className, placeholder, value, type = 'text', required = false) {
+    const td = document.createElement('td');
+    const input = document.createElement('input');
+    input.type = type;
+    input.className = `form-control ${className}`;
+    input.placeholder = placeholder;
+    input.value = value || '';
+    input.style.padding = '4px 8px';
+    input.style.fontSize = '0.85rem';
+    if (required) input.required = true;
+    td.appendChild(input);
+    return td;
+  }
+
   function addMemberRow(data = {}) {
     const tr = document.createElement('tr');
     tr.className = 'member-row';
-    tr.innerHTML = `
-      <td><input type="text" class="form-control m-name" placeholder="Member Name" value="${data.name || ''}" style="padding: 4px 8px; font-size: 0.85rem;" required /></td>
-      <td><input type="text" class="form-control m-age" placeholder="Age (e.g. 28)" value="${data.age || ''}" style="padding: 4px 8px; font-size: 0.85rem;" /></td>
-      <td><input type="text" class="form-control m-rel" placeholder="e.g. Wife, Son" value="${data.relation || ''}" style="padding: 4px 8px; font-size: 0.85rem;" required /></td>
-      <td><input type="text" class="form-control m-occ" placeholder="Occupation" value="${data.occupation || ''}" style="padding: 4px 8px; font-size: 0.85rem;" /></td>
-      <td><input type="tel" class="form-control m-phone" placeholder="017xxxxxxxx" value="${data.phone || ''}" style="padding: 4px 8px; font-size: 0.85rem;" /></td>
-      <td style="text-align: center;">
-        <button type="button" class="btn btn-outline btn-remove-member" style="color: #dc2626; border-color: #fca5a5; padding: 3px 8px; font-size: 0.75rem;" title="Remove Member">&times;</button>
-      </td>
-    `;
-    membersTbody.appendChild(tr);
+    tr.appendChild(makeCellInput('m-name', 'Member Name', data.name, 'text', true));
+    tr.appendChild(makeCellInput('m-age', 'Age (e.g. 28)', data.age));
+    tr.appendChild(makeCellInput('m-rel', 'e.g. Wife, Son', data.relation, 'text', true));
+    tr.appendChild(makeCellInput('m-occ', 'Occupation', data.occupation));
+    tr.appendChild(makeCellInput('m-phone', '017xxxxxxxx', data.phone, 'tel'));
 
-    tr.querySelector('.btn-remove-member').addEventListener('click', () => {
-      tr.remove();
-    });
+    const actionTd = document.createElement('td');
+    actionTd.style.textAlign = 'center';
+    const removeBtn = document.createElement('button');
+    removeBtn.type = 'button';
+    removeBtn.className = 'btn btn-outline btn-remove-member';
+    removeBtn.style.cssText = 'color: #dc2626; border-color: #fca5a5; padding: 3px 8px; font-size: 0.75rem;';
+    removeBtn.title = 'Remove Member';
+    removeBtn.textContent = '×';
+    removeBtn.addEventListener('click', () => tr.remove());
+    actionTd.appendChild(removeBtn);
+    tr.appendChild(actionTd);
+
+    membersTbody.appendChild(tr);
   }
 
-  // Initial default rows
   addMemberRow({ name: 'Nusrat Jahan', age: '28', relation: 'Wife', occupation: 'School Teacher', phone: '01715000000' });
   addMemberRow({ name: 'Rayyan Islam', age: '3', relation: 'Son', occupation: 'Child', phone: 'N/A' });
 
-  addMemberBtn.addEventListener('click', () => {
-    addMemberRow();
-  });
+  addMemberBtn.addEventListener('click', () => addMemberRow());
 
-  // Prefill Sample Data for instant testing
   prefillBtn.addEventListener('click', () => {
     document.getElementById('tenant_name').value = 'Rahimul Islam';
     document.getElementById('father_name').value = 'Rafiqul Islam';
@@ -83,20 +95,17 @@ document.addEventListener('DOMContentLoaded', () => {
     feedback.style.background = '#dbeafe';
     feedback.style.color = '#1e40af';
     feedback.style.border = '1px solid #bfdbfe';
-    feedback.textContent = '⚡ Sample data prefilled successfully! Click "Generate Official CIMS PDF Form" below.';
+    feedback.textContent = 'Sample data prefilled successfully! Click "Generate Official CIMS PDF Form" below.';
   });
 
-  // Handle Form Submission
   form.addEventListener('submit', async (e) => {
     e.preventDefault();
-
-    // Gather family members
     const familyMembers = [];
     document.querySelectorAll('.member-row').forEach(row => {
       const name = row.querySelector('.m-name').value.trim();
       if (name) {
         familyMembers.push({
-          name: name,
+          name,
           age: row.querySelector('.m-age').value.trim(),
           relation: row.querySelector('.m-rel').value.trim(),
           occupation: row.querySelector('.m-occ').value.trim(),
@@ -153,27 +162,24 @@ document.addEventListener('DOMContentLoaded', () => {
         body: JSON.stringify(payload)
       });
       const data = await res.json();
-
       if (data.success && data.data) {
         feedback.style.display = 'block';
         feedback.style.background = '#d1fae5';
         feedback.style.color = '#065f46';
         feedback.style.border = '1px solid #a7f3d0';
-        feedback.textContent = `✅ Success! Form Reference: ${data.data.ref_code}. Redirecting to printable view...`;
-
+        feedback.textContent = `Success! Form Reference: ${data.data.ref_code}. Redirecting to printable view...`;
         setTimeout(() => {
-          window.location.href = `/dmp-view?id=${data.data.id}`;
-        }, 1200);
+          window.location.href = `/dmp-view?id=${encodeURIComponent(data.data.id)}`;
+        }, 800);
       } else {
         throw new Error(data.message || 'Submission failed');
       }
     } catch (err) {
-      console.error(err);
       feedback.style.display = 'block';
       feedback.style.background = '#fee2e2';
       feedback.style.color = '#b91c1c';
       feedback.style.border = '1px solid #fca5a5';
-      feedback.textContent = `❌ Error: ${err.message}`;
+      feedback.textContent = `Error: ${err.message}`;
       submitBtn.disabled = false;
       submitBtn.textContent = '👮 Generate Official CIMS PDF Form';
     }

@@ -38,9 +38,9 @@
           <li><a href="/calculator"><span>🧮</span> Split Calc</a></li>
           <li><a href="/dmp-form"><span>👮</span> DMP Form</a></li>
           <li><a href="/pricing" class="active"><span>💎</span> Pricing</a></li>
-          <li><a href="/admin"><span>⚙️</span> Admin</a></li>
+          <li hidden><a href="/admin"><span>⚙️</span> Admin</a></li>
           <li><a href="/login" id="nav-login-btn"><span>🔑</span> Login</a></li>
-          <li><a href="/inventory" class="nav-inventory-btn"><span>📋</span> Inventory</a></li>
+          <li hidden><a href="/inventory" class="nav-inventory-btn"><span>📋</span> Inventory</a></li>
         </ul>
       </nav>
     </div>
@@ -95,7 +95,7 @@
         <a href="/search" class="btn btn-secondary" style="padding: 10px 22px;">
           <span>🔍</span> View Promoted Search
         </a>
-        <button onclick="window.print()" class="btn btn-outline" style="padding: 10px 20px;">
+        <button data-action="print" class="btn btn-outline" style="padding: 10px 20px;">
           <span>🖨️</span> Print Receipt
         </button>
       </div>
@@ -113,14 +113,6 @@
     </div>
   </footer>
 
-  <script>
-    document.addEventListener('DOMContentLoaded', () => {
-      const p = new URLSearchParams(window.location.search);
-      if (p.get('trx_id')) document.getElementById('receipt-trx').textContent = p.get('trx_id');
-      if (p.get('amount')) document.getElementById('receipt-amount').textContent = '৳' + p.get('amount') + ' BDT';
-      if (p.get('method')) document.getElementById('receipt-method').textContent = p.get('method').toUpperCase();
-      document.getElementById('receipt-date').textContent = new Date().toLocaleString('en-US', { timeZone: 'Asia/Dhaka' }) + ' BST';
-    });
-  </script>
+  <script src="js/payment-success.js"></script>
 </body>
 </html>
