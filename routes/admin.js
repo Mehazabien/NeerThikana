@@ -6,7 +6,7 @@
 const express = require('express');
 const router = express.Router();
 const { requireAdmin } = require('../middleware/auth');
-const { readStore, writeStore, getCollection } = require('../utils/store');
+const { readStore, writeStore, handleWriteError, getCollection } = require('../utils/store');
 const {
   parsePositiveInt,
   sanitizeString,
@@ -169,8 +169,8 @@ router.delete('/properties/:id', (req, res) => {
       success: true,
       message: `Property ID #${propId} has been deleted.`
     });
-  } catch {
-    res.status(500).json({ success: false, message: 'Server error deleting property.' });
+  } catch (err) {
+    return handleWriteError(res, err, 'Server error deleting property.');
   }
 });
 

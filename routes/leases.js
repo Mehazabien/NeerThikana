@@ -6,7 +6,7 @@
 const express = require('express');
 const router = express.Router();
 const { requireAuth } = require('../middleware/auth');
-const { readStore, writeStore, getCollection, nextId } = require('../utils/store');
+const { readStore, writeStore, handleWriteError, getCollection, nextId } = require('../utils/store');
 const {
   parsePositiveInt,
   parseNumberInRange,
@@ -15,6 +15,7 @@ const {
   isValidEnum,
   isValidDateString,
   maskNid,
+  sameUserId,
   createRateLimiter
 } = require('../utils/security');
 
@@ -34,8 +35,7 @@ function isAdminUser(user) {
 
 function isLeaseParticipant(user, lease) {
   if (isAdminUser(user)) return true;
-  const uid = Number(user.id);
-  return Number(lease.landlord_id) === uid || Number(lease.tenant_id) === uid;
+  return sameUserId(lease.landlord_id, user.id) || sameUserId(lease.tenant_id, user.id);
 }
 
 // GET /api/leases - List only agreements where authenticated user is a party (admin sees all)
@@ -56,9 +56,9 @@ router.get('/', (req, res) => {
         property_title: prop.title || 'Rental Flat',
         property_location: `${prop.thana || 'Dhaka'}, ${prop.district || 'Dhaka'}`,
         property_address: prop.area_address || '',
-        landlord_id: Number(l.landlord_id),
+        landlord_id: l.landlord_id,
         landlord_name: l.landlord_name || 'Landlord',
-        tenant_id: Number(l.tenant_id),
+        tenant_id: l.tenant_id,
         tenant_name: l.tenant_name || 'Tenant',
         tenant_phone: l.tenant_phone || '',
         start_date: l.start_date,
@@ -113,7 +113,7 @@ router.get('/:id', (req, res) => {
     const tenant = users.find(u => Number(u.id) === Number(lease.tenant_id)) || {};
 
     const admin = isAdminUser(req.user);
-    const uid = admin ? null : Number(req.user.id);
+    const uid = admin ? null : req.user.id;
 
     const documentData = {
       id: Number(lease.id),
@@ -151,12 +151,12 @@ router.get('/:id', (req, res) => {
       landlord: {
         name: lease.landlord_name || landlord.full_name || 'Landlord',
         phone: lease.landlord_phone || landlord.phone || '',
-        nid: (admin || Number(lease.landlord_id) === uid) ? (lease.landlord_nid || '') : maskNid(lease.landlord_nid)
+        nid: (admin || sameUserId(lease.landlord_id, uid)) ? (lease.landlord_nid || '') : maskNid(lease.landlord_nid)
       },
       tenant: {
         name: lease.tenant_name || tenant.full_name || 'Tenant',
         phone: lease.tenant_phone || tenant.phone || '',
-        nid: (admin || Number(lease.tenant_id) === uid) ? (lease.tenant_nid || '') : maskNid(lease.tenant_nid)
+        nid: (admin || sameUserId(lease.tenant_id, uid)) ? (lease.tenant_nid || '') : maskNid(lease.tenant_nid)
       }
     };
 
@@ -199,7 +199,7 @@ router.post('/', writeLimiter, (req, res) => {
       return res.status(404).json({ success: false, message: 'Property not found.' });
     }
 
-    if (!admin && Number(prop.landlord_id) !== Number(req.user.id)) {
+    if (!admin && !sameUserId(prop.landlord_id, req.user.id)) {
       return res.status(403).json({ success: false, message: 'Forbidden: you can only create leases for your own properties.' });
     }
 
@@ -215,7 +215,7 @@ router.post('/', writeLimiter, (req, res) => {
       id: newId,
       agreement_number: agreementNumber,
       property_id: propId,
-      landlord_id: Number(prop.landlord_id),
+      landlord_id: prop.landlord_id,
       landlord_name: sanitizeString(req.body.landlord_name, 120) || req.user.full_name || 'Landlord',
       landlord_phone: sanitizeString(req.body.landlord_phone, 20) || req.user.phone || '',
       landlord_nid: sanitizeString(req.body.landlord_nid, 30),
@@ -251,8 +251,8 @@ router.post('/', writeLimiter, (req, res) => {
         created_at: newLease.created_at
       }
     });
-  } catch {
-    res.status(500).json({ success: false, message: 'Failed to create agreement.' });
+  } catch (err) {
+    return handleWriteError(res, err, 'Failed to create agreement.');
   }
 });
 
@@ -275,7 +275,7 @@ router.patch('/:id/status', writeLimiter, (req, res) => {
     }
 
     const admin = isAdminUser(req.user);
-    if (!admin && Number(lease.landlord_id) !== Number(req.user.id)) {
+    if (!admin && !sameUserId(lease.landlord_id, req.user.id)) {
       return res.status(403).json({ success: false, message: 'Forbidden: only the owning landlord or admin can change lease status.' });
     }
 
@@ -287,8 +287,8 @@ router.patch('/:id/status', writeLimiter, (req, res) => {
       message: `Agreement status updated to ${status}.`,
       status
     });
-  } catch {
-    res.status(500).json({ success: false, message: 'Failed to update lease status.' });
+  } catch (err) {
+    return handleWriteError(res, err, 'Failed to update lease status.');
   }
 });
 

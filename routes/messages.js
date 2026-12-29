@@ -6,11 +6,12 @@
 const express = require('express');
 const router = express.Router();
 const { requireAuth } = require('../middleware/auth');
-const { readStore, writeStore, getCollection, nextId } = require('../utils/store');
+const { readStore, writeStore, handleWriteError, getCollection, nextId } = require('../utils/store');
 const {
   parsePositiveInt,
   sanitizeString,
   safeImageUrl,
+  sameUserId,
   createRateLimiter
 } = require('../utils/security');
 
@@ -36,10 +37,10 @@ router.get('/conversations', (req, res) => {
     const users = getCollection(store, 'users');
     const messages = getCollection(store, 'messages');
 
-    const userId = isAdminUser(req.user) ? null : Number(req.user.id);
+    const userId = isAdminUser(req.user) ? null : req.user.id;
     const convs = isAdminUser(req.user)
       ? conversations
-      : conversations.filter(c => Number(c.tenant_id) === userId || Number(c.landlord_id) === userId);
+      : conversations.filter(c => sameUserId(c.tenant_id, userId) || sameUserId(c.landlord_id, userId));
 
     const enriched = convs.map(c => {
       const prop = properties.find(p => Number(p.id) === Number(c.property_id)) || {};
@@ -52,7 +53,7 @@ router.get('/conversations', (req, res) => {
       const lastMsg = convMessages.length > 0 ? convMessages[convMessages.length - 1] : null;
       const unreadCount = isAdminUser(req.user)
         ? 0
-        : convMessages.filter(m => !m.is_read && Number(m.sender_id) !== userId).length;
+        : convMessages.filter(m => !m.is_read && !sameUserId(m.sender_id, userId)).length;
 
       return {
         id: Number(c.id),
@@ -60,9 +61,9 @@ router.get('/conversations', (req, res) => {
         property_title: prop.title || 'Rental Flat',
         property_location: `${prop.thana || 'Dhaka'}, ${prop.district || 'Dhaka'}`,
         property_image: safeImageUrl(photo.photo_url),
-        tenant_id: Number(c.tenant_id),
+        tenant_id: c.tenant_id,
         tenant_name: tenant.full_name || 'Tenant',
-        landlord_id: Number(c.landlord_id),
+        landlord_id: c.landlord_id,
         landlord_name: landlord.full_name || 'Landlord',
         last_message: lastMsg ? lastMsg.message_text : 'No messages yet',
         last_message_time: lastMsg ? lastMsg.created_at : c.created_at,
@@ -94,8 +95,8 @@ router.get('/conversations/:id', (req, res) => {
     }
 
     const admin = isAdminUser(req.user);
-    const userId = admin ? null : Number(req.user.id);
-    const isParticipant = Number(conversation.tenant_id) === userId || Number(conversation.landlord_id) === userId;
+    const userId = admin ? null : req.user.id;
+    const isParticipant = sameUserId(conversation.tenant_id, userId) || sameUserId(conversation.landlord_id, userId);
     if (!admin && !isParticipant) {
       return res.status(403).json({ success: false, message: 'Forbidden: you are not a participant in this conversation.' });
     }
@@ -114,12 +115,18 @@ router.get('/conversations/:id', (req, res) => {
     let updated = false;
     if (!admin) {
       messages.forEach(m => {
-        if (Number(m.conversation_id) === convId && Number(m.sender_id) !== userId && !m.is_read) {
+        if (Number(m.conversation_id) === convId && !sameUserId(m.sender_id, userId) && !m.is_read) {
           m.is_read = true;
           updated = true;
         }
       });
-      if (updated) writeStore(store);
+      if (updated) {
+        try {
+          writeStore(store);
+        } catch {
+          // Non-fatal on read-only storage: still return conversation history
+        }
+      }
     }
 
     const convMessages = messages
@@ -128,7 +135,7 @@ router.get('/conversations/:id', (req, res) => {
       .map(m => ({
         id: Number(m.id),
         conversation_id: Number(m.conversation_id),
-        sender_id: Number(m.sender_id),
+        sender_id: m.sender_id,
         sender_role: m.sender_role,
         sender_name: m.sender_name || 'User',
         message_text: m.message_text || '',
@@ -145,10 +152,10 @@ router.get('/conversations/:id', (req, res) => {
           property_title: prop.title || 'Rental Flat',
           property_location: `${prop.thana || 'Dhaka'}, ${prop.district || 'Dhaka'}`,
           property_image: safeImageUrl(photo.photo_url),
-          tenant_id: Number(conversation.tenant_id),
+          tenant_id: conversation.tenant_id,
           tenant_name: tenant.full_name || 'Tenant',
           tenant_phone: tenant.phone || '',
-          landlord_id: Number(conversation.landlord_id),
+          landlord_id: conversation.landlord_id,
           landlord_name: landlord.full_name || 'Landlord',
           landlord_phone: landlord.phone || ''
         },
@@ -174,7 +181,7 @@ router.post('/send', sendLimiter, (req, res) => {
     const properties = getCollection(store, 'properties');
 
     const admin = isAdminUser(req.user);
-    const senderId = admin ? 0 : Number(req.user.id);
+    const senderId = admin ? 0 : req.user.id;
     const convIdParam = req.body.conversation_id ? parsePositiveInt(req.body.conversation_id) : null;
     const propIdParam = req.body.property_id ? parsePositiveInt(req.body.property_id) : null;
 
@@ -192,7 +199,7 @@ router.post('/send', sendLimiter, (req, res) => {
       if (!conversation) {
         return res.status(404).json({ success: false, message: 'Conversation not found.' });
       }
-      const isParticipant = Number(conversation.tenant_id) === senderId || Number(conversation.landlord_id) === senderId;
+      const isParticipant = sameUserId(conversation.tenant_id, senderId) || sameUserId(conversation.landlord_id, senderId);
       if (!admin && !isParticipant) {
         return res.status(403).json({ success: false, message: 'Forbidden: you are not a participant in this conversation.' });
       }
@@ -201,20 +208,17 @@ router.post('/send', sendLimiter, (req, res) => {
       if (!prop) {
         return res.status(404).json({ success: false, message: 'Property not found.' });
       }
-      const landlordId = Number(prop.landlord_id);
+      const landlordId = prop.landlord_id;
       if (admin) {
         return res.status(400).json({ success: false, message: 'Admin must specify an existing conversation_id.' });
       }
-      if (landlordId === senderId) {
+      if (sameUserId(landlordId, senderId)) {
         return res.status(400).json({ success: false, message: 'You cannot start a conversation with yourself.' });
       }
-      // Demo users may only message landlords? Actually a demo tenant messaging a property owner
-      // creates a thread whose participant IDs are the demo tenant and the property's landlord.
-      // That never exposes other tenants' threads.
       conversation = conversations.find(c =>
         Number(c.property_id) === propIdParam &&
-        Number(c.tenant_id) === senderId &&
-        Number(c.landlord_id) === landlordId
+        sameUserId(c.tenant_id, senderId) &&
+        sameUserId(c.landlord_id, landlordId)
       );
       if (!conversation) {
         conversation = {
@@ -233,7 +237,7 @@ router.post('/send', sendLimiter, (req, res) => {
 
     const senderRole = admin
       ? 'admin'
-      : (Number(conversation.landlord_id) === senderId ? 'landlord' : 'tenant');
+      : (sameUserId(conversation.landlord_id, senderId) ? 'landlord' : 'tenant');
 
     const newMsg = {
       id: nextId(messages),
@@ -256,8 +260,8 @@ router.post('/send', sendLimiter, (req, res) => {
       data: newMsg,
       conversation_id: Number(conversation.id)
     });
-  } catch {
-    res.status(500).json({ success: false, message: 'Failed to send message.' });
+  } catch (err) {
+    return handleWriteError(res, err, 'Failed to send message.');
   }
 });
 

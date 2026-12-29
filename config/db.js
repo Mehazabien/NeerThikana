@@ -7,7 +7,7 @@ const fs = require('fs');
 const path = require('path');
 const initialData = require('../data/initial-data');
 const { storePath, readStore, writeStore } = require('../utils/store');
-const { safeImageUrl } = require('../utils/security');
+const { safeImageUrl, sameUserId, normalizeOwnerId } = require('../utils/security');
 
 let pool = null;
 let useMySQL = false;
@@ -121,7 +121,7 @@ function executeLocalQuery(sql, params) {
       };
       const coverPhoto = photos.find(ph => Number(ph.property_id) === Number(p.id) && ph.is_cover) ||
                          photos.find(ph => Number(ph.property_id) === Number(p.id));
-      const landlord = users.find(u => Number(u.id) === Number(p.landlord_id)) || null;
+      const landlord = users.find(u => sameUserId(u.id, p.landlord_id)) || null;
 
       return {
         ...p,
@@ -143,8 +143,8 @@ function executeLocalQuery(sql, params) {
     });
 
     if (lower.includes('landlord_id = ?')) {
-      const lId = Number(params[0]);
-      list = list.filter(item => Number(item.landlord_id) === lId);
+      const lId = params[0];
+      list = list.filter(item => sameUserId(item.landlord_id, lId));
     }
 
     if (lower.includes('where p.id = ?') || lower.includes('where id = ?') || lower.includes('p.id = ?')) {
@@ -186,7 +186,7 @@ function executeLocalQuery(sql, params) {
 
     const newProp = {
       id: newId,
-      landlord_id: Number(landlord_id),
+      landlord_id: normalizeOwnerId(landlord_id),
       district: district || 'Dhaka',
       title,
       description,

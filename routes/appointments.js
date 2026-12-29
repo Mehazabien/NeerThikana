@@ -5,7 +5,7 @@
 const express = require('express');
 const router = express.Router();
 const { requireAuth } = require('../middleware/auth');
-const { readStore, writeStore, getCollection, nextId } = require('../utils/store');
+const { readStore, writeStore, handleWriteError, getCollection, nextId } = require('../utils/store');
 const {
   parsePositiveInt,
   sanitizeString,
@@ -14,6 +14,7 @@ const {
   isValidBdPhone,
   safeImageUrl,
   maskPhone,
+  sameUserId,
   createRateLimiter
 } = require('../utils/security');
 
@@ -42,11 +43,11 @@ router.get('/', (req, res) => {
     const users = getCollection(store, 'users');
 
     const admin = isAdminUser(req.user);
-    const userId = admin ? null : Number(req.user.id);
+    const userId = admin ? null : req.user.id;
 
     const list = admin
       ? all
-      : all.filter(a => Number(a.tenant_id) === userId || Number(a.landlord_id) === userId);
+      : all.filter(a => sameUserId(a.tenant_id, userId) || sameUserId(a.landlord_id, userId));
 
     const enriched = list.map(a => {
       const prop = properties.find(p => Number(p.id) === Number(a.property_id)) || {};
@@ -64,12 +65,12 @@ router.get('/', (req, res) => {
         property_location: `${prop.thana || 'Dhaka'}, ${prop.district || 'Dhaka'}`,
         property_address: prop.area_address || '',
         property_image: safeImageUrl(photo.photo_url),
-        tenant_id: Number(a.tenant_id),
+        tenant_id: a.tenant_id,
         tenant_name: a.tenant_name || 'Tenant',
-        tenant_phone: revealContact || Number(a.tenant_id) === userId ? (a.tenant_phone || '') : maskPhone(a.tenant_phone),
-        landlord_id: Number(a.landlord_id),
+        tenant_phone: revealContact || sameUserId(a.tenant_id, userId) ? (a.tenant_phone || '') : maskPhone(a.tenant_phone),
+        landlord_id: a.landlord_id,
         landlord_name: landlord.full_name || 'Property Owner',
-        landlord_phone: revealContact || Number(a.landlord_id) === userId ? (landlord.phone || '') : maskPhone(landlord.phone),
+        landlord_phone: revealContact || sameUserId(a.landlord_id, userId) ? (landlord.phone || '') : maskPhone(landlord.phone),
         preferred_date: a.preferred_date,
         time_slot: a.time_slot,
         status: a.status,
@@ -130,10 +131,10 @@ router.post('/', writeLimiter, (req, res) => {
       id: nextId(appointments),
       property_id: propId,
       property_title: prop.title,
-      tenant_id: Number(req.user.id),
+      tenant_id: req.user.id,
       tenant_name: req.user.full_name || 'Tenant',
       tenant_phone: tenantPhone || req.user.phone || '',
-      landlord_id: Number(prop.landlord_id),
+      landlord_id: prop.landlord_id,
       preferred_date: preferredDate,
       time_slot: timeSlot,
       status: 'pending',
@@ -157,8 +158,8 @@ router.post('/', writeLimiter, (req, res) => {
         created_at: newAppt.created_at
       }
     });
-  } catch {
-    res.status(500).json({ success: false, message: 'Failed to schedule appointment.' });
+  } catch (err) {
+    return handleWriteError(res, err, 'Failed to schedule appointment.');
   }
 });
 
@@ -181,9 +182,9 @@ router.patch('/:id/status', writeLimiter, (req, res) => {
     }
 
     const admin = isAdminUser(req.user);
-    const userId = admin ? null : Number(req.user.id);
-    const isTenant = Number(appt.tenant_id) === userId;
-    const isLandlord = Number(appt.landlord_id) === userId;
+    const userId = admin ? null : req.user.id;
+    const isTenant = sameUserId(appt.tenant_id, userId);
+    const isLandlord = sameUserId(appt.landlord_id, userId);
 
     if (!admin && !isTenant && !isLandlord) {
       return res.status(403).json({ success: false, message: 'Forbidden: you do not have access to this appointment.' });
@@ -207,8 +208,8 @@ router.patch('/:id/status', writeLimiter, (req, res) => {
         updated_at: appt.updated_at
       }
     });
-  } catch {
-    res.status(500).json({ success: false, message: 'Failed to update appointment status.' });
+  } catch (err) {
+    return handleWriteError(res, err, 'Failed to update appointment status.');
   }
 });
 

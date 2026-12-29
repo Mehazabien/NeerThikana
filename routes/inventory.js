@@ -16,8 +16,10 @@ const {
   isValidDateString,
   isSafeHttpUrl,
   whitelistPropertyPublic,
+  sameUserId,
   createRateLimiter
 } = require('../utils/security');
+const { handleWriteError } = require('../utils/store');
 
 const ALLOWED_CATEGORIES = new Set(['family', 'bachelor_male', 'bachelor_female', 'sublet']);
 const ALLOWED_GAS_TYPES = new Set(['titas_line', 'lpg_cylinder', 'none']);
@@ -39,7 +41,7 @@ router.use(requireRole('landlord', 'admin'));
 router.get('/inventory', async (req, res) => {
   try {
     const isAdmin = req.user.role === 'admin' && !req.user.is_demo;
-    const ownerId = isAdmin ? null : Number(req.user.id);
+    const ownerId = isAdmin ? null : req.user.id;
 
     const sql = isAdmin
       ? `SELECT p.*, c.base_rent, c.service_charge, c.est_gas_bill, c.est_water_bill, c.est_electricity_bill, c.total_monthly_cost,
@@ -57,7 +59,7 @@ router.get('/inventory', async (req, res) => {
     const properties = await db.query(sql, isAdmin ? [] : [ownerId]);
     const scopedProps = isAdmin
       ? properties
-      : properties.filter(p => Number(p.landlord_id) === ownerId);
+      : properties.filter(p => sameUserId(p.landlord_id, ownerId));
 
     const stats = {
       total: scopedProps.length,
@@ -82,7 +84,7 @@ router.get('/inventory', async (req, res) => {
 router.post('/properties', writeLimiter, async (req, res) => {
   try {
     const isAdmin = req.user.role === 'admin' && !req.user.is_demo;
-    const ownerId = isAdmin ? 1 : Number(req.user.id);
+    const ownerId = isAdmin ? 1 : req.user.id;
 
     const title = sanitizeString(req.body.title, 180);
     const description = sanitizeString(req.body.description, 2000) || 'No description provided.';
@@ -188,8 +190,8 @@ router.post('/properties', writeLimiter, async (req, res) => {
         total_monthly_cost: totalCost
       }
     });
-  } catch {
-    res.status(500).json({ success: false, message: 'Failed to create listing.' });
+  } catch (err) {
+    return handleWriteError(res, err, 'Failed to create listing.');
   }
 });
 
@@ -213,7 +215,7 @@ router.patch('/properties/:id/status', writeLimiter, async (req, res) => {
     }
 
     const isAdmin = req.user.role === 'admin' && !req.user.is_demo;
-    if (!isAdmin && Number(prop.landlord_id) !== Number(req.user.id)) {
+    if (!isAdmin && !sameUserId(prop.landlord_id, req.user.id)) {
       return res.status(403).json({ success: false, message: 'Forbidden: you do not own this property.' });
     }
 
@@ -224,8 +226,8 @@ router.patch('/properties/:id/status', writeLimiter, async (req, res) => {
       message: `Property status updated to "${status}".`,
       status
     });
-  } catch {
-    res.status(500).json({ success: false, message: 'Failed to update status.' });
+  } catch (err) {
+    return handleWriteError(res, err, 'Failed to update status.');
   }
 });
 
@@ -244,7 +246,7 @@ router.delete('/properties/:id', writeLimiter, async (req, res) => {
     }
 
     const isAdmin = req.user.role === 'admin' && !req.user.is_demo;
-    if (!isAdmin && Number(prop.landlord_id) !== Number(req.user.id)) {
+    if (!isAdmin && !sameUserId(prop.landlord_id, req.user.id)) {
       return res.status(403).json({ success: false, message: 'Forbidden: you do not own this property.' });
     }
 
@@ -254,8 +256,8 @@ router.delete('/properties/:id', writeLimiter, async (req, res) => {
       success: true,
       message: 'Property listing removed from inventory successfully.'
     });
-  } catch {
-    res.status(500).json({ success: false, message: 'Failed to delete property.' });
+  } catch (err) {
+    return handleWriteError(res, err, 'Failed to delete property.');
   }
 });
 

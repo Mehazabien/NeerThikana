@@ -7,12 +7,13 @@
 const express = require('express');
 const router = express.Router();
 const { requireAuth } = require('../middleware/auth');
-const { readStore, writeStore, getCollection, nextId } = require('../utils/store');
+const { readStore, writeStore, handleWriteError, getCollection, nextId } = require('../utils/store');
 const {
   parsePositiveInt,
   sanitizeString,
   isValidDateString,
   isValidEmail,
+  sameUserId,
   createRateLimiter
 } = require('../utils/security');
 
@@ -30,9 +31,8 @@ function isAdminUser(user) {
 
 function canAccessDmpRecord(user, record) {
   if (isAdminUser(user)) return true;
-  const uid = Number(user.id);
-  if (record.owner_user_id !== undefined && Number(record.owner_user_id) === uid) return true;
-  if (record.landlord_id !== undefined && Number(record.landlord_id) === uid) return true;
+  if (sameUserId(record.owner_user_id, user.id)) return true;
+  if (sameUserId(record.landlord_id, user.id)) return true;
   return false;
 }
 
@@ -85,7 +85,7 @@ router.post('/submit', writeLimiter, (req, res) => {
     const newRecord = {
       id: newId,
       ref_code: refCode,
-      owner_user_id: isAdminUser(req.user) ? null : Number(req.user.id),
+      owner_user_id: isAdminUser(req.user) ? null : req.user.id,
       landlord_id: formData.landlord_id ? (parsePositiveInt(formData.landlord_id) || null) : null,
       tenant_name: tenantName,
       father_name: sanitizeString(formData.father_name, 120),
@@ -149,8 +149,8 @@ router.post('/submit', writeLimiter, (req, res) => {
       message: 'DMP Police Verification Form generated successfully.',
       data: serializeDmpSummary(newRecord)
     });
-  } catch {
-    res.status(500).json({ success: false, message: 'Server error saving DMP verification form.' });
+  } catch (err) {
+    return handleWriteError(res, err, 'Server error saving DMP verification form.');
   }
 });
 

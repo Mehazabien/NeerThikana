@@ -14,8 +14,36 @@ const {
 } = require('../utils/security');
 const { readStore, getCollection } = require('../utils/store');
 
+const DEMO_TENANT_ID = 'demo-tenant';
+const DEMO_LANDLORD_ID = 'demo-landlord';
 const DEMO_TENANT_EMAIL = 'demo.tenant@neerthikana.local';
 const DEMO_LANDLORD_EMAIL = 'demo.landlord@neerthikana.local';
+
+function getVirtualDemoUser(kind) {
+  if (kind === 'tenant') {
+    return {
+      id: DEMO_TENANT_ID,
+      full_name: 'Demo Tenant (Isolated)',
+      email: DEMO_TENANT_EMAIL,
+      phone: '',
+      role: 'tenant',
+      is_demo: true,
+      subscription_plan: 'Free Starter'
+    };
+  }
+  if (kind === 'landlord') {
+    return {
+      id: DEMO_LANDLORD_ID,
+      full_name: 'Demo Landlord (Isolated)',
+      email: DEMO_LANDLORD_EMAIL,
+      phone: '',
+      role: 'landlord',
+      is_demo: true,
+      subscription_plan: 'Free Starter'
+    };
+  }
+  return null;
+}
 
 function getAdminEnvConfig() {
   const email = (process.env.ADMIN_EMAIL || '').trim().toLowerCase();
@@ -29,6 +57,16 @@ function getAdminEnvConfig() {
 
 function resolveUserFromPayload(payload) {
   if (!payload || !payload.sub) return null;
+
+  // Virtual isolated demo identities (never touch data/store.json; never admin)
+  if (payload.sub === DEMO_TENANT_ID && payload.role === 'tenant' && payload.is_demo === true) {
+    if (process.env.ENABLE_DEMO_ACCOUNTS === 'false') return null;
+    return getVirtualDemoUser('tenant');
+  }
+  if (payload.sub === DEMO_LANDLORD_ID && payload.role === 'landlord' && payload.is_demo === true) {
+    if (process.env.ENABLE_DEMO_ACCOUNTS === 'false') return null;
+    return getVirtualDemoUser('landlord');
+  }
 
   // Env-configured admin identity (never stored as a plain password in repo)
   if (payload.sub === 'env-admin' && payload.role === 'admin' && !payload.is_demo) {
@@ -269,8 +307,11 @@ function requireAdminPage(req, res, next) {
 }
 
 module.exports = {
+  DEMO_TENANT_ID,
+  DEMO_LANDLORD_ID,
   DEMO_TENANT_EMAIL,
   DEMO_LANDLORD_EMAIL,
+  getVirtualDemoUser,
   getAdminEnvConfig,
   attachSession,
   csrfProtect,

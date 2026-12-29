@@ -6,8 +6,8 @@
 const express = require('express');
 const router = express.Router();
 const { requireAuth } = require('../middleware/auth');
-const { readStore, writeStore, getCollection } = require('../utils/store');
-const { sanitizeString, isValidEnum, createRateLimiter } = require('../utils/security');
+const { readStore, writeStore, handleWriteError, getCollection } = require('../utils/store');
+const { sanitizeString, isValidEnum, sameUserId, createRateLimiter } = require('../utils/security');
 
 const ALLOWED_PLAN_IDS = new Set(['free', 'pro', 'enterprise']);
 
@@ -83,9 +83,9 @@ router.get('/current', requireAuth, (req, res) => {
     const store = readStore();
     const users = getCollection(store, 'users');
     const isAdmin = req.user.role === 'admin' && !req.user.is_demo;
-    const user = isAdmin ? null : users.find(u => Number(u.id) === Number(req.user.id));
+    const user = (isAdmin || req.user.is_demo) ? null : users.find(u => sameUserId(u.id, req.user.id));
 
-    const currentPlanName = (user && user.subscription_plan ? user.subscription_plan : 'free').toLowerCase();
+    const currentPlanName = (user && user.subscription_plan ? user.subscription_plan : (req.user.subscription_plan || 'free')).toLowerCase();
     const planDetail = plans.find(p => p.id === currentPlanName || p.name.toLowerCase() === currentPlanName) || plans[0];
 
     res.json({
@@ -109,6 +109,9 @@ router.post('/select', requireAuth, writeLimiter, (req, res) => {
     if (isAdmin) {
       return res.status(400).json({ success: false, message: 'Admin accounts do not use landlord subscriptions.' });
     }
+    if (req.user.is_demo) {
+      return res.status(403).json({ success: false, message: 'Isolated demo accounts cannot modify persisted subscriptions.' });
+    }
 
     const planId = sanitizeString(req.body.plan_id, 20).toLowerCase();
     if (!isValidEnum(planId, ALLOWED_PLAN_IDS)) {
@@ -118,7 +121,7 @@ router.post('/select', requireAuth, writeLimiter, (req, res) => {
     const selectedPlan = plans.find(p => p.id === planId);
     const store = readStore();
     const users = getCollection(store, 'users');
-    const user = users.find(u => Number(u.id) === Number(req.user.id));
+    const user = users.find(u => sameUserId(u.id, req.user.id));
 
     if (!user) {
       return res.status(404).json({ success: false, message: 'Account not found.' });
@@ -132,13 +135,13 @@ router.post('/select', requireAuth, writeLimiter, (req, res) => {
       success: true,
       message: `Successfully updated subscription to ${selectedPlan.name}.`,
       data: {
-        user_id: Number(user.id),
+        user_id: user.id,
         plan: selectedPlan,
         status: 'active'
       }
     });
-  } catch {
-    res.status(500).json({ success: false, message: 'Server error updating subscription.' });
+  } catch (err) {
+    return handleWriteError(res, err, 'Server error updating subscription.');
   }
 });
 

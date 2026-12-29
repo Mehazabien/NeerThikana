@@ -51,7 +51,7 @@ document.addEventListener('DOMContentLoaded', async () => {
       }
 
       threads.forEach(t => {
-        const isCurrentTenant = Number(t.tenant_id) === Number(currentUser.id);
+        const isCurrentTenant = String(t.tenant_id) === String(currentUser.id);
         const otherPartyName = isCurrentTenant ? t.landlord_name : t.tenant_name;
         const otherPartyRole = isCurrentTenant ? 'Landlord' : 'Tenant';
         const timeStr = new Date(t.last_message_time).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
@@ -123,7 +123,7 @@ document.addEventListener('DOMContentLoaded', async () => {
       chatStream.style.display = 'flex';
       chatComposer.style.display = 'flex';
 
-      const isCurrentTenant = Number(conversation.tenant_id) === Number(currentUser.id);
+      const isCurrentTenant = String(conversation.tenant_id) === String(currentUser.id);
       const otherName = isCurrentTenant ? conversation.landlord_name : conversation.tenant_name;
       const otherPhone = isCurrentTenant ? conversation.landlord_phone : conversation.tenant_phone;
       const otherRole = isCurrentTenant ? 'Landlord' : 'Tenant';
@@ -147,7 +147,7 @@ document.addEventListener('DOMContentLoaded', async () => {
     }
 
     messages.forEach(m => {
-      const isOutgoing = Number(m.sender_id) === Number(currentUser.id);
+      const isOutgoing = String(m.sender_id) === String(currentUser.id);
       const bubble = document.createElement('div');
       bubble.className = `message-bubble ${isOutgoing ? 'outgoing' : 'incoming'}`;
       const timeStr = new Date(m.created_at).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });

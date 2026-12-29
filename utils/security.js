@@ -355,12 +355,27 @@ function whitelistUser(user, options = {}) {
   return safe;
 }
 
+function sameUserId(a, b) {
+  if (a === undefined || a === null || a === '' || a === 0 || a === '0') return false;
+  if (b === undefined || b === null || b === '' || b === 0 || b === '0') return false;
+  return String(a) === String(b);
+}
+
+function normalizeOwnerId(id) {
+  if (id === undefined || id === null || id === '') return null;
+  if (typeof id === 'number' && Number.isSafeInteger(id) && id > 0) return id;
+  const s = String(id).trim();
+  if (/^[1-9]\d*$/.test(s)) return Number(s);
+  if (s === 'demo-tenant' || s === 'demo-landlord' || s === 'env-admin') return s;
+  return null;
+}
+
 function whitelistPropertyPublic(p, options = {}) {
   if (!p || typeof p !== 'object') return null;
   const { includeLandlordPhone = false } = options;
   const out = {
     id: Number(p.id),
-    landlord_id: Number(p.landlord_id),
+    landlord_id: normalizeOwnerId(p.landlord_id),
     district: p.district || 'Dhaka',
     title: p.title || '',
     description: p.description || '',
@@ -491,5 +506,7 @@ module.exports = {
   maskNid,
   whitelistUser,
   whitelistPropertyPublic,
+  sameUserId,
+  normalizeOwnerId,
   createRateLimiter
 };

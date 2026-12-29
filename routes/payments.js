@@ -7,12 +7,13 @@ const express = require('express');
 const crypto = require('crypto');
 const router = express.Router();
 const { requireAuth } = require('../middleware/auth');
-const { readStore, writeStore, getCollection, nextId } = require('../utils/store');
+const { readStore, writeStore, handleWriteError, getCollection, nextId } = require('../utils/store');
 const {
   parsePositiveInt,
   sanitizeString,
   isValidEnum,
   maskPhone,
+  sameUserId,
   createRateLimiter
 } = require('../utils/security');
 
@@ -73,7 +74,7 @@ router.post('/checkout', writeLimiter, (req, res) => {
       if (!prop) {
         return res.status(404).json({ success: false, message: 'Property not found.' });
       }
-      if (!admin && Number(prop.landlord_id) !== Number(req.user.id)) {
+      if (!admin && !sameUserId(prop.landlord_id, req.user.id)) {
         return res.status(403).json({ success: false, message: 'Forbidden: you can only promote properties you own.' });
       }
       prop.is_featured = 1;
@@ -86,7 +87,7 @@ router.post('/checkout', writeLimiter, (req, res) => {
 
     const paymentRecord = {
       id: nextId(payments),
-      user_id: admin ? null : Number(req.user.id),
+      user_id: admin ? null : req.user.id,
       trx_id: trxId,
       property_id: propId,
       package_name: pkgName,
@@ -119,8 +120,8 @@ router.post('/checkout', writeLimiter, (req, res) => {
         created_at: paymentRecord.created_at
       }
     });
-  } catch {
-    res.status(500).json({ success: false, message: 'Server error in demo payment gateway.' });
+  } catch (err) {
+    return handleWriteError(res, err, 'Server error in demo payment gateway.');
   }
 });
 
@@ -130,11 +131,10 @@ router.get('/history', (req, res) => {
     const store = readStore();
     const payments = getCollection(store, 'payments');
     const admin = isAdminUser(req.user);
-    const uid = admin ? null : Number(req.user.id);
 
     const scoped = admin
       ? payments
-      : payments.filter(p => Number(p.user_id) === uid);
+      : payments.filter(p => sameUserId(p.user_id, req.user.id));
 
     const safe = scoped.map(p => ({
       id: Number(p.id),
@@ -168,7 +168,7 @@ router.get('/:id', (req, res) => {
       return res.status(404).json({ success: false, message: 'Payment record not found.' });
     }
     const admin = isAdminUser(req.user);
-    if (!admin && Number(payment.user_id) !== Number(req.user.id)) {
+    if (!admin && !sameUserId(payment.user_id, req.user.id)) {
       return res.status(403).json({ success: false, message: 'Forbidden: you do not have access to this payment record.' });
     }
     res.json({

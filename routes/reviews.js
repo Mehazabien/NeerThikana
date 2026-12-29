@@ -5,11 +5,12 @@
 const express = require('express');
 const router = express.Router();
 const { requireAuth } = require('../middleware/auth');
-const { readStore, writeStore, getCollection, nextId } = require('../utils/store');
+const { readStore, writeStore, handleWriteError, getCollection, nextId } = require('../utils/store');
 const {
   parsePositiveInt,
   parseIntInRange,
   sanitizeString,
+  sameUserId,
   createRateLimiter
 } = require('../utils/security');
 const { calculateRealityStats, clampStar } = require('../utils/realityScore');
@@ -136,7 +137,7 @@ router.post('/', requireAuth, writeLimiter, (req, res) => {
     const newReview = {
       id: nextId(reviews),
       property_id: propId,
-      user_id: isAdmin ? null : Number(req.user.id),
+      user_id: isAdmin ? null : req.user.id,
       user_name: customLabel || req.user.full_name || 'Verified Tenant',
       user_role: req.user.is_demo ? 'Demo Reviewer' : 'Verified Tenant',
       rating: starRating,
@@ -163,8 +164,8 @@ router.post('/', requireAuth, writeLimiter, (req, res) => {
       reality_breakdown: updatedReality.reality_breakdown,
       review_count: updatedReality.review_count
     });
-  } catch {
-    res.status(500).json({ success: false, message: 'Failed to submit review.' });
+  } catch (err) {
+    return handleWriteError(res, err, 'Failed to submit review.');
   }
 });
 
@@ -182,14 +183,14 @@ router.delete('/:id', requireAuth, (req, res) => {
       return res.status(404).json({ success: false, message: 'Review not found.' });
     }
     const isAdmin = req.user.role === 'admin' && !req.user.is_demo;
-    if (!isAdmin && Number(review.user_id) !== Number(req.user.id)) {
+    if (!isAdmin && !sameUserId(review.user_id, req.user.id)) {
       return res.status(403).json({ success: false, message: 'Forbidden: you cannot delete another user\'s review.' });
     }
     store.reviews = reviews.filter(r => Number(r.id) !== id);
     writeStore(store);
     res.json({ success: true, message: 'Review deleted.' });
-  } catch {
-    res.status(500).json({ success: false, message: 'Failed to delete review.' });
+  } catch (err) {
+    return handleWriteError(res, err, 'Failed to delete review.');
   }
 });
 

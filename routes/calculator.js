@@ -6,10 +6,11 @@
 const express = require('express');
 const router = express.Router();
 const { requireAuth } = require('../middleware/auth');
-const { readStore, writeStore, getCollection, nextId } = require('../utils/store');
+const { readStore, writeStore, handleWriteError, getCollection, nextId } = require('../utils/store');
 const {
   sanitizeString,
   parseNumberInRange,
+  sameUserId,
   createRateLimiter
 } = require('../utils/security');
 
@@ -100,7 +101,7 @@ router.get('/saved', requireAuth, (req, res) => {
     const store = readStore();
     const all = getCollection(store, 'split_calculations');
     const isAdmin = req.user.role === 'admin' && !req.user.is_demo;
-    const scoped = isAdmin ? all : all.filter(s => Number(s.user_id) === Number(req.user.id));
+    const scoped = isAdmin ? all : all.filter(s => sameUserId(s.user_id, req.user.id));
     res.json({ success: true, data: scoped });
   } catch {
     res.status(500).json({ success: false, message: 'Failed to fetch saved calculations.' });
@@ -117,7 +118,7 @@ router.post('/save', requireAuth, writeLimiter, (req, res) => {
 
     const calculation = {
       id: nextId(calcs),
-      user_id: isAdmin ? null : Number(req.user.id),
+      user_id: isAdmin ? null : req.user.id,
       title: sanitizeString(body.title, 120) || 'Flatshare Calculation',
       month_year: sanitizeString(body.month_year, 40) || 'Current Month',
       total_rent: parseNumberInRange(body.total_rent, 0, 10000000, 0),
@@ -134,8 +135,8 @@ router.post('/save', requireAuth, writeLimiter, (req, res) => {
       message: 'Calculation saved successfully.',
       data: calculation
     });
-  } catch {
-    res.status(500).json({ success: false, message: 'Failed to save calculation.' });
+  } catch (err) {
+    return handleWriteError(res, err, 'Failed to save calculation.');
   }
 });
 

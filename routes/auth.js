@@ -24,11 +24,10 @@ const {
   whitelistUser,
   createRateLimiter
 } = require('../utils/security');
-const { readStore, writeStore, getCollection, nextId } = require('../utils/store');
+const { readStore, writeStore, handleWriteError, getCollection, nextId } = require('../utils/store');
 const { isSmsConfigured, sendSmsOtp } = require('../utils/smsProvider');
 const {
-  DEMO_TENANT_EMAIL,
-  DEMO_LANDLORD_EMAIL,
+  getVirtualDemoUser,
   getAdminEnvConfig
 } = require('../middleware/auth');
 
@@ -72,30 +71,7 @@ const demoLoginLimiter = createRateLimiter({
   message: 'Too many demo login attempts. Please try again later.'
 });
 
-function ensureDemoUser(kind) {
-  const store = readStore();
-  const users = getCollection(store, 'users');
-  const isLandlord = kind === 'landlord';
-  const email = isLandlord ? DEMO_LANDLORD_EMAIL : DEMO_TENANT_EMAIL;
-  const role = isLandlord ? 'landlord' : 'tenant';
-
-  let user = users.find(u => (u.email || '').toLowerCase() === email && u.is_demo === true);
-  if (!user) {
-    user = {
-      id: nextId(users),
-      full_name: isLandlord ? 'Demo Landlord (Isolated)' : 'Demo Tenant (Isolated)',
-      email,
-      phone: isLandlord ? '01700000002' : '01700000001',
-      role,
-      is_demo: true,
-      subscription_plan: 'Free Starter',
-      created_at: new Date().toISOString()
-    };
-    users.push(user);
-    writeStore(store);
-  }
-  return user;
-}
+// Demo Tenant & Demo Landlord are stateless virtual identities (no store writes).
 
 function issueSession(res, req, user) {
   const token = signSessionToken({
@@ -211,11 +187,8 @@ router.post('/send-otp', otpSendIpLimiter, otpSendPhoneLimiter, async (req, res)
       message: 'If the number is eligible, a verification code has been sent via SMS.',
       expires_in_seconds: Math.floor(OTP_TTL_MS / 1000)
     });
-  } catch {
-    return res.status(500).json({
-      success: false,
-      message: 'Unable to process verification request.'
-    });
+  } catch (err) {
+    return handleWriteError(res, err, 'Unable to process verification request.');
   }
 });
 
@@ -324,15 +297,12 @@ router.post('/verify-otp', otpVerifyLimiter, (req, res) => {
       message: 'Signed in successfully.',
       user: whitelistUser(user, { includeContact: true, includePlan: true })
     });
-  } catch {
-    return res.status(500).json({
-      success: false,
-      message: 'Unable to verify code right now.'
-    });
+  } catch (err) {
+    return handleWriteError(res, err, 'Unable to verify code right now.');
   }
 });
 
-// POST /api/auth/demo-login - Isolated Demo Tenant or Demo Landlord session (NEVER admin)
+// POST /api/auth/demo-login - Stateless virtual Demo Tenant or Demo Landlord session (NEVER writes to store.json, NEVER admin)
 router.post('/demo-login', demoLoginLimiter, (req, res) => {
   try {
     if (!isDemoAccountsEnabled()) {
@@ -343,14 +313,14 @@ router.post('/demo-login', demoLoginLimiter, (req, res) => {
     }
 
     const accountType = sanitizeString((req.body && req.body.account) || '', 20).toLowerCase();
-    if (accountType !== 'tenant' && accountType !== 'landlord') {
+    const user = getVirtualDemoUser(accountType);
+    if (!user) {
       return res.status(400).json({
         success: false,
         message: 'Only isolated demo tenant or demo landlord accounts are available.'
       });
     }
 
-    const user = ensureDemoUser(accountType);
     issueSession(res, req, user);
 
     return res.json({

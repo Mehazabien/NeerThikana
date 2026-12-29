@@ -101,7 +101,7 @@ document.addEventListener('DOMContentLoaded', async () => {
       card.className = 'appointment-card';
       const dateObj = new Date(a.preferred_date);
       const formattedDate = dateObj.toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric', year: 'numeric' });
-      const isHost = Number(a.landlord_id) === Number(currentUser.id) || (currentUser.role === 'admin' && !currentUser.is_demo);
+      const isHost = String(a.landlord_id) === String(currentUser.id) || (currentUser.role === 'admin' && !currentUser.is_demo);
 
       let actionButtons = '';
       if (a.status === 'pending' && isHost) {
