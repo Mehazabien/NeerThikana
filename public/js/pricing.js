@@ -75,8 +75,8 @@ document.addEventListener('DOMContentLoaded', async () => {
       }
       if (isDemo || isAdmin) {
         btn.disabled = true;
-        btn.textContent = isDemo ? 'Read-only in demo mode' : 'Unavailable for admin';
-        btn.style.opacity = '0.65';
+        btn.textContent = isDemo ? 'Demo account — read only' : 'Unavailable for admin';
+        btn.style.opacity = '0.68';
         return;
       }
 
@@ -162,4 +162,20 @@ document.addEventListener('DOMContentLoaded', async () => {
   }
 
   await loadCurrentPlan();
+
+  // Re-sync cleanly once auth-session emits its ready event
+  window.addEventListener('neer:session-ready', () => {
+    if (typeof window.NeerAuth.getSessionUser === 'function') {
+      const u = window.NeerAuth.getSessionUser();
+      if (u && u.is_demo) {
+        if (activeBanner) activeBanner.style.display = 'inline-block';
+        if (currentPlanName) currentPlanName.textContent = 'Free Starter (Read-only Demo)';
+        selectBtns.forEach(btn => {
+          btn.disabled = true;
+          btn.textContent = 'Demo account — read only';
+          btn.style.opacity = '0.68';
+        });
+      }
+    }
+  });
 });

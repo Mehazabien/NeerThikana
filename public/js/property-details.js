@@ -172,7 +172,14 @@ document.addEventListener('DOMContentLoaded', async () => {
 
         L.marker([Number(p.latitude), Number(p.longitude)]).addTo(miniMap).bindPopup(popupNode).openPopup();
 
-        document.getElementById('prop-coords-text').textContent = `${p.latitude}, ${p.longitude}`;
+        const mapNoteEl = document.getElementById('map-precision-note');
+        if (mapNoteEl) {
+          if (p.exact_location_hidden === false) {
+            mapNoteEl.textContent = `Exact location authorized. GPS: ${p.latitude}, ${p.longitude}`;
+          } else {
+            mapNoteEl.textContent = 'Approximate neighborhood pin shown on map. Exact flat address and coordinates are revealed only after an accepted visit or conversation (masked in demo accounts).';
+          }
+        }
         const fullMapBtn = document.getElementById('open-full-map-btn');
         if (fullMapBtn) fullMapBtn.href = `/map?id=${encodeURIComponent(p.id)}`;
       } catch {
@@ -305,7 +312,7 @@ async function loadPropertyReviews(propId) {
     if (listContainer) {
       listContainer.textContent = '';
       if (reviews.length === 0) {
-        listContainer.innerHTML = '<div style="padding: 24px; text-align: center; background: #f8fafc; border-radius: var(--radius-md); border: 1px dashed var(--color-border); color: var(--color-text-muted);"><p style="font-weight: 700; color: var(--color-text-main); margin-bottom: 4px;">No reviews yet for this home</p><p style="font-size: 0.85rem; margin: 0;">Be the first verified tenant to share your experience!</p></div>';
+        listContainer.innerHTML = '<div style="padding: 24px; text-align: center; background: #f8fafc; border-radius: var(--radius-md); border: 1px dashed var(--color-border); color: var(--color-text-muted);"><p style="font-weight: 700; color: var(--color-text-main); margin-bottom: 4px;">No reviews yet for this home</p><p style="font-size: 0.85rem; margin: 0;">Be the first reviewer to share your experience!</p></div>';
         return;
       }
 

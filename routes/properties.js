@@ -248,7 +248,10 @@ router.get('/', async (req, res) => {
     }
 
     const totalAvailable = enriched.filter(i => i.status === 'available').length;
-    const safeData = filtered.map(item => whitelistPropertyPublic(item, { includeLandlordPhone: false }));
+    const safeData = filtered.map(item => whitelistPropertyPublic(item, {
+      includeLandlordPhone: false,
+      includeExactLocation: false
+    }));
 
     res.json({
       success: true,
@@ -359,7 +362,10 @@ router.get('/:id', async (req, res) => {
         sample_review_count: realityStats.sample_review_count,
         verified_review_count: realityStats.verified_review_count
       },
-      { includeLandlordPhone: contactAccess.allowed }
+      {
+        includeLandlordPhone: contactAccess.allowed,
+        includeExactLocation: contactAccess.allowed
+      }
     );
 
     res.json({

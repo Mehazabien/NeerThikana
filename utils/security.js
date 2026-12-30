@@ -388,9 +388,20 @@ function getVerificationState(property) {
   };
 }
 
+function roundApproxCoord(val) {
+  if (val === undefined || val === null || val === '') return null;
+  const num = Number(val);
+  if (!Number.isFinite(num)) return null;
+  return Math.round(num * 100) / 100;
+}
+
 function whitelistPropertyPublic(p, options = {}) {
   if (!p || typeof p !== 'object') return null;
-  const { includeLandlordPhone = false } = options;
+  const { includeLandlordPhone = false, includeExactLocation = false } = options;
+  const rawLat = p.latitude !== undefined && p.latitude !== null ? Number(p.latitude) : null;
+  const rawLng = p.longitude !== undefined && p.longitude !== null ? Number(p.longitude) : null;
+  const lat = includeExactLocation ? rawLat : roundApproxCoord(rawLat);
+  const lng = includeExactLocation ? rawLng : roundApproxCoord(rawLng);
   const out = {
     id: Number(p.id),
     landlord_id: normalizeOwnerId(p.landlord_id),
@@ -415,8 +426,9 @@ function whitelistPropertyPublic(p, options = {}) {
     status: p.status || 'available',
     available_from: p.available_from || null,
     is_featured: Number(p.is_featured ? 1 : 0),
-    latitude: p.latitude !== undefined && p.latitude !== null ? Number(p.latitude) : null,
-    longitude: p.longitude !== undefined && p.longitude !== null ? Number(p.longitude) : null,
+    latitude: lat,
+    longitude: lng,
+    exact_location_hidden: !includeExactLocation,
     base_rent: Number(p.base_rent || 0),
     service_charge: Number(p.service_charge || 0),
     est_gas_bill: Number(p.est_gas_bill || 0),
@@ -528,6 +540,7 @@ module.exports = {
   maskNid,
   whitelistUser,
   whitelistPropertyPublic,
+  roundApproxCoord,
   getVerificationState,
   sameUserId,
   normalizeOwnerId,

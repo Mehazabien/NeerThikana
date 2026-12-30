@@ -139,7 +139,7 @@ document.addEventListener('DOMContentLoaded', async () => {
         <div class="popup-body">
           <div style="margin-bottom:6px;">${renderRealityBadge(p.reality_score, p.review_count)}</div>
           <h3 class="popup-title">${esc(p.title)}</h3>
-          <div class="popup-loc">📍 ${esc(p.thana)}, ${esc(p.district)} • ${esc(p.bedrooms)} Beds</div>
+          <div class="popup-loc">📍 ${esc(p.thana)}, ${esc(p.district)} · Approximate location • ${esc(p.bedrooms)} Beds</div>
           <div class="popup-cost-box">
             <div>
               <div class="popup-cost-label">Total Monthly Cost</div>
@@ -166,7 +166,7 @@ document.addEventListener('DOMContentLoaded', async () => {
         <div class="map-prop-details">
           <div>
             <div class="map-prop-title">${esc(p.title)}</div>
-            <div class="map-prop-loc">📍 ${esc(p.thana)}, ${esc(p.district)}</div>
+            <div class="map-prop-loc">📍 ${esc(p.thana)}, ${esc(p.district)} · Approximate location</div>
             <div style="margin-bottom:6px;">${renderRealityBadge(p.reality_score, p.review_count)}</div>
           </div>
           <div style="display: flex; justify-content: space-between; align-items: center; margin-top: 6px;">
