@@ -5085,24 +5085,10 @@
   ],
   "reviews": [
     {
-      "id": 122,
-      "property_id": 107,
-      "user_name": "QA Reality Tester",
-      "user_role": "Verified Tenant",
-      "rating": 4,
-      "gas_rating": 3,
-      "water_rating": 5,
-      "electricity_rating": 4,
-      "security_rating": 4,
-      "landlord_rating": 5,
-      "review_text": "Automated QA check for 5-category Reality Score persistence.",
-      "created_at": "2026-12-03T11:59:15.081Z"
-    },
-    {
       "id": 147,
       "property_id": 83,
       "user_name": "Tania Sultana",
-      "user_role": "Verified Tenant",
+      "user_role": "Sample Review",
       "rating": 4,
       "gas_rating": 3,
       "water_rating": 3,
@@ -5110,13 +5096,15 @@
       "security_rating": 4,
       "landlord_rating": 4,
       "review_text": "Stayed here over 10 months in Meherpur Sadar, Meherpur. Water pressure is steady 24/7, building gate security is attentive, and the caretaker arranges LPG cylinders smoothly. Landlord never adds unexpected fees.",
-      "created_at": "2026-12-01T12:00:40.753Z"
+      "created_at": "2026-12-01T12:00:40.753Z",
+      "is_sample": true,
+      "verified_tenant": false
     },
     {
       "id": 49,
       "property_id": 22,
       "user_name": "Imran Chowdhury",
-      "user_role": "Verified Tenant",
+      "user_role": "Sample Review",
       "rating": 4,
       "gas_rating": 3,
       "water_rating": 4,
@@ -5124,13 +5112,15 @@
       "security_rating": 4,
       "landlord_rating": 5,
       "review_text": "Very quiet residential pocket in Tangail Sadar, Tangail. Minimal load-shedding impact thanks to reliable backup, clean staircase, and very cooperative house owner.",
-      "created_at": "2026-12-01T11:56:56.602Z"
+      "created_at": "2026-12-01T11:56:56.602Z",
+      "is_sample": true,
+      "verified_tenant": false
     },
     {
       "id": 134,
       "property_id": 33,
       "user_name": "Nabila Chowdhury",
-      "user_role": "Verified Tenant",
+      "user_role": "Sample Review",
       "rating": 4,
       "gas_rating": 3,
       "water_rating": 4,
@@ -5138,13 +5128,15 @@
       "security_rating": 5,
       "landlord_rating": 4,
       "review_text": "Stayed here over 10 months in Panchlaish, Chattogram. Water pressure is steady 24/7, building gate security is attentive, and Titas gas line flows consistently. Landlord never adds unexpected fees.",
-      "created_at": "2026-11-30T12:00:40.753Z"
+      "created_at": "2026-11-30T12:00:40.753Z",
+      "is_sample": true,
+      "verified_tenant": false
     },
     {
       "id": 102,
       "property_id": 75,
       "user_name": "Farhana Yasmin",
-      "user_role": "Verified Tenant",
+      "user_role": "Sample Review",
       "rating": 4,
       "gas_rating": 4,
       "water_rating": 4,
@@ -5152,13 +5144,15 @@
       "security_rating": 4,
       "landlord_rating": 5,
       "review_text": "Very quiet residential pocket in Boyra, Khulna. Minimal load-shedding impact thanks to reliable backup, clean staircase, and very cooperative house owner.",
-      "created_at": "2026-11-30T11:56:56.602Z"
+      "created_at": "2026-11-30T11:56:56.602Z",
+      "is_sample": true,
+      "verified_tenant": false
     },
     {
       "id": 123,
       "property_id": 2,
       "user_name": "Tariqul Islam",
-      "user_role": "Verified Tenant",
+      "user_role": "Sample Review",
       "rating": 4,
       "gas_rating": 3,
       "water_rating": 4,
@@ -5166,13 +5160,15 @@
       "security_rating": 5,
       "landlord_rating": 4,
       "review_text": "Stayed here over 10 months in Uttara, Dhaka. Water pressure is steady 24/7, building gate security is attentive, and Titas gas line flows consistently. Landlord never adds unexpected fees.",
-      "created_at": "2026-11-29T12:00:40.752Z"
+      "created_at": "2026-11-29T12:00:40.752Z",
+      "is_sample": true,
+      "verified_tenant": false
     },
     {
       "id": 51,
       "property_id": 27,
       "user_name": "Rashedul Bari",
-      "user_role": "Verified Tenant",
+      "user_role": "Sample Review",
       "rating": 4,
       "gas_rating": 3,
       "water_rating": 4,
@@ -5180,13 +5176,15 @@
       "security_rating": 4,
       "landlord_rating": 5,
       "review_text": "Lived here for 6 months. Building landlord is polite and quick with plumbing fixes, though evening road traffic near Narsingdi Sadar can be busy.",
-      "created_at": "2026-11-29T11:56:56.602Z"
+      "created_at": "2026-11-29T11:56:56.602Z",
+      "is_sample": true,
+      "verified_tenant": false
     },
     {
       "id": 108,
       "property_id": 87,
       "user_name": "Tasnim Tabassum",
-      "user_role": "Verified Tenant",
+      "user_role": "Sample Review",
       "rating": 4,
       "gas_rating": 3,
       "water_rating": 4,
@@ -5194,13 +5192,15 @@
       "security_rating": 4,
       "landlord_rating": 4,
       "review_text": "Decent flat in Kotwali, Barishal for the budget. Water supply and security are good, though cooking relies on LPG cylinder refills and summer load-shedding needs IPS.",
-      "created_at": "2026-11-29T11:56:56.602Z"
+      "created_at": "2026-11-29T11:56:56.602Z",
+      "is_sample": true,
+      "verified_tenant": false
     },
     {
       "id": 135,
       "property_id": 34,
       "user_name": "Nafis Fuad",
-      "user_role": "Verified Tenant",
+      "user_role": "Sample Review",
       "rating": 5,
       "gas_rating": 5,
       "water_rating": 5,
@@ -5208,13 +5208,15 @@
       "security_rating": 5,
       "landlord_rating": 5,
       "review_text": "Stayed here over 10 months in Khulshi, Chattogram. Water pressure is steady 24/7, building gate security is attentive, and Titas gas line flows consistently. Landlord never adds unexpected fees.",
-      "created_at": "2026-11-28T12:00:40.753Z"
+      "created_at": "2026-11-28T12:00:40.753Z",
+      "is_sample": true,
+      "verified_tenant": false
     },
     {
       "id": 105,
       "property_id": 79,
       "user_name": "Imran Chowdhury",
-      "user_role": "Verified Tenant",
+      "user_role": "Sample Review",
       "rating": 3,
       "gas_rating": 2,
       "water_rating": 2,
@@ -5222,13 +5224,15 @@
       "security_rating": 3,
       "landlord_rating": 4,
       "review_text": "Lived here for 6 months. Building landlord is polite and quick with plumbing fixes, though evening road traffic near Kushtia Sadar can be busy.",
-      "created_at": "2026-11-28T11:56:56.602Z"
+      "created_at": "2026-11-28T11:56:56.602Z",
+      "is_sample": true,
+      "verified_tenant": false
     },
     {
       "id": 124,
       "property_id": 3,
       "user_name": "Tanvir Hossain",
-      "user_role": "Verified Tenant",
+      "user_role": "Sample Review",
       "rating": 5,
       "gas_rating": 5,
       "water_rating": 5,
@@ -5236,13 +5240,15 @@
       "security_rating": 5,
       "landlord_rating": 5,
       "review_text": "Stayed here over 10 months in Dhanmondi, Dhaka. Water pressure is steady 24/7, building gate security is attentive, and Titas gas line flows consistently. Landlord never adds unexpected fees.",
-      "created_at": "2026-11-27T12:00:40.753Z"
+      "created_at": "2026-11-27T12:00:40.753Z",
+      "is_sample": true,
+      "verified_tenant": false
     },
     {
       "id": 148,
       "property_id": 91,
       "user_name": "Nabila Chowdhury",
-      "user_role": "Verified Tenant",
+      "user_role": "Sample Review",
       "rating": 3,
       "gas_rating": 3,
       "water_rating": 3,
@@ -5250,13 +5256,15 @@
       "security_rating": 4,
       "landlord_rating": 4,
       "review_text": "Stayed here over 10 months in Pirojpur Sadar, Pirojpur. Water pressure is steady 24/7, building gate security is attentive, and the caretaker arranges LPG cylinders smoothly. Landlord never adds unexpected fees.",
-      "created_at": "2026-11-27T12:00:40.753Z"
+      "created_at": "2026-11-27T12:00:40.753Z",
+      "is_sample": true,
+      "verified_tenant": false
     },
     {
       "id": 54,
       "property_id": 32,
       "user_name": "Mushfiqur Rahim",
-      "user_role": "Verified Tenant",
+      "user_role": "Sample Review",
       "rating": 4,
       "gas_rating": 3,
       "water_rating": 4,
@@ -5264,13 +5272,15 @@
       "security_rating": 5,
       "landlord_rating": 3,
       "review_text": "Very quiet residential pocket in Agrabad, Chattogram. Minimal load-shedding impact thanks to reliable backup, clean staircase, and very cooperative house owner.",
-      "created_at": "2026-11-27T11:56:56.602Z"
+      "created_at": "2026-11-27T11:56:56.602Z",
+      "is_sample": true,
+      "verified_tenant": false
     },
     {
       "id": 100,
       "property_id": 72,
       "user_name": "Nusrat Jahan",
-      "user_role": "Verified Tenant",
+      "user_role": "Sample Review",
       "rating": 4,
       "gas_rating": 3,
       "water_rating": 4,
@@ -5278,13 +5288,15 @@
       "security_rating": 4,
       "landlord_rating": 5,
       "review_text": "Fair monthly value overall. Water is clean, caretaker is helpful, and utility receipts are shared every month.",
-      "created_at": "2026-11-27T11:56:56.602Z"
+      "created_at": "2026-11-27T11:56:56.602Z",
+      "is_sample": true,
+      "verified_tenant": false
     },
     {
       "id": 60,
       "property_id": 35,
       "user_name": "Tariqul Islam",
-      "user_role": "Verified Tenant",
+      "user_role": "Sample Review",
       "rating": 3,
       "gas_rating": 2,
       "water_rating": 2,
@@ -5292,13 +5304,15 @@
       "security_rating": 3,
       "landlord_rating": 3,
       "review_text": "Decent flat in Halishahar, Chattogram for the budget. Water supply and security are good, though gas pressure dips slightly between 11 AM and 2 PM and summer load-shedding needs IPS.",
-      "created_at": "2026-11-26T11:56:56.602Z"
+      "created_at": "2026-11-26T11:56:56.602Z",
+      "is_sample": true,
+      "verified_tenant": false
     },
     {
       "id": 107,
       "property_id": 83,
       "user_name": "Rashedul Bari",
-      "user_role": "Verified Tenant",
+      "user_role": "Sample Review",
       "rating": 4,
       "gas_rating": 4,
       "water_rating": 4,
@@ -5306,13 +5320,15 @@
       "security_rating": 4,
       "landlord_rating": 5,
       "review_text": "Very quiet residential pocket in Meherpur Sadar, Meherpur. Minimal load-shedding impact thanks to reliable backup, clean staircase, and very cooperative house owner.",
-      "created_at": "2026-11-26T11:56:56.602Z"
+      "created_at": "2026-11-26T11:56:56.602Z",
+      "is_sample": true,
+      "verified_tenant": false
     },
     {
       "id": 125,
       "property_id": 4,
       "user_name": "Mahmudul Hasan",
-      "user_role": "Verified Tenant",
+      "user_role": "Sample Review",
       "rating": 4,
       "gas_rating": 3,
       "water_rating": 3,
@@ -5320,13 +5336,15 @@
       "security_rating": 4,
       "landlord_rating": 4,
       "review_text": "Stayed here over 10 months in Mohammadpur, Dhaka. Water pressure is steady 24/7, building gate security is attentive, and Titas gas line flows consistently. Landlord never adds unexpected fees.",
-      "created_at": "2026-11-25T12:00:40.753Z"
+      "created_at": "2026-11-25T12:00:40.753Z",
+      "is_sample": true,
+      "verified_tenant": false
     },
     {
       "id": 56,
       "property_id": 33,
       "user_name": "Rezaul Karim",
-      "user_role": "Verified Tenant",
+      "user_role": "Sample Review",
       "rating": 5,
       "gas_rating": 4,
       "water_rating": 5,
@@ -5334,13 +5352,15 @@
       "security_rating": 5,
       "landlord_rating": 5,
       "review_text": "Very quiet residential pocket in Panchlaish, Chattogram. Minimal load-shedding impact thanks to reliable backup, clean staircase, and very cooperative house owner.",
-      "created_at": "2026-11-25T11:56:56.602Z"
+      "created_at": "2026-11-25T11:56:56.602Z",
+      "is_sample": true,
+      "verified_tenant": false
     },
     {
       "id": 103,
       "property_id": 75,
       "user_name": "Ashraful Alam",
-      "user_role": "Verified Tenant",
+      "user_role": "Sample Review",
       "rating": 4,
       "gas_rating": 3,
       "water_rating": 3,
@@ -5348,13 +5368,15 @@
       "security_rating": 4,
       "landlord_rating": 5,
       "review_text": "Great ventilation and honest utility billing. What you see on NeerThikana is genuinely what you pay every month.",
-      "created_at": "2026-11-25T11:56:56.602Z"
+      "created_at": "2026-11-25T11:56:56.602Z",
+      "is_sample": true,
+      "verified_tenant": false
     },
     {
       "id": 113,
       "property_id": 95,
       "user_name": "Nafis Fuad",
-      "user_role": "Verified Tenant",
+      "user_role": "Sample Review",
       "rating": 3,
       "gas_rating": 2,
       "water_rating": 3,
@@ -5362,13 +5384,15 @@
       "security_rating": 3,
       "landlord_rating": 3,
       "review_text": "Photos look freshly painted, but living reality in Rangpur Sadar, Rangpur has challenges: gas pressure drops sharply during winter mornings and afternoon load-shedding lasts 2-3 hours without full flat backup.",
-      "created_at": "2026-11-25T11:56:56.602Z"
+      "created_at": "2026-11-25T11:56:56.602Z",
+      "is_sample": true,
+      "verified_tenant": false
     },
     {
       "id": 52,
       "property_id": 27,
       "user_name": "Shafiqur Rahman",
-      "user_role": "Verified Tenant",
+      "user_role": "Sample Review",
       "rating": 3,
       "gas_rating": 2,
       "water_rating": 3,
@@ -5376,13 +5400,15 @@
       "security_rating": 3,
       "landlord_rating": 3,
       "review_text": "Fair monthly value overall. Water is clean, caretaker is helpful, and utility receipts are shared every month.",
-      "created_at": "2026-11-24T11:56:56.602Z"
+      "created_at": "2026-11-24T11:56:56.602Z",
+      "is_sample": true,
+      "verified_tenant": false
     },
     {
       "id": 62,
       "property_id": 36,
       "user_name": "Tanvir Hossain",
-      "user_role": "Verified Tenant",
+      "user_role": "Sample Review",
       "rating": 4,
       "gas_rating": 3,
       "water_rating": 4,
@@ -5390,13 +5416,15 @@
       "security_rating": 3,
       "landlord_rating": 5,
       "review_text": "Decent flat in Chawkbazar, Chattogram for the budget. Water supply and security are good, though gas pressure dips slightly between 11 AM and 2 PM and summer load-shedding needs IPS.",
-      "created_at": "2026-11-24T11:56:56.602Z"
+      "created_at": "2026-11-24T11:56:56.602Z",
+      "is_sample": true,
+      "verified_tenant": false
     },
     {
       "id": 109,
       "property_id": 87,
       "user_name": "Mushfiqur Rahim",
-      "user_role": "Verified Tenant",
+      "user_role": "Sample Review",
       "rating": 2,
       "gas_rating": 2,
       "water_rating": 3,
@@ -5404,13 +5432,15 @@
       "security_rating": 3,
       "landlord_rating": 2,
       "review_text": "Lived here for 6 months. Building landlord is polite and quick with plumbing fixes, though evening road traffic near Kotwali can be busy.",
-      "created_at": "2026-11-24T11:56:56.602Z"
+      "created_at": "2026-11-24T11:56:56.602Z",
+      "is_sample": true,
+      "verified_tenant": false
     },
     {
       "id": 8,
       "property_id": 1,
       "user_name": "Rahimul Islam",
-      "user_role": "Verified Tenant",
+      "user_role": "Sample Review",
       "rating": 3,
       "review_text": "good",
       "created_at": "2026-11-24T08:48:05.155Z",
@@ -5418,13 +5448,15 @@
       "water_rating": 3,
       "electricity_rating": 3,
       "security_rating": 3,
-      "landlord_rating": 3
+      "landlord_rating": 3,
+      "is_sample": true,
+      "verified_tenant": false
     },
     {
       "id": 126,
       "property_id": 5,
       "user_name": "Sadia Afrin",
-      "user_role": "Verified Tenant",
+      "user_role": "Sample Review",
       "rating": 5,
       "gas_rating": 4,
       "water_rating": 5,
@@ -5432,13 +5464,15 @@
       "security_rating": 5,
       "landlord_rating": 5,
       "review_text": "Stayed here over 10 months in Bashundhara, Dhaka. Water pressure is steady 24/7, building gate security is attentive, and Titas gas line flows consistently. Landlord never adds unexpected fees.",
-      "created_at": "2026-11-23T12:00:40.753Z"
+      "created_at": "2026-11-23T12:00:40.753Z",
+      "is_sample": true,
+      "verified_tenant": false
     },
     {
       "id": 149,
       "property_id": 99,
       "user_name": "Tariqul Islam",
-      "user_role": "Verified Tenant",
+      "user_role": "Sample Review",
       "rating": 3,
       "gas_rating": 3,
       "water_rating": 3,
@@ -5446,13 +5480,15 @@
       "security_rating": 4,
       "landlord_rating": 3,
       "review_text": "Stayed here over 10 months in Lalmonirhat Sadar, Lalmonirhat. Water pressure is steady 24/7, building gate security is attentive, and the caretaker arranges LPG cylinders smoothly. Landlord never adds unexpected fees.",
-      "created_at": "2026-11-23T12:00:40.753Z"
+      "created_at": "2026-11-23T12:00:40.753Z",
+      "is_sample": true,
+      "verified_tenant": false
     },
     {
       "id": 59,
       "property_id": 34,
       "user_name": "Sabbir Hossain",
-      "user_role": "Verified Tenant",
+      "user_role": "Sample Review",
       "rating": 5,
       "gas_rating": 4,
       "water_rating": 5,
@@ -5460,13 +5496,15 @@
       "security_rating": 5,
       "landlord_rating": 4,
       "review_text": "Very quiet residential pocket in Khulshi, Chattogram. Minimal load-shedding impact thanks to reliable backup, clean staircase, and very cooperative house owner.",
-      "created_at": "2026-11-23T11:56:56.602Z"
+      "created_at": "2026-11-23T11:56:56.602Z",
+      "is_sample": true,
+      "verified_tenant": false
     },
     {
       "id": 136,
       "property_id": 37,
       "user_name": "Mahmudul Hasan",
-      "user_role": "Verified Tenant",
+      "user_role": "Sample Review",
       "rating": 4,
       "gas_rating": 3,
       "water_rating": 3,
@@ -5474,13 +5512,15 @@
       "security_rating": 5,
       "landlord_rating": 4,
       "review_text": "Stayed here over 10 months in Nasirabad, Chattogram. Water pressure is steady 24/7, building gate security is attentive, and Titas gas line flows consistently. Landlord never adds unexpected fees.",
-      "created_at": "2026-11-22T12:00:40.753Z"
+      "created_at": "2026-11-22T12:00:40.753Z",
+      "is_sample": true,
+      "verified_tenant": false
     },
     {
       "id": 11,
       "property_id": 3,
       "user_name": "Rafiqul Karim",
-      "user_role": "Verified Tenant",
+      "user_role": "Sample Review",
       "rating": 4,
       "gas_rating": 4,
       "water_rating": 5,
@@ -5488,13 +5528,15 @@
       "security_rating": 5,
       "landlord_rating": 4,
       "review_text": "Very quiet residential pocket in Dhanmondi, Dhaka. Minimal load-shedding impact thanks to reliable backup, clean staircase, and very cooperative house owner.",
-      "created_at": "2026-11-22T11:56:56.602Z"
+      "created_at": "2026-11-22T11:56:56.602Z",
+      "is_sample": true,
+      "verified_tenant": false
     },
     {
       "id": 112,
       "property_id": 91,
       "user_name": "Rezaul Karim",
-      "user_role": "Verified Tenant",
+      "user_role": "Sample Review",
       "rating": 4,
       "gas_rating": 4,
       "water_rating": 4,
@@ -5502,13 +5544,15 @@
       "security_rating": 4,
       "landlord_rating": 5,
       "review_text": "Very quiet residential pocket in Pirojpur Sadar, Pirojpur. Minimal load-shedding impact thanks to reliable backup, clean staircase, and very cooperative house owner.",
-      "created_at": "2026-11-22T11:56:56.602Z"
+      "created_at": "2026-11-22T11:56:56.602Z",
+      "is_sample": true,
+      "verified_tenant": false
     },
     {
       "id": 15,
       "property_id": 7,
       "user_name": "Tania Sultana",
-      "user_role": "Verified Tenant",
+      "user_role": "Sample Review",
       "rating": 3,
       "gas_rating": 2,
       "water_rating": 3,
@@ -5516,13 +5560,15 @@
       "security_rating": 3,
       "landlord_rating": 3,
       "review_text": "Decent flat in Mirpur, Dhaka for the budget. Water supply and security are good, though gas pressure dips slightly between 11 AM and 2 PM and summer load-shedding needs IPS.",
-      "created_at": "2026-11-21T11:56:56.602Z"
+      "created_at": "2026-11-21T11:56:56.602Z",
+      "is_sample": true,
+      "verified_tenant": false
     },
     {
       "id": 61,
       "property_id": 35,
       "user_name": "Fahim Morshed",
-      "user_role": "Verified Tenant",
+      "user_role": "Sample Review",
       "rating": 4,
       "gas_rating": 3,
       "water_rating": 3,
@@ -5530,13 +5576,15 @@
       "security_rating": 4,
       "landlord_rating": 5,
       "review_text": "Lived here for 6 months. Building landlord is polite and quick with plumbing fixes, though evening road traffic near Halishahar can be busy.",
-      "created_at": "2026-11-21T11:56:56.602Z"
+      "created_at": "2026-11-21T11:56:56.602Z",
+      "is_sample": true,
+      "verified_tenant": false
     },
     {
       "id": 118,
       "property_id": 103,
       "user_name": "Tanvir Hossain",
-      "user_role": "Verified Tenant",
+      "user_role": "Sample Review",
       "rating": 4,
       "gas_rating": 3,
       "water_rating": 4,
@@ -5544,27 +5592,31 @@
       "security_rating": 4,
       "landlord_rating": 5,
       "review_text": "Decent flat in Mymensingh Sadar, Mymensingh for the budget. Water supply and security are good, though gas pressure dips slightly between 11 AM and 2 PM and summer load-shedding needs IPS.",
-      "created_at": "2026-11-21T11:56:56.602Z"
+      "created_at": "2026-11-21T11:56:56.602Z",
+      "is_sample": true,
+      "verified_tenant": false
     },
     {
       "id": 7,
       "property_id": 15,
       "user_name": "Tanvir Hossain",
-      "user_role": "Verified Tenant",
+      "user_role": "Sample Review",
       "rating": 5,
-      "review_text": "Very calm residential atmosphere in Sylhet Kumarpara. Water from deep tubewell is very sweet. Landlord is wonderful.",
+      "review_text": "Convenient residential spot in Motijheel, Dhaka. WASA water supply is reliable and the landlord is responsive.",
       "created_at": "2026-11-20T16:45:00.000Z",
       "gas_rating": 5,
       "water_rating": 5,
       "electricity_rating": 5,
       "security_rating": 5,
-      "landlord_rating": 5
+      "landlord_rating": 5,
+      "is_sample": true,
+      "verified_tenant": false
     },
     {
       "id": 57,
       "property_id": 33,
       "user_name": "Samira Akter",
-      "user_role": "Verified Tenant",
+      "user_role": "Sample Review",
       "rating": 4,
       "gas_rating": 3,
       "water_rating": 4,
@@ -5572,13 +5624,15 @@
       "security_rating": 5,
       "landlord_rating": 4,
       "review_text": "Great ventilation and honest utility billing. What you see on NeerThikana is genuinely what you pay every month.",
-      "created_at": "2026-11-20T11:56:56.602Z"
+      "created_at": "2026-11-20T11:56:56.602Z",
+      "is_sample": true,
+      "verified_tenant": false
     },
     {
       "id": 67,
       "property_id": 39,
       "user_name": "Sadia Afrin",
-      "user_role": "Verified Tenant",
+      "user_role": "Sample Review",
       "rating": 3,
       "gas_rating": 2,
       "water_rating": 3,
@@ -5586,13 +5640,15 @@
       "security_rating": 3,
       "landlord_rating": 3,
       "review_text": "Photos look freshly painted, but living reality in Kotwali, Chattogram has challenges: gas pressure drops sharply during winter mornings and afternoon load-shedding lasts 2-3 hours without full flat backup.",
-      "created_at": "2026-11-20T11:56:56.602Z"
+      "created_at": "2026-11-20T11:56:56.602Z",
+      "is_sample": true,
+      "verified_tenant": false
     },
     {
       "id": 114,
       "property_id": 95,
       "user_name": "Sabbir Hossain",
-      "user_role": "Verified Tenant",
+      "user_role": "Sample Review",
       "rating": 2,
       "gas_rating": 2,
       "water_rating": 2,
@@ -5600,27 +5656,31 @@
       "security_rating": 2,
       "landlord_rating": 3,
       "review_text": "Honest heads up for future tenants in Rangpur Sadar, Rangpur: water pump scheduling requires storing water in the evening, and gas stove pressure is weak around noon.",
-      "created_at": "2026-11-20T11:56:56.602Z"
+      "created_at": "2026-11-20T11:56:56.602Z",
+      "is_sample": true,
+      "verified_tenant": false
     },
     {
       "id": 6,
       "property_id": 9,
       "user_name": "Mehedi Hasan",
-      "user_role": "Verified Tenant",
+      "user_role": "Sample Review",
       "rating": 5,
-      "review_text": "Agrabad commercial area is right next door. Ideal for maritime and corporate professionals in Chattogram. Building has dedicated elevator and generator.",
+      "review_text": "Gulshan diplomatic zone is right next door. Ideal for corporate professionals in Dhaka. Building has dedicated elevator and generator.",
       "created_at": "2026-11-19T13:00:00.000Z",
       "gas_rating": 5,
       "water_rating": 5,
       "electricity_rating": 5,
       "security_rating": 5,
-      "landlord_rating": 5
+      "landlord_rating": 5,
+      "is_sample": true,
+      "verified_tenant": false
     },
     {
       "id": 127,
       "property_id": 8,
       "user_name": "Tasnim Tabassum",
-      "user_role": "Verified Tenant",
+      "user_role": "Sample Review",
       "rating": 5,
       "gas_rating": 4,
       "water_rating": 5,
@@ -5628,13 +5688,15 @@
       "security_rating": 5,
       "landlord_rating": 4,
       "review_text": "Stayed here over 10 months in Dhanmondi, Dhaka. Water pressure is steady 24/7, building gate security is attentive, and Titas gas line flows consistently. Landlord never adds unexpected fees.",
-      "created_at": "2026-11-19T12:00:40.753Z"
+      "created_at": "2026-11-19T12:00:40.753Z",
+      "is_sample": true,
+      "verified_tenant": false
     },
     {
       "id": 150,
       "property_id": 106,
       "user_name": "Mahmudul Hasan",
-      "user_role": "Verified Tenant",
+      "user_role": "Sample Review",
       "rating": 4,
       "gas_rating": 3,
       "water_rating": 4,
@@ -5642,13 +5704,15 @@
       "security_rating": 5,
       "landlord_rating": 4,
       "review_text": "Stayed here over 10 months in Netrokona Sadar, Netrokona. Water pressure is steady 24/7, building gate security is attentive, and the caretaker arranges LPG cylinders smoothly. Landlord never adds unexpected fees.",
-      "created_at": "2026-11-19T12:00:40.753Z"
+      "created_at": "2026-11-19T12:00:40.753Z",
+      "is_sample": true,
+      "verified_tenant": false
     },
     {
       "id": 63,
       "property_id": 36,
       "user_name": "Rafiqul Karim",
-      "user_role": "Verified Tenant",
+      "user_role": "Sample Review",
       "rating": 3,
       "gas_rating": 2,
       "water_rating": 3,
@@ -5656,13 +5720,15 @@
       "security_rating": 2,
       "landlord_rating": 4,
       "review_text": "Lived here for 6 months. Building landlord is polite and quick with plumbing fixes, though evening road traffic near Chawkbazar can be busy.",
-      "created_at": "2026-11-19T11:56:56.602Z"
+      "created_at": "2026-11-19T11:56:56.602Z",
+      "is_sample": true,
+      "verified_tenant": false
     },
     {
       "id": 110,
       "property_id": 87,
       "user_name": "Anisur Rahman",
-      "user_role": "Verified Tenant",
+      "user_role": "Sample Review",
       "rating": 3,
       "gas_rating": 3,
       "water_rating": 4,
@@ -5670,13 +5736,15 @@
       "security_rating": 4,
       "landlord_rating": 3,
       "review_text": "Fair monthly value overall. Water is clean, caretaker is helpful, and utility receipts are shared every month.",
-      "created_at": "2026-11-19T11:56:56.602Z"
+      "created_at": "2026-11-19T11:56:56.602Z",
+      "is_sample": true,
+      "verified_tenant": false
     },
     {
       "id": 137,
       "property_id": 40,
       "user_name": "Tania Sultana",
-      "user_role": "Verified Tenant",
+      "user_role": "Sample Review",
       "rating": 4,
       "gas_rating": 3,
       "water_rating": 3,
@@ -5684,13 +5752,15 @@
       "security_rating": 5,
       "landlord_rating": 3,
       "review_text": "Stayed here over 10 months in Cox's Bazar Sadar, Cox's Bazar. Water pressure is steady 24/7, building gate security is attentive, and the caretaker arranges LPG cylinders smoothly. Landlord never adds unexpected fees.",
-      "created_at": "2026-11-18T12:00:40.753Z"
+      "created_at": "2026-11-18T12:00:40.753Z",
+      "is_sample": true,
+      "verified_tenant": false
     },
     {
       "id": 14,
       "property_id": 5,
       "user_name": "Imran Chowdhury",
-      "user_role": "Verified Tenant",
+      "user_role": "Sample Review",
       "rating": 4,
       "gas_rating": 3,
       "water_rating": 5,
@@ -5698,13 +5768,15 @@
       "security_rating": 5,
       "landlord_rating": 4,
       "review_text": "Very quiet residential pocket in Bashundhara, Dhaka. Minimal load-shedding impact thanks to reliable backup, clean staircase, and very cooperative house owner.",
-      "created_at": "2026-11-18T11:56:56.602Z"
+      "created_at": "2026-11-18T11:56:56.602Z",
+      "is_sample": true,
+      "verified_tenant": false
     },
     {
       "id": 116,
       "property_id": 99,
       "user_name": "Fahim Morshed",
-      "user_role": "Verified Tenant",
+      "user_role": "Sample Review",
       "rating": 4,
       "gas_rating": 4,
       "water_rating": 4,
@@ -5712,13 +5784,15 @@
       "security_rating": 4,
       "landlord_rating": 5,
       "review_text": "Very quiet residential pocket in Lalmonirhat Sadar, Lalmonirhat. Minimal load-shedding impact thanks to reliable backup, clean staircase, and very cooperative house owner.",
-      "created_at": "2026-11-18T11:56:56.602Z"
+      "created_at": "2026-11-18T11:56:56.602Z",
+      "is_sample": true,
+      "verified_tenant": false
     },
     {
       "id": 128,
       "property_id": 9,
       "user_name": "Nabila Chowdhury",
-      "user_role": "Verified Tenant",
+      "user_role": "Sample Review",
       "rating": 4,
       "gas_rating": 4,
       "water_rating": 4,
@@ -5726,13 +5800,15 @@
       "security_rating": 5,
       "landlord_rating": 4,
       "review_text": "Stayed here over 10 months in Gulshan, Dhaka. Water pressure is steady 24/7, building gate security is attentive, and Titas gas line flows consistently. Landlord never adds unexpected fees.",
-      "created_at": "2026-11-17T12:00:40.753Z"
+      "created_at": "2026-11-17T12:00:40.753Z",
+      "is_sample": true,
+      "verified_tenant": false
     },
     {
       "id": 66,
       "property_id": 37,
       "user_name": "Farhana Yasmin",
-      "user_role": "Verified Tenant",
+      "user_role": "Sample Review",
       "rating": 4,
       "gas_rating": 4,
       "water_rating": 4,
@@ -5740,27 +5816,31 @@
       "security_rating": 5,
       "landlord_rating": 5,
       "review_text": "Very quiet residential pocket in Nasirabad, Chattogram. Minimal load-shedding impact thanks to reliable backup, clean staircase, and very cooperative house owner.",
-      "created_at": "2026-11-17T11:56:56.602Z"
+      "created_at": "2026-11-17T11:56:56.602Z",
+      "is_sample": true,
+      "verified_tenant": false
     },
     {
       "id": 5,
       "property_id": 4,
       "user_name": "Fahim Morshed",
-      "user_role": "Verified Tenant",
+      "user_role": "Sample Review",
       "rating": 4,
-      "review_text": "Spacious 3-bedroom flat in Uttara Sector 7. Close to schools and supermarket. LPG cylinder delivery is arranged by building caretaker.",
+      "review_text": "Comfortable 2-bedroom flat in Mohammadpur near Japan Garden City. Close to schools and supermarket. Titas line gas works reliably.",
       "created_at": "2026-11-17T11:10:00.000Z",
       "gas_rating": 4,
       "water_rating": 4,
       "electricity_rating": 4,
       "security_rating": 4,
-      "landlord_rating": 4
+      "landlord_rating": 4,
+      "is_sample": true,
+      "verified_tenant": false
     },
     {
       "id": 16,
       "property_id": 7,
       "user_name": "Rashedul Bari",
-      "user_role": "Verified Tenant",
+      "user_role": "Sample Review",
       "rating": 4,
       "gas_rating": 3,
       "water_rating": 4,
@@ -5768,13 +5848,15 @@
       "security_rating": 4,
       "landlord_rating": 4,
       "review_text": "Lived here for 6 months. Building landlord is polite and quick with plumbing fixes, though evening road traffic near Mirpur can be busy.",
-      "created_at": "2026-11-16T11:56:56.602Z"
+      "created_at": "2026-11-16T11:56:56.602Z",
+      "is_sample": true,
+      "verified_tenant": false
     },
     {
       "id": 72,
       "property_id": 41,
       "user_name": "Tasnim Tabassum",
-      "user_role": "Verified Tenant",
+      "user_role": "Sample Review",
       "rating": 4,
       "gas_rating": 4,
       "water_rating": 4,
@@ -5782,13 +5864,15 @@
       "security_rating": 4,
       "landlord_rating": 4,
       "review_text": "Decent flat in Cox's Bazar Sadar, Cox's Bazar for the budget. Water supply and security are good, though cooking relies on LPG cylinder refills and summer load-shedding needs IPS.",
-      "created_at": "2026-11-16T11:56:56.602Z"
+      "created_at": "2026-11-16T11:56:56.602Z",
+      "is_sample": true,
+      "verified_tenant": false
     },
     {
       "id": 119,
       "property_id": 103,
       "user_name": "Rafiqul Karim",
-      "user_role": "Verified Tenant",
+      "user_role": "Sample Review",
       "rating": 3,
       "gas_rating": 2,
       "water_rating": 3,
@@ -5796,27 +5880,31 @@
       "security_rating": 3,
       "landlord_rating": 4,
       "review_text": "Lived here for 6 months. Building landlord is polite and quick with plumbing fixes, though evening road traffic near Mymensingh Sadar can be busy.",
-      "created_at": "2026-11-16T11:56:56.602Z"
+      "created_at": "2026-11-16T11:56:56.602Z",
+      "is_sample": true,
+      "verified_tenant": false
     },
     {
       "id": 4,
       "property_id": 3,
       "user_name": "Tariqul Islam",
-      "user_role": "Verified Tenant",
+      "user_role": "Sample Review",
       "rating": 5,
-      "review_text": "Unbeatable location! Just a 3-minute walk to Mirpur-10 metro rail station. DESCO prepaid meter card is inside the flat so we only pay what we use.",
+      "review_text": "Peaceful location near Dhanmondi Lake. DESCO prepaid meter card is inside the flat so we only pay what we use.",
       "created_at": "2026-11-15T18:20:00.000Z",
       "gas_rating": 5,
       "water_rating": 5,
       "electricity_rating": 5,
       "security_rating": 5,
-      "landlord_rating": 5
+      "landlord_rating": 5,
+      "is_sample": true,
+      "verified_tenant": false
     },
     {
       "id": 129,
       "property_id": 10,
       "user_name": "Nafis Fuad",
-      "user_role": "Verified Tenant",
+      "user_role": "Sample Review",
       "rating": 5,
       "gas_rating": 4,
       "water_rating": 5,
@@ -5824,13 +5912,15 @@
       "security_rating": 5,
       "landlord_rating": 5,
       "review_text": "Stayed here over 10 months in Banani, Dhaka. Water pressure is steady 24/7, building gate security is attentive, and Titas gas line flows consistently. Landlord never adds unexpected fees.",
-      "created_at": "2026-11-15T12:00:40.753Z"
+      "created_at": "2026-11-15T12:00:40.753Z",
+      "is_sample": true,
+      "verified_tenant": false
     },
     {
       "id": 68,
       "property_id": 39,
       "user_name": "Imran Chowdhury",
-      "user_role": "Verified Tenant",
+      "user_role": "Sample Review",
       "rating": 2,
       "gas_rating": 2,
       "water_rating": 2,
@@ -5838,13 +5928,15 @@
       "security_rating": 2,
       "landlord_rating": 3,
       "review_text": "Honest heads up for future tenants in Kotwali, Chattogram: water pump scheduling requires storing water in the evening, and gas stove pressure is weak around noon.",
-      "created_at": "2026-11-15T11:56:56.602Z"
+      "created_at": "2026-11-15T11:56:56.602Z",
+      "is_sample": true,
+      "verified_tenant": false
     },
     {
       "id": 138,
       "property_id": 43,
       "user_name": "Nabila Chowdhury",
-      "user_role": "Verified Tenant",
+      "user_role": "Sample Review",
       "rating": 4,
       "gas_rating": 3,
       "water_rating": 3,
@@ -5852,13 +5944,15 @@
       "security_rating": 4,
       "landlord_rating": 4,
       "review_text": "Stayed here over 10 months in Cumilla Sadar, Cumilla. Water pressure is steady 24/7, building gate security is attentive, and Titas gas line flows consistently. Landlord never adds unexpected fees.",
-      "created_at": "2026-11-14T12:00:40.753Z"
+      "created_at": "2026-11-14T12:00:40.753Z",
+      "is_sample": true,
+      "verified_tenant": false
     },
     {
       "id": 18,
       "property_id": 8,
       "user_name": "Mushfiqur Rahim",
-      "user_role": "Verified Tenant",
+      "user_role": "Sample Review",
       "rating": 4,
       "gas_rating": 3,
       "water_rating": 5,
@@ -5866,13 +5960,15 @@
       "security_rating": 5,
       "landlord_rating": 3,
       "review_text": "Very quiet residential pocket in Dhanmondi, Dhaka. Minimal load-shedding impact thanks to reliable backup, clean staircase, and very cooperative house owner.",
-      "created_at": "2026-11-14T11:56:56.602Z"
+      "created_at": "2026-11-14T11:56:56.602Z",
+      "is_sample": true,
+      "verified_tenant": false
     },
     {
       "id": 64,
       "property_id": 36,
       "user_name": "Nusrat Jahan",
-      "user_role": "Verified Tenant",
+      "user_role": "Sample Review",
       "rating": 4,
       "gas_rating": 3,
       "water_rating": 4,
@@ -5880,13 +5976,15 @@
       "security_rating": 3,
       "landlord_rating": 5,
       "review_text": "Fair monthly value overall. Water is clean, caretaker is helpful, and utility receipts are shared every month.",
-      "created_at": "2026-11-14T11:56:56.602Z"
+      "created_at": "2026-11-14T11:56:56.602Z",
+      "is_sample": true,
+      "verified_tenant": false
     },
     {
       "id": 121,
       "property_id": 106,
       "user_name": "Farhana Yasmin",
-      "user_role": "Verified Tenant",
+      "user_role": "Sample Review",
       "rating": 5,
       "gas_rating": 4,
       "water_rating": 5,
@@ -5894,13 +5992,15 @@
       "security_rating": 5,
       "landlord_rating": 5,
       "review_text": "Very quiet residential pocket in Netrokona Sadar, Netrokona. Minimal load-shedding impact thanks to reliable backup, clean staircase, and very cooperative house owner.",
-      "created_at": "2026-11-14T11:56:56.602Z"
+      "created_at": "2026-11-14T11:56:56.602Z",
+      "is_sample": true,
+      "verified_tenant": false
     },
     {
       "id": 130,
       "property_id": 14,
       "user_name": "Tariqul Islam",
-      "user_role": "Verified Tenant",
+      "user_role": "Sample Review",
       "rating": 4,
       "gas_rating": 3,
       "water_rating": 3,
@@ -5908,13 +6008,15 @@
       "security_rating": 5,
       "landlord_rating": 4,
       "review_text": "Stayed here over 10 months in Lalmatia, Dhaka. Water pressure is steady 24/7, building gate security is attentive, and Titas gas line flows consistently. Landlord never adds unexpected fees.",
-      "created_at": "2026-11-13T12:00:40.753Z"
+      "created_at": "2026-11-13T12:00:40.753Z",
+      "is_sample": true,
+      "verified_tenant": false
     },
     {
       "id": 71,
       "property_id": 40,
       "user_name": "Rashedul Bari",
-      "user_role": "Verified Tenant",
+      "user_role": "Sample Review",
       "rating": 4,
       "gas_rating": 4,
       "water_rating": 4,
@@ -5922,13 +6024,15 @@
       "security_rating": 5,
       "landlord_rating": 4,
       "review_text": "Very quiet residential pocket in Cox's Bazar Sadar, Cox's Bazar. Minimal load-shedding impact thanks to reliable backup, clean staircase, and very cooperative house owner.",
-      "created_at": "2026-11-13T11:56:56.602Z"
+      "created_at": "2026-11-13T11:56:56.602Z",
+      "is_sample": true,
+      "verified_tenant": false
     },
     {
       "id": 117,
       "property_id": 99,
       "user_name": "Mehedi Hasan",
-      "user_role": "Verified Tenant",
+      "user_role": "Sample Review",
       "rating": 4,
       "gas_rating": 3,
       "water_rating": 3,
@@ -5936,13 +6040,15 @@
       "security_rating": 4,
       "landlord_rating": 4,
       "review_text": "Great ventilation and honest utility billing. What you see on NeerThikana is genuinely what you pay every month.",
-      "created_at": "2026-11-13T11:56:56.602Z"
+      "created_at": "2026-11-13T11:56:56.602Z",
+      "is_sample": true,
+      "verified_tenant": false
     },
     {
       "id": 2,
       "property_id": 1,
       "user_name": "Sabbir Hossain",
-      "user_role": "Verified Tenant",
+      "user_role": "Sample Review",
       "rating": 4,
       "review_text": "Great flat with natural sunlight and wide balconies. Security guards at gate are polite and WASA water is clear. Highly recommended for small families.",
       "created_at": "2026-11-12T14:30:00.000Z",
@@ -5950,13 +6056,15 @@
       "water_rating": 4,
       "electricity_rating": 4,
       "security_rating": 4,
-      "landlord_rating": 4
+      "landlord_rating": 4,
+      "is_sample": true,
+      "verified_tenant": false
     },
     {
       "id": 20,
       "property_id": 9,
       "user_name": "Rezaul Karim",
-      "user_role": "Verified Tenant",
+      "user_role": "Sample Review",
       "rating": 5,
       "gas_rating": 5,
       "water_rating": 5,
@@ -5964,13 +6072,15 @@
       "security_rating": 5,
       "landlord_rating": 5,
       "review_text": "Very quiet residential pocket in Gulshan, Dhaka. Minimal load-shedding impact thanks to reliable backup, clean staircase, and very cooperative house owner.",
-      "created_at": "2026-11-12T11:56:56.602Z"
+      "created_at": "2026-11-12T11:56:56.602Z",
+      "is_sample": true,
+      "verified_tenant": false
     },
     {
       "id": 76,
       "property_id": 46,
       "user_name": "Nafis Fuad",
-      "user_role": "Verified Tenant",
+      "user_role": "Sample Review",
       "rating": 4,
       "gas_rating": 4,
       "water_rating": 4,
@@ -5978,13 +6088,15 @@
       "security_rating": 4,
       "landlord_rating": 5,
       "review_text": "Decent flat in Feni Sadar, Feni for the budget. Water supply and security are good, though gas pressure dips slightly between 11 AM and 2 PM and summer load-shedding needs IPS.",
-      "created_at": "2026-11-12T11:56:56.602Z"
+      "created_at": "2026-11-12T11:56:56.602Z",
+      "is_sample": true,
+      "verified_tenant": false
     },
     {
       "id": 25,
       "property_id": 6,
       "user_name": "Tanvir Hossain",
-      "user_role": "Verified Tenant",
+      "user_role": "Sample Review",
       "rating": 3,
       "gas_rating": 2,
       "water_rating": 3,
@@ -5992,13 +6104,15 @@
       "security_rating": 3,
       "landlord_rating": 3,
       "review_text": "Photos look freshly painted, but living reality in Jatrabari, Dhaka has challenges: gas pressure drops sharply during winter mornings and afternoon load-shedding lasts 2-3 hours without full flat backup.",
-      "created_at": "2026-11-11T11:56:56.602Z"
+      "created_at": "2026-11-11T11:56:56.602Z",
+      "is_sample": true,
+      "verified_tenant": false
     },
     {
       "id": 73,
       "property_id": 41,
       "user_name": "Mushfiqur Rahim",
-      "user_role": "Verified Tenant",
+      "user_role": "Sample Review",
       "rating": 3,
       "gas_rating": 3,
       "water_rating": 3,
@@ -6006,13 +6120,15 @@
       "security_rating": 3,
       "landlord_rating": 3,
       "review_text": "Lived here for 6 months. Building landlord is polite and quick with plumbing fixes, though evening road traffic near Cox's Bazar Sadar can be busy.",
-      "created_at": "2026-11-11T11:56:56.602Z"
+      "created_at": "2026-11-11T11:56:56.602Z",
+      "is_sample": true,
+      "verified_tenant": false
     },
     {
       "id": 22,
       "property_id": 10,
       "user_name": "Sabbir Hossain",
-      "user_role": "Verified Tenant",
+      "user_role": "Sample Review",
       "rating": 4,
       "gas_rating": 3,
       "water_rating": 5,
@@ -6020,13 +6136,15 @@
       "security_rating": 5,
       "landlord_rating": 4,
       "review_text": "Very quiet residential pocket in Banani, Dhaka. Minimal load-shedding impact thanks to reliable backup, clean staircase, and very cooperative house owner.",
-      "created_at": "2026-11-10T11:56:56.602Z"
+      "created_at": "2026-11-10T11:56:56.602Z",
+      "is_sample": true,
+      "verified_tenant": false
     },
     {
       "id": 69,
       "property_id": 39,
       "user_name": "Kamrul Islam",
-      "user_role": "Verified Tenant",
+      "user_role": "Sample Review",
       "rating": 3,
       "gas_rating": 2,
       "water_rating": 3,
@@ -6034,13 +6152,15 @@
       "security_rating": 3,
       "landlord_rating": 3,
       "review_text": "Location is convenient for work, though street noise is noticeable and electricity voltage fluctuates during peak summer.",
-      "created_at": "2026-11-10T11:56:56.602Z"
+      "created_at": "2026-11-10T11:56:56.602Z",
+      "is_sample": true,
+      "verified_tenant": false
     },
     {
       "id": 78,
       "property_id": 48,
       "user_name": "Tariqul Islam",
-      "user_role": "Verified Tenant",
+      "user_role": "Sample Review",
       "rating": 3,
       "gas_rating": 2,
       "water_rating": 3,
@@ -6048,13 +6168,15 @@
       "security_rating": 3,
       "landlord_rating": 4,
       "review_text": "Decent flat in Sudharam, Noakhali for the budget. Water supply and security are good, though cooking relies on LPG cylinder refills and summer load-shedding needs IPS.",
-      "created_at": "2026-11-10T11:56:56.602Z"
+      "created_at": "2026-11-10T11:56:56.602Z",
+      "is_sample": true,
+      "verified_tenant": false
     },
     {
       "id": 28,
       "property_id": 11,
       "user_name": "Mahmudul Hasan",
-      "user_role": "Verified Tenant",
+      "user_role": "Sample Review",
       "rating": 2,
       "gas_rating": 1,
       "water_rating": 2,
@@ -6062,13 +6184,15 @@
       "security_rating": 2,
       "landlord_rating": 3,
       "review_text": "Decent flat in Badda, Dhaka for the budget. Water supply and security are good, though gas pressure dips slightly between 11 AM and 2 PM and summer load-shedding needs IPS.",
-      "created_at": "2026-11-09T11:56:56.602Z"
+      "created_at": "2026-11-09T11:56:56.602Z",
+      "is_sample": true,
+      "verified_tenant": false
     },
     {
       "id": 75,
       "property_id": 43,
       "user_name": "Rezaul Karim",
-      "user_role": "Verified Tenant",
+      "user_role": "Sample Review",
       "rating": 4,
       "gas_rating": 4,
       "water_rating": 4,
@@ -6076,13 +6200,15 @@
       "security_rating": 4,
       "landlord_rating": 5,
       "review_text": "Very quiet residential pocket in Cumilla Sadar, Cumilla. Minimal load-shedding impact thanks to reliable backup, clean staircase, and very cooperative house owner.",
-      "created_at": "2026-11-09T11:56:56.602Z"
+      "created_at": "2026-11-09T11:56:56.602Z",
+      "is_sample": true,
+      "verified_tenant": false
     },
     {
       "id": 139,
       "property_id": 54,
       "user_name": "Tanvir Hossain",
-      "user_role": "Verified Tenant",
+      "user_role": "Sample Review",
       "rating": 4,
       "gas_rating": 4,
       "water_rating": 4,
@@ -6090,13 +6216,15 @@
       "security_rating": 4,
       "landlord_rating": 5,
       "review_text": "Stayed here over 10 months in Zindabazar, Sylhet. Water pressure is steady 24/7, building gate security is attentive, and Titas gas line flows consistently. Landlord never adds unexpected fees.",
-      "created_at": "2026-11-08T12:00:40.753Z"
+      "created_at": "2026-11-08T12:00:40.753Z",
+      "is_sample": true,
+      "verified_tenant": false
     },
     {
       "id": 24,
       "property_id": 14,
       "user_name": "Fahim Morshed",
-      "user_role": "Verified Tenant",
+      "user_role": "Sample Review",
       "rating": 4,
       "gas_rating": 4,
       "water_rating": 4,
@@ -6104,27 +6232,31 @@
       "security_rating": 5,
       "landlord_rating": 5,
       "review_text": "Very quiet residential pocket in Lalmatia, Dhaka. Minimal load-shedding impact thanks to reliable backup, clean staircase, and very cooperative house owner.",
-      "created_at": "2026-11-08T11:56:56.602Z"
+      "created_at": "2026-11-08T11:56:56.602Z",
+      "is_sample": true,
+      "verified_tenant": false
     },
     {
       "id": 3,
       "property_id": 2,
       "user_name": "Dr. Zubair Rahman",
-      "user_role": "Verified Tenant",
+      "user_role": "Sample Review",
       "rating": 5,
-      "review_text": "Quiet, peaceful residential pocket near Dhanmondi 27. Generator backup powers lights and fans during any load shedding. Very transparent utility accounting.",
+      "review_text": "Quiet, peaceful residential pocket in Uttara Sector 4. Generator backup powers lights and fans during load shedding. Transparent utility accounting.",
       "created_at": "2026-11-08T09:40:00.000Z",
       "gas_rating": 5,
       "water_rating": 5,
       "electricity_rating": 5,
       "security_rating": 5,
-      "landlord_rating": 5
+      "landlord_rating": 5,
+      "is_sample": true,
+      "verified_tenant": false
     },
     {
       "id": 30,
       "property_id": 12,
       "user_name": "Sadia Afrin",
-      "user_role": "Verified Tenant",
+      "user_role": "Sample Review",
       "rating": 3,
       "gas_rating": 2,
       "water_rating": 3,
@@ -6132,13 +6264,15 @@
       "security_rating": 3,
       "landlord_rating": 3,
       "review_text": "Photos look freshly painted, but living reality in Old Dhaka, Dhaka has challenges: gas pressure drops sharply during winter mornings and afternoon load-shedding lasts 2-3 hours without full flat backup.",
-      "created_at": "2026-11-07T11:56:56.602Z"
+      "created_at": "2026-11-07T11:56:56.602Z",
+      "is_sample": true,
+      "verified_tenant": false
     },
     {
       "id": 77,
       "property_id": 46,
       "user_name": "Sabbir Hossain",
-      "user_role": "Verified Tenant",
+      "user_role": "Sample Review",
       "rating": 3,
       "gas_rating": 3,
       "water_rating": 3,
@@ -6146,13 +6280,15 @@
       "security_rating": 3,
       "landlord_rating": 4,
       "review_text": "Lived here for 6 months. Building landlord is polite and quick with plumbing fixes, though evening road traffic near Feni Sadar can be busy.",
-      "created_at": "2026-11-07T11:56:56.602Z"
+      "created_at": "2026-11-07T11:56:56.602Z",
+      "is_sample": true,
+      "verified_tenant": false
     },
     {
       "id": 140,
       "property_id": 55,
       "user_name": "Mahmudul Hasan",
-      "user_role": "Verified Tenant",
+      "user_role": "Sample Review",
       "rating": 4,
       "gas_rating": 3,
       "water_rating": 4,
@@ -6160,13 +6296,15 @@
       "security_rating": 5,
       "landlord_rating": 3,
       "review_text": "Stayed here over 10 months in Amberkhana, Sylhet. Water pressure is steady 24/7, building gate security is attentive, and Titas gas line flows consistently. Landlord never adds unexpected fees.",
-      "created_at": "2026-11-06T12:00:40.753Z"
+      "created_at": "2026-11-06T12:00:40.753Z",
+      "is_sample": true,
+      "verified_tenant": false
     },
     {
       "id": 26,
       "property_id": 6,
       "user_name": "Rafiqul Karim",
-      "user_role": "Verified Tenant",
+      "user_role": "Sample Review",
       "rating": 2,
       "gas_rating": 2,
       "water_rating": 2,
@@ -6174,13 +6312,15 @@
       "security_rating": 2,
       "landlord_rating": 3,
       "review_text": "Honest heads up for future tenants in Jatrabari, Dhaka: water pump scheduling requires storing water in the evening, and gas stove pressure is weak around noon.",
-      "created_at": "2026-11-06T11:56:56.602Z"
+      "created_at": "2026-11-06T11:56:56.602Z",
+      "is_sample": true,
+      "verified_tenant": false
     },
     {
       "id": 33,
       "property_id": 13,
       "user_name": "Tania Sultana",
-      "user_role": "Verified Tenant",
+      "user_role": "Sample Review",
       "rating": 3,
       "gas_rating": 2,
       "water_rating": 3,
@@ -6188,13 +6328,15 @@
       "security_rating": 3,
       "landlord_rating": 3,
       "review_text": "Decent flat in Khilgaon, Dhaka for the budget. Water supply and security are good, though gas pressure dips slightly between 11 AM and 2 PM and summer load-shedding needs IPS.",
-      "created_at": "2026-11-05T11:56:56.602Z"
+      "created_at": "2026-11-05T11:56:56.602Z",
+      "is_sample": true,
+      "verified_tenant": false
     },
     {
       "id": 79,
       "property_id": 48,
       "user_name": "Fahim Morshed",
-      "user_role": "Verified Tenant",
+      "user_role": "Sample Review",
       "rating": 4,
       "gas_rating": 3,
       "water_rating": 4,
@@ -6202,27 +6344,31 @@
       "security_rating": 4,
       "landlord_rating": 5,
       "review_text": "Lived here for 6 months. Building landlord is polite and quick with plumbing fixes, though evening road traffic near Sudharam can be busy.",
-      "created_at": "2026-11-05T11:56:56.602Z"
+      "created_at": "2026-11-05T11:56:56.602Z",
+      "is_sample": true,
+      "verified_tenant": false
     },
     {
       "id": 1,
       "property_id": 1,
       "user_name": "Nafis Fuad",
-      "user_role": "Verified Tenant",
+      "user_role": "Sample Review",
       "rating": 5,
-      "review_text": "Living here since last 8 months. Titas line gas works 24/7 with zero pressure drops even in winter. Kabir Chowdhury is a very responsive landlord and bills are exactly what is advertised—no hidden surprises!",
+      "review_text": "Living here for 8 months in Mirpur. Titas line gas works steadily without major pressure drops. Nasreen Sultana is a responsive landlord and utility bills match what was estimated.",
       "created_at": "2026-11-05T10:15:00.000Z",
       "gas_rating": 5,
       "water_rating": 5,
       "electricity_rating": 5,
       "security_rating": 5,
-      "landlord_rating": 5
+      "landlord_rating": 5,
+      "is_sample": true,
+      "verified_tenant": false
     },
     {
       "id": 141,
       "property_id": 56,
       "user_name": "Sadia Afrin",
-      "user_role": "Verified Tenant",
+      "user_role": "Sample Review",
       "rating": 5,
       "gas_rating": 4,
       "water_rating": 5,
@@ -6230,13 +6376,15 @@
       "security_rating": 5,
       "landlord_rating": 5,
       "review_text": "Stayed here over 10 months in Shahjalal Uposhohor, Sylhet. Water pressure is steady 24/7, building gate security is attentive, and Titas gas line flows consistently. Landlord never adds unexpected fees.",
-      "created_at": "2026-11-04T12:00:40.753Z"
+      "created_at": "2026-11-04T12:00:40.753Z",
+      "is_sample": true,
+      "verified_tenant": false
     },
     {
       "id": 29,
       "property_id": 11,
       "user_name": "Farhana Yasmin",
-      "user_role": "Verified Tenant",
+      "user_role": "Sample Review",
       "rating": 3,
       "gas_rating": 2,
       "water_rating": 3,
@@ -6244,13 +6392,15 @@
       "security_rating": 3,
       "landlord_rating": 4,
       "review_text": "Lived here for 6 months. Building landlord is polite and quick with plumbing fixes, though evening road traffic near Badda can be busy.",
-      "created_at": "2026-11-04T11:56:56.602Z"
+      "created_at": "2026-11-04T11:56:56.602Z",
+      "is_sample": true,
+      "verified_tenant": false
     },
     {
       "id": 35,
       "property_id": 15,
       "user_name": "Tasnim Tabassum",
-      "user_role": "Verified Tenant",
+      "user_role": "Sample Review",
       "rating": 3,
       "gas_rating": 2,
       "water_rating": 3,
@@ -6258,13 +6408,15 @@
       "security_rating": 3,
       "landlord_rating": 3,
       "review_text": "Photos look freshly painted, but living reality in Motijheel, Dhaka has challenges: gas pressure drops sharply during winter mornings and afternoon load-shedding lasts 2-3 hours without full flat backup.",
-      "created_at": "2026-11-03T11:56:56.602Z"
+      "created_at": "2026-11-03T11:56:56.602Z",
+      "is_sample": true,
+      "verified_tenant": false
     },
     {
       "id": 82,
       "property_id": 54,
       "user_name": "Rafiqul Karim",
-      "user_role": "Verified Tenant",
+      "user_role": "Sample Review",
       "rating": 4,
       "gas_rating": 3,
       "water_rating": 4,
@@ -6272,13 +6424,15 @@
       "security_rating": 4,
       "landlord_rating": 4,
       "review_text": "Very quiet residential pocket in Zindabazar, Sylhet. Minimal load-shedding impact thanks to reliable backup, clean staircase, and very cooperative house owner.",
-      "created_at": "2026-11-03T11:56:56.602Z"
+      "created_at": "2026-11-03T11:56:56.602Z",
+      "is_sample": true,
+      "verified_tenant": false
     },
     {
       "id": 142,
       "property_id": 58,
       "user_name": "Tania Sultana",
-      "user_role": "Verified Tenant",
+      "user_role": "Sample Review",
       "rating": 4,
       "gas_rating": 3,
       "water_rating": 4,
@@ -6286,13 +6440,15 @@
       "security_rating": 4,
       "landlord_rating": 4,
       "review_text": "Stayed here over 10 months in Kumarpara, Sylhet. Water pressure is steady 24/7, building gate security is attentive, and Titas gas line flows consistently. Landlord never adds unexpected fees.",
-      "created_at": "2026-11-02T12:00:40.753Z"
+      "created_at": "2026-11-02T12:00:40.753Z",
+      "is_sample": true,
+      "verified_tenant": false
     },
     {
       "id": 31,
       "property_id": 12,
       "user_name": "Imran Chowdhury",
-      "user_role": "Verified Tenant",
+      "user_role": "Sample Review",
       "rating": 2,
       "gas_rating": 2,
       "water_rating": 2,
@@ -6300,13 +6456,15 @@
       "security_rating": 2,
       "landlord_rating": 3,
       "review_text": "Honest heads up for future tenants in Old Dhaka, Dhaka: water pump scheduling requires storing water in the evening, and gas stove pressure is weak around noon.",
-      "created_at": "2026-11-02T11:56:56.602Z"
+      "created_at": "2026-11-02T11:56:56.602Z",
+      "is_sample": true,
+      "verified_tenant": false
     },
     {
       "id": 27,
       "property_id": 6,
       "user_name": "Nusrat Jahan",
-      "user_role": "Verified Tenant",
+      "user_role": "Sample Review",
       "rating": 3,
       "gas_rating": 2,
       "water_rating": 3,
@@ -6314,13 +6472,15 @@
       "security_rating": 3,
       "landlord_rating": 3,
       "review_text": "Location is convenient for work, though street noise is noticeable and electricity voltage fluctuates during peak summer.",
-      "created_at": "2026-11-01T11:56:56.602Z"
+      "created_at": "2026-11-01T11:56:56.602Z",
+      "is_sample": true,
+      "verified_tenant": false
     },
     {
       "id": 37,
       "property_id": 16,
       "user_name": "Nabila Chowdhury",
-      "user_role": "Verified Tenant",
+      "user_role": "Sample Review",
       "rating": 3,
       "gas_rating": 2,
       "water_rating": 3,
@@ -6328,13 +6488,15 @@
       "security_rating": 3,
       "landlord_rating": 4,
       "review_text": "Decent flat in Joydebpur, Gazipur for the budget. Water supply and security are good, though gas pressure dips slightly between 11 AM and 2 PM and summer load-shedding needs IPS.",
-      "created_at": "2026-11-01T11:56:56.602Z"
+      "created_at": "2026-11-01T11:56:56.602Z",
+      "is_sample": true,
+      "verified_tenant": false
     },
     {
       "id": 85,
       "property_id": 55,
       "user_name": "Farhana Yasmin",
-      "user_role": "Verified Tenant",
+      "user_role": "Sample Review",
       "rating": 4,
       "gas_rating": 4,
       "water_rating": 5,
@@ -6342,13 +6504,15 @@
       "security_rating": 5,
       "landlord_rating": 4,
       "review_text": "Very quiet residential pocket in Amberkhana, Sylhet. Minimal load-shedding impact thanks to reliable backup, clean staircase, and very cooperative house owner.",
-      "created_at": "2026-11-01T11:56:56.602Z"
+      "created_at": "2026-11-01T11:56:56.602Z",
+      "is_sample": true,
+      "verified_tenant": false
     },
     {
       "id": 143,
       "property_id": 59,
       "user_name": "Tasnim Tabassum",
-      "user_role": "Verified Tenant",
+      "user_role": "Sample Review",
       "rating": 4,
       "gas_rating": 4,
       "water_rating": 5,
@@ -6356,13 +6520,15 @@
       "security_rating": 4,
       "landlord_rating": 5,
       "review_text": "Stayed here over 10 months in Sreemangal, Moulvibazar. Water pressure is steady 24/7, building gate security is attentive, and Titas gas line flows consistently. Landlord never adds unexpected fees.",
-      "created_at": "2026-10-31T12:00:40.753Z"
+      "created_at": "2026-10-31T12:00:40.753Z",
+      "is_sample": true,
+      "verified_tenant": false
     },
     {
       "id": 34,
       "property_id": 13,
       "user_name": "Rashedul Bari",
-      "user_role": "Verified Tenant",
+      "user_role": "Sample Review",
       "rating": 4,
       "gas_rating": 3,
       "water_rating": 4,
@@ -6370,13 +6536,15 @@
       "security_rating": 4,
       "landlord_rating": 5,
       "review_text": "Lived here for 6 months. Building landlord is polite and quick with plumbing fixes, though evening road traffic near Khilgaon can be busy.",
-      "created_at": "2026-10-31T11:56:56.602Z"
+      "created_at": "2026-10-31T11:56:56.602Z",
+      "is_sample": true,
+      "verified_tenant": false
     },
     {
       "id": 80,
       "property_id": 48,
       "user_name": "Mehedi Hasan",
-      "user_role": "Verified Tenant",
+      "user_role": "Sample Review",
       "rating": 3,
       "gas_rating": 2,
       "water_rating": 3,
@@ -6384,13 +6552,15 @@
       "security_rating": 3,
       "landlord_rating": 3,
       "review_text": "Fair monthly value overall. Water is clean, caretaker is helpful, and utility receipts are shared every month.",
-      "created_at": "2026-10-31T11:56:56.602Z"
+      "created_at": "2026-10-31T11:56:56.602Z",
+      "is_sample": true,
+      "verified_tenant": false
     },
     {
       "id": 39,
       "property_id": 17,
       "user_name": "Nafis Fuad",
-      "user_role": "Verified Tenant",
+      "user_role": "Sample Review",
       "rating": 3,
       "gas_rating": 3,
       "water_rating": 3,
@@ -6398,13 +6568,15 @@
       "security_rating": 3,
       "landlord_rating": 4,
       "review_text": "Decent flat in Board Bazar, Gazipur for the budget. Water supply and security are good, though gas pressure dips slightly between 11 AM and 2 PM and summer load-shedding needs IPS.",
-      "created_at": "2026-10-30T11:56:56.602Z"
+      "created_at": "2026-10-30T11:56:56.602Z",
+      "is_sample": true,
+      "verified_tenant": false
     },
     {
       "id": 87,
       "property_id": 56,
       "user_name": "Imran Chowdhury",
-      "user_role": "Verified Tenant",
+      "user_role": "Sample Review",
       "rating": 4,
       "gas_rating": 3,
       "water_rating": 5,
@@ -6412,13 +6584,15 @@
       "security_rating": 5,
       "landlord_rating": 4,
       "review_text": "Very quiet residential pocket in Shahjalal Uposhohor, Sylhet. Minimal load-shedding impact thanks to reliable backup, clean staircase, and very cooperative house owner.",
-      "created_at": "2026-10-30T11:56:56.602Z"
+      "created_at": "2026-10-30T11:56:56.602Z",
+      "is_sample": true,
+      "verified_tenant": false
     },
     {
       "id": 144,
       "property_id": 62,
       "user_name": "Nabila Chowdhury",
-      "user_role": "Verified Tenant",
+      "user_role": "Sample Review",
       "rating": 4,
       "gas_rating": 3,
       "water_rating": 4,
@@ -6426,13 +6600,15 @@
       "security_rating": 5,
       "landlord_rating": 5,
       "review_text": "Stayed here over 10 months in Boalia, Rajshahi. Water pressure is steady 24/7, building gate security is attentive, and the caretaker arranges LPG cylinders smoothly. Landlord never adds unexpected fees.",
-      "created_at": "2026-10-29T12:00:40.753Z"
+      "created_at": "2026-10-29T12:00:40.753Z",
+      "is_sample": true,
+      "verified_tenant": false
     },
     {
       "id": 36,
       "property_id": 15,
       "user_name": "Mushfiqur Rahim",
-      "user_role": "Verified Tenant",
+      "user_role": "Sample Review",
       "rating": 2,
       "gas_rating": 2,
       "water_rating": 2,
@@ -6440,13 +6616,15 @@
       "security_rating": 2,
       "landlord_rating": 3,
       "review_text": "Honest heads up for future tenants in Motijheel, Dhaka: water pump scheduling requires storing water in the evening, and gas stove pressure is weak around noon.",
-      "created_at": "2026-10-29T11:56:56.602Z"
+      "created_at": "2026-10-29T11:56:56.602Z",
+      "is_sample": true,
+      "verified_tenant": false
     },
     {
       "id": 83,
       "property_id": 54,
       "user_name": "Nusrat Jahan",
-      "user_role": "Verified Tenant",
+      "user_role": "Sample Review",
       "rating": 4,
       "gas_rating": 4,
       "water_rating": 4,
@@ -6454,13 +6632,15 @@
       "security_rating": 4,
       "landlord_rating": 5,
       "review_text": "Great ventilation and honest utility billing. What you see on NeerThikana is genuinely what you pay every month.",
-      "created_at": "2026-10-29T11:56:56.602Z"
+      "created_at": "2026-10-29T11:56:56.602Z",
+      "is_sample": true,
+      "verified_tenant": false
     },
     {
       "id": 32,
       "property_id": 12,
       "user_name": "Kamrul Islam",
-      "user_role": "Verified Tenant",
+      "user_role": "Sample Review",
       "rating": 3,
       "gas_rating": 2,
       "water_rating": 3,
@@ -6468,13 +6648,15 @@
       "security_rating": 3,
       "landlord_rating": 3,
       "review_text": "Location is convenient for work, though street noise is noticeable and electricity voltage fluctuates during peak summer.",
-      "created_at": "2026-10-28T11:56:56.602Z"
+      "created_at": "2026-10-28T11:56:56.602Z",
+      "is_sample": true,
+      "verified_tenant": false
     },
     {
       "id": 41,
       "property_id": 18,
       "user_name": "Tariqul Islam",
-      "user_role": "Verified Tenant",
+      "user_role": "Sample Review",
       "rating": 2,
       "gas_rating": 2,
       "water_rating": 2,
@@ -6482,13 +6664,15 @@
       "security_rating": 2,
       "landlord_rating": 3,
       "review_text": "Photos look freshly painted, but living reality in Konabari, Gazipur has challenges: gas pressure drops sharply during winter mornings and afternoon load-shedding lasts 2-3 hours without full flat backup.",
-      "created_at": "2026-10-28T11:56:56.602Z"
+      "created_at": "2026-10-28T11:56:56.602Z",
+      "is_sample": true,
+      "verified_tenant": false
     },
     {
       "id": 89,
       "property_id": 58,
       "user_name": "Rashedul Bari",
-      "user_role": "Verified Tenant",
+      "user_role": "Sample Review",
       "rating": 4,
       "gas_rating": 4,
       "water_rating": 5,
@@ -6496,13 +6680,15 @@
       "security_rating": 4,
       "landlord_rating": 5,
       "review_text": "Very quiet residential pocket in Kumarpara, Sylhet. Minimal load-shedding impact thanks to reliable backup, clean staircase, and very cooperative house owner.",
-      "created_at": "2026-10-28T11:56:56.602Z"
+      "created_at": "2026-10-28T11:56:56.602Z",
+      "is_sample": true,
+      "verified_tenant": false
     },
     {
       "id": 38,
       "property_id": 16,
       "user_name": "Rezaul Karim",
-      "user_role": "Verified Tenant",
+      "user_role": "Sample Review",
       "rating": 4,
       "gas_rating": 3,
       "water_rating": 4,
@@ -6510,13 +6696,15 @@
       "security_rating": 4,
       "landlord_rating": 5,
       "review_text": "Lived here for 6 months. Building landlord is polite and quick with plumbing fixes, though evening road traffic near Joydebpur can be busy.",
-      "created_at": "2026-10-27T11:56:56.602Z"
+      "created_at": "2026-10-27T11:56:56.602Z",
+      "is_sample": true,
+      "verified_tenant": false
     },
     {
       "id": 94,
       "property_id": 64,
       "user_name": "Nafis Fuad",
-      "user_role": "Verified Tenant",
+      "user_role": "Sample Review",
       "rating": 4,
       "gas_rating": 3,
       "water_rating": 4,
@@ -6524,13 +6712,15 @@
       "security_rating": 4,
       "landlord_rating": 5,
       "review_text": "Decent flat in Rajpara, Rajshahi for the budget. Water supply and security are good, though cooking relies on LPG cylinder refills and summer load-shedding needs IPS.",
-      "created_at": "2026-10-27T11:56:56.602Z"
+      "created_at": "2026-10-27T11:56:56.602Z",
+      "is_sample": true,
+      "verified_tenant": false
     },
     {
       "id": 131,
       "property_id": 19,
       "user_name": "Tanvir Hossain",
-      "user_role": "Verified Tenant",
+      "user_role": "Sample Review",
       "rating": 4,
       "gas_rating": 4,
       "water_rating": 4,
@@ -6538,13 +6728,15 @@
       "security_rating": 4,
       "landlord_rating": 4,
       "review_text": "Stayed here over 10 months in Chashara, Narayanganj. Water pressure is steady 24/7, building gate security is attentive, and Titas gas line flows consistently. Landlord never adds unexpected fees.",
-      "created_at": "2026-10-26T12:00:40.753Z"
+      "created_at": "2026-10-26T12:00:40.753Z",
+      "is_sample": true,
+      "verified_tenant": false
     },
     {
       "id": 91,
       "property_id": 59,
       "user_name": "Mushfiqur Rahim",
-      "user_role": "Verified Tenant",
+      "user_role": "Sample Review",
       "rating": 4,
       "gas_rating": 3,
       "water_rating": 5,
@@ -6552,13 +6744,15 @@
       "security_rating": 4,
       "landlord_rating": 5,
       "review_text": "Very quiet residential pocket in Sreemangal, Moulvibazar. Minimal load-shedding impact thanks to reliable backup, clean staircase, and very cooperative house owner.",
-      "created_at": "2026-10-26T11:56:56.602Z"
+      "created_at": "2026-10-26T11:56:56.602Z",
+      "is_sample": true,
+      "verified_tenant": false
     },
     {
       "id": 145,
       "property_id": 68,
       "user_name": "Tariqul Islam",
-      "user_role": "Verified Tenant",
+      "user_role": "Sample Review",
       "rating": 3,
       "gas_rating": 3,
       "water_rating": 3,
@@ -6566,13 +6760,15 @@
       "security_rating": 4,
       "landlord_rating": 3,
       "review_text": "Stayed here over 10 months in Pabna Sadar, Pabna. Water pressure is steady 24/7, building gate security is attentive, and the caretaker arranges LPG cylinders smoothly. Landlord never adds unexpected fees.",
-      "created_at": "2026-10-25T12:00:40.753Z"
+      "created_at": "2026-10-25T12:00:40.753Z",
+      "is_sample": true,
+      "verified_tenant": false
     },
     {
       "id": 40,
       "property_id": 17,
       "user_name": "Sabbir Hossain",
-      "user_role": "Verified Tenant",
+      "user_role": "Sample Review",
       "rating": 2,
       "gas_rating": 2,
       "water_rating": 2,
@@ -6580,13 +6776,15 @@
       "security_rating": 2,
       "landlord_rating": 2,
       "review_text": "Lived here for 6 months. Building landlord is polite and quick with plumbing fixes, though evening road traffic near Board Bazar can be busy.",
-      "created_at": "2026-10-25T11:56:56.602Z"
+      "created_at": "2026-10-25T11:56:56.602Z",
+      "is_sample": true,
+      "verified_tenant": false
     },
     {
       "id": 46,
       "property_id": 20,
       "user_name": "Mahmudul Hasan",
-      "user_role": "Verified Tenant",
+      "user_role": "Sample Review",
       "rating": 2,
       "gas_rating": 2,
       "water_rating": 2,
@@ -6594,13 +6792,15 @@
       "security_rating": 2,
       "landlord_rating": 3,
       "review_text": "Photos look freshly painted, but living reality in Fatullah, Narayanganj has challenges: gas pressure drops sharply during winter mornings and afternoon load-shedding lasts 2-3 hours without full flat backup.",
-      "created_at": "2026-10-24T11:56:56.602Z"
+      "created_at": "2026-10-24T11:56:56.602Z",
+      "is_sample": true,
+      "verified_tenant": false
     },
     {
       "id": 93,
       "property_id": 62,
       "user_name": "Rezaul Karim",
-      "user_role": "Verified Tenant",
+      "user_role": "Sample Review",
       "rating": 5,
       "gas_rating": 4,
       "water_rating": 5,
@@ -6608,13 +6808,15 @@
       "security_rating": 5,
       "landlord_rating": 5,
       "review_text": "Very quiet residential pocket in Boalia, Rajshahi. Minimal load-shedding impact thanks to reliable backup, clean staircase, and very cooperative house owner.",
-      "created_at": "2026-10-24T11:56:56.602Z"
+      "created_at": "2026-10-24T11:56:56.602Z",
+      "is_sample": true,
+      "verified_tenant": false
     },
     {
       "id": 42,
       "property_id": 18,
       "user_name": "Fahim Morshed",
-      "user_role": "Verified Tenant",
+      "user_role": "Sample Review",
       "rating": 3,
       "gas_rating": 2,
       "water_rating": 3,
@@ -6622,13 +6824,15 @@
       "security_rating": 3,
       "landlord_rating": 3,
       "review_text": "Honest heads up for future tenants in Konabari, Gazipur: water pump scheduling requires storing water in the evening, and gas stove pressure is weak around noon.",
-      "created_at": "2026-10-23T11:56:56.602Z"
+      "created_at": "2026-10-23T11:56:56.602Z",
+      "is_sample": true,
+      "verified_tenant": false
     },
     {
       "id": 98,
       "property_id": 72,
       "user_name": "Tanvir Hossain",
-      "user_role": "Verified Tenant",
+      "user_role": "Sample Review",
       "rating": 4,
       "gas_rating": 3,
       "water_rating": 4,
@@ -6636,13 +6840,15 @@
       "security_rating": 4,
       "landlord_rating": 4,
       "review_text": "Decent flat in Nawabganj Sadar, Chapainawabganj for the budget. Water supply and security are good, though cooking relies on LPG cylinder refills and summer load-shedding needs IPS.",
-      "created_at": "2026-10-23T11:56:56.602Z"
+      "created_at": "2026-10-23T11:56:56.602Z",
+      "is_sample": true,
+      "verified_tenant": false
     },
     {
       "id": 132,
       "property_id": 22,
       "user_name": "Sadia Afrin",
-      "user_role": "Verified Tenant",
+      "user_role": "Sample Review",
       "rating": 4,
       "gas_rating": 4,
       "water_rating": 4,
@@ -6650,13 +6856,15 @@
       "security_rating": 4,
       "landlord_rating": 5,
       "review_text": "Stayed here over 10 months in Tangail Sadar, Tangail. Water pressure is steady 24/7, building gate security is attentive, and the caretaker arranges LPG cylinders smoothly. Landlord never adds unexpected fees.",
-      "created_at": "2026-10-22T12:00:40.753Z"
+      "created_at": "2026-10-22T12:00:40.753Z",
+      "is_sample": true,
+      "verified_tenant": false
     },
     {
       "id": 95,
       "property_id": 64,
       "user_name": "Sabbir Hossain",
-      "user_role": "Verified Tenant",
+      "user_role": "Sample Review",
       "rating": 3,
       "gas_rating": 2,
       "water_rating": 3,
@@ -6664,13 +6872,15 @@
       "security_rating": 3,
       "landlord_rating": 3,
       "review_text": "Lived here for 6 months. Building landlord is polite and quick with plumbing fixes, though evening road traffic near Rajpara can be busy.",
-      "created_at": "2026-10-22T11:56:56.602Z"
+      "created_at": "2026-10-22T11:56:56.602Z",
+      "is_sample": true,
+      "verified_tenant": false
     },
     {
       "id": 146,
       "property_id": 75,
       "user_name": "Mahmudul Hasan",
-      "user_role": "Verified Tenant",
+      "user_role": "Sample Review",
       "rating": 3,
       "gas_rating": 3,
       "water_rating": 3,
@@ -6678,13 +6888,15 @@
       "security_rating": 4,
       "landlord_rating": 4,
       "review_text": "Stayed here over 10 months in Boyra, Khulna. Water pressure is steady 24/7, building gate security is attentive, and the caretaker arranges LPG cylinders smoothly. Landlord never adds unexpected fees.",
-      "created_at": "2026-10-21T12:00:40.753Z"
+      "created_at": "2026-10-21T12:00:40.753Z",
+      "is_sample": true,
+      "verified_tenant": false
     },
     {
       "id": 45,
       "property_id": 19,
       "user_name": "Rafiqul Karim",
-      "user_role": "Verified Tenant",
+      "user_role": "Sample Review",
       "rating": 4,
       "gas_rating": 3,
       "water_rating": 4,
@@ -6692,13 +6904,15 @@
       "security_rating": 4,
       "landlord_rating": 3,
       "review_text": "Very quiet residential pocket in Chashara, Narayanganj. Minimal load-shedding impact thanks to reliable backup, clean staircase, and very cooperative house owner.",
-      "created_at": "2026-10-21T11:56:56.602Z"
+      "created_at": "2026-10-21T11:56:56.602Z",
+      "is_sample": true,
+      "verified_tenant": false
     },
     {
       "id": 50,
       "property_id": 27,
       "user_name": "Tania Sultana",
-      "user_role": "Verified Tenant",
+      "user_role": "Sample Review",
       "rating": 3,
       "gas_rating": 2,
       "water_rating": 3,
@@ -6706,13 +6920,15 @@
       "security_rating": 3,
       "landlord_rating": 4,
       "review_text": "Decent flat in Narsingdi Sadar, Narsingdi for the budget. Water supply and security are good, though gas pressure dips slightly between 11 AM and 2 PM and summer load-shedding needs IPS.",
-      "created_at": "2026-10-20T11:56:56.602Z"
+      "created_at": "2026-10-20T11:56:56.602Z",
+      "is_sample": true,
+      "verified_tenant": false
     },
     {
       "id": 97,
       "property_id": 68,
       "user_name": "Fahim Morshed",
-      "user_role": "Verified Tenant",
+      "user_role": "Sample Review",
       "rating": 4,
       "gas_rating": 4,
       "water_rating": 4,
@@ -6720,13 +6936,15 @@
       "security_rating": 4,
       "landlord_rating": 4,
       "review_text": "Very quiet residential pocket in Pabna Sadar, Pabna. Minimal load-shedding impact thanks to reliable backup, clean staircase, and very cooperative house owner.",
-      "created_at": "2026-10-20T11:56:56.602Z"
+      "created_at": "2026-10-20T11:56:56.602Z",
+      "is_sample": true,
+      "verified_tenant": false
     },
     {
       "id": 47,
       "property_id": 20,
       "user_name": "Farhana Yasmin",
-      "user_role": "Verified Tenant",
+      "user_role": "Sample Review",
       "rating": 3,
       "gas_rating": 2,
       "water_rating": 3,
@@ -6734,13 +6952,15 @@
       "security_rating": 3,
       "landlord_rating": 3,
       "review_text": "Honest heads up for future tenants in Fatullah, Narayanganj: water pump scheduling requires storing water in the evening, and gas stove pressure is weak around noon.",
-      "created_at": "2026-10-19T11:56:56.602Z"
+      "created_at": "2026-10-19T11:56:56.602Z",
+      "is_sample": true,
+      "verified_tenant": false
     },
     {
       "id": 104,
       "property_id": 79,
       "user_name": "Sadia Afrin",
-      "user_role": "Verified Tenant",
+      "user_role": "Sample Review",
       "rating": 4,
       "gas_rating": 3,
       "water_rating": 3,
@@ -6748,13 +6968,15 @@
       "security_rating": 4,
       "landlord_rating": 5,
       "review_text": "Decent flat in Kushtia Sadar, Kushtia for the budget. Water supply and security are good, though cooking relies on LPG cylinder refills and summer load-shedding needs IPS.",
-      "created_at": "2026-10-19T11:56:56.602Z"
+      "created_at": "2026-10-19T11:56:56.602Z",
+      "is_sample": true,
+      "verified_tenant": false
     },
     {
       "id": 133,
       "property_id": 32,
       "user_name": "Tasnim Tabassum",
-      "user_role": "Verified Tenant",
+      "user_role": "Sample Review",
       "rating": 5,
       "gas_rating": 4,
       "water_rating": 4,
@@ -6762,13 +6984,15 @@
       "security_rating": 5,
       "landlord_rating": 5,
       "review_text": "Stayed here over 10 months in Agrabad, Chattogram. Water pressure is steady 24/7, building gate security is attentive, and Titas gas line flows consistently. Landlord never adds unexpected fees.",
-      "created_at": "2026-10-18T12:00:40.753Z"
+      "created_at": "2026-10-18T12:00:40.753Z",
+      "is_sample": true,
+      "verified_tenant": false
     },
     {
       "id": 43,
       "property_id": 18,
       "user_name": "Mehedi Hasan",
-      "user_role": "Verified Tenant",
+      "user_role": "Sample Review",
       "rating": 2,
       "gas_rating": 2,
       "water_rating": 2,
@@ -6776,13 +7000,15 @@
       "security_rating": 2,
       "landlord_rating": 3,
       "review_text": "Location is convenient for work, though street noise is noticeable and electricity voltage fluctuates during peak summer.",
-      "created_at": "2026-10-18T11:56:56.602Z"
+      "created_at": "2026-10-18T11:56:56.602Z",
+      "is_sample": true,
+      "verified_tenant": false
     },
     {
       "id": 99,
       "property_id": 72,
       "user_name": "Rafiqul Karim",
-      "user_role": "Verified Tenant",
+      "user_role": "Sample Review",
       "rating": 3,
       "gas_rating": 2,
       "water_rating": 3,
@@ -6790,7 +7016,9 @@
       "security_rating": 3,
       "landlord_rating": 3,
       "review_text": "Lived here for 6 months. Building landlord is polite and quick with plumbing fixes, though evening road traffic near Nawabganj Sadar can be busy.",
-      "created_at": "2026-10-18T11:56:56.602Z"
+      "created_at": "2026-10-18T11:56:56.602Z",
+      "is_sample": true,
+      "verified_tenant": false
     }
   ],
   "dmp_forms": [

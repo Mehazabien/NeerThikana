@@ -12,8 +12,10 @@ const {
   sanitizeString,
   isValidEnum,
   safeImageUrl,
-  whitelistUser
+  whitelistUser,
+  getVerificationState
 } = require('../utils/security');
+const { getAllRealityStatsMap, getPlatformReviewSummary } = require('../utils/realityScore');
 
 const ALLOWED_STATUSES = new Set(['available', 'rented', 'inactive']);
 const ALLOWED_CATEGORIES = new Set(['family', 'bachelor_male', 'bachelor_female', 'sublet']);
@@ -35,6 +37,8 @@ router.get('/stats', (req, res) => {
     const available = props.filter(p => p.status === 'available').length;
     const rented = props.filter(p => p.status === 'rented').length;
     const uniqueDistricts = new Set(props.map(p => p.district)).size;
+    const validIds = new Set(props.map(p => Number(p.id)));
+    const reviewSummary = getPlatformReviewSummary(reviews, validIds);
     const totalRent = costs.reduce((acc, c) => acc + (parseFloat(c.base_rent) || 0), 0);
     const totalLivingCost = costs.reduce((acc, c) => acc + (parseFloat(c.total_monthly_cost) || 0), 0);
 
@@ -45,7 +49,12 @@ router.get('/stats', (req, res) => {
         available_properties: available,
         rented_properties: rented,
         total_users: users.length,
-        total_reviews: reviews.length,
+        total_reviews: reviewSummary.total_reviews,
+        sample_reviews: reviewSummary.sample_reviews,
+        verified_reviews: reviewSummary.verified_reviews,
+        scored_properties: reviewSummary.scored_properties,
+        average_reality_score: reviewSummary.average_reality_score,
+        average_overall_rating: reviewSummary.average_overall_rating,
         total_appointments: appointments.length,
         total_leases: leases.length,
         unique_districts: uniqueDistricts,
@@ -73,15 +82,20 @@ router.get('/properties', (req, res) => {
     const users = getCollection(store, 'users');
     const reviews = getCollection(store, 'reviews');
 
+    const realityMap = getAllRealityStatsMap(reviews);
+
     let list = properties.map(p => {
       const cost = costs.find(c => Number(c.property_id) === Number(p.id)) || {};
       const photo = photos.find(ph => Number(ph.property_id) === Number(p.id) && ph.is_cover) ||
                     photos.find(ph => Number(ph.property_id) === Number(p.id)) || {};
       const landlord = users.find(u => Number(u.id) === Number(p.landlord_id)) || {};
-      const reviewList = reviews.filter(r => Number(r.property_id) === Number(p.id));
-      const avgRating = reviewList.length > 0
-        ? parseFloat((reviewList.reduce((acc, r) => acc + Number(r.rating || 0), 0) / reviewList.length).toFixed(1))
-        : null;
+      const rStats = realityMap.get(Number(p.id)) || {
+        reality_score: null,
+        average_rating: null,
+        review_count: 0,
+        sample_review_count: 0,
+        verified_review_count: 0
+      };
 
       return {
         id: Number(p.id),
@@ -97,8 +111,12 @@ router.get('/properties', (req, res) => {
         cover_image: safeImageUrl(photo.photo_url),
         landlord_name: landlord.full_name || 'Landlord',
         landlord_phone: landlord.phone || '',
-        review_count: reviewList.length,
-        average_rating: avgRating
+        review_count: rStats.review_count,
+        sample_review_count: rStats.sample_review_count,
+        verified_review_count: rStats.verified_review_count,
+        reality_score: rStats.reality_score,
+        average_rating: rStats.average_rating,
+        verification: getVerificationState(p)
       };
     });
 

@@ -50,12 +50,8 @@ document.addEventListener('DOMContentLoaded', async () => {
 
     const badgeContainer = document.getElementById('detail-badges');
     if (badgeContainer) {
-      const rBadge = p.reality_score !== null && p.reality_score !== undefined
-        ? (() => {
-            const s = Number(p.reality_score);
-            const tier = s >= 4.0 ? 'reality-green' : (s >= 3.0 ? 'reality-amber' : 'reality-red');
-            return `<span class="reality-badge ${tier} reality-badge-inline">🛡️ Reality ${s.toFixed(1)}/5</span>`;
-          })()
+      const rBadge = window.NeerUI
+        ? window.NeerUI.renderRealityBadge(p.reality_score, p.review_count, false)
         : '';
 
       badgeContainer.innerHTML = `
@@ -66,6 +62,27 @@ document.addEventListener('DOMContentLoaded', async () => {
           : '<span class="badge-status" style="background:var(--color-accent-subtle); color:var(--color-accent-dark); border:1px solid var(--color-accent-border);">LPG Cylinder</span>'}
         ${rBadge}
       `;
+    }
+
+    const verBadgeEl = document.getElementById('detail-verification-badge');
+    const verSummaryText = document.getElementById('verification-summary-text');
+    const ver = p.verification || { status: 'pending', label: 'Verification pending', location_label: 'Approximate location' };
+    if (verBadgeEl && window.NeerUI) {
+      verBadgeEl.innerHTML = window.NeerUI.renderVerificationBadge(ver);
+    }
+    if (verSummaryText) {
+      if (ver.status === 'verified') {
+        verSummaryText.textContent = 'Identity, document, and property checks have been approved.';
+      } else {
+        verSummaryText.textContent = `Verification pending — identity (${ver.identity_verified ? 'approved' : 'not verified yet'}), documents (${ver.document_verified ? 'approved' : 'pending review'}), property check (${ver.property_verified ? 'approved' : 'pending review'}).`;
+      }
+    }
+
+    const locPrecisionEl = document.getElementById('detail-location-precision');
+    if (locPrecisionEl) {
+      locPrecisionEl.textContent = ver.location_precision === 'exact'
+        ? '📍 Exact location confirmed.'
+        : '📍 Approximate location — exact flat address and holding number are shared after an accepted visit or conversation.';
     }
 
     document.getElementById('detail-title').textContent = p.title || '';
@@ -99,17 +116,36 @@ document.addEventListener('DOMContentLoaded', async () => {
     document.getElementById('cost-grand-total').textContent = formatBDT(costs.total_monthly_cost);
     document.getElementById('cost-advance').textContent = `${formatBDT(costs.advance_amount)} (${costs.advance_deposit_months} months rent)`;
 
-    // Landlord contact (masked if unauthorized)
+    // Landlord contact (strictly masked by default and in demo mode)
     document.getElementById('detail-landlord-name').textContent = p.landlord_name || 'Property Owner';
+    const privacyNoteEl = document.getElementById('contact-privacy-note');
     const callBtn = document.getElementById('call-landlord-btn');
     if (callBtn) {
       if (p.landlord_phone) {
         const cleanTel = String(p.landlord_phone).replace(/[^\d+]/g, '');
         callBtn.href = `tel:${cleanTel}`;
         callBtn.textContent = `📞 Call Landlord (${p.landlord_phone})`;
+        if (privacyNoteEl) privacyNoteEl.textContent = 'Visible because you are authorized for this listing.';
       } else {
-        callBtn.href = '/login';
-        callBtn.textContent = `🔒 Sign in to view contact (${p.landlord_phone_masked || 'hidden'})`;
+        const reason = p.contact_access_reason || 'interaction_required';
+        if (reason === 'demo_masked') {
+          callBtn.href = '#';
+          callBtn.classList.remove('btn-primary');
+          callBtn.classList.add('btn-secondary');
+          callBtn.style.pointerEvents = 'none';
+          callBtn.textContent = `🔒 Masked (${p.landlord_phone_masked || 'hidden in demo'})`;
+          if (privacyNoteEl) privacyNoteEl.textContent = 'Phone numbers stay masked in isolated Demo accounts to protect privacy.';
+        } else if (reason === 'login_required') {
+          callBtn.href = '/login';
+          callBtn.textContent = `🔒 Sign in to request contact (${p.landlord_phone_masked || 'hidden'})`;
+          if (privacyNoteEl) privacyNoteEl.textContent = 'Sign in and message the landlord or book a visit to request contact details.';
+        } else {
+          callBtn.href = `/messages?property_id=${encodeURIComponent(p.id)}`;
+          callBtn.classList.remove('btn-primary');
+          callBtn.classList.add('btn-secondary');
+          callBtn.textContent = `🔒 Phone masked (${p.landlord_phone_masked || 'hidden'})`;
+          if (privacyNoteEl) privacyNoteEl.textContent = 'Full phone number is revealed only after an accepted visit or an existing conversation with the landlord.';
+        }
       }
     }
 
@@ -168,10 +204,10 @@ function renderRealityCheckSection(realityScore, breakdown, totalReviews) {
   if (realityScore === null || realityScore === undefined || !breakdown || totalReviews === 0) {
     if (numEl) numEl.textContent = '—';
     if (tierEl) {
-      tierEl.className = 'reality-badge reality-amber reality-badge-inline';
-      tierEl.textContent = 'Not Rated Yet';
+      tierEl.className = 'reality-badge reality-badge-none reality-badge-inline';
+      tierEl.textContent = 'No Reality Score yet';
     }
-    if (countEl) countEl.textContent = 'Be the first tenant to rate real conditions';
+    if (countEl) countEl.textContent = 'No reviews yet — be the first to rate';
     if (barsList) {
       barsList.innerHTML = categories.map(cat => `
         <div class="reality-bar-item">
@@ -188,7 +224,7 @@ function renderRealityCheckSection(realityScore, breakdown, totalReviews) {
 
   const score = Number(realityScore);
   const tierClass = score >= 4.0 ? 'reality-green' : (score >= 3.0 ? 'reality-amber' : 'reality-red');
-  const tierLabel = score >= 4.0 ? 'Verified Great Living' : (score >= 3.0 ? 'Mixed Living Reality' : 'Real Issues Reported');
+  const tierLabel = score >= 4.0 ? 'Strong Condition Score' : (score >= 3.0 ? 'Mixed Condition Score' : 'Issues Reported');
 
   if (numEl) numEl.textContent = score.toFixed(1);
   if (tierEl) {
@@ -196,7 +232,7 @@ function renderRealityCheckSection(realityScore, breakdown, totalReviews) {
     tierEl.textContent = `🛡️ ${tierLabel}`;
   }
   if (countEl) {
-    countEl.textContent = `Based on ${totalReviews} verified tenant ${totalReviews === 1 ? 'review' : 'reviews'}`;
+    countEl.textContent = `Based on ${totalReviews} ${totalReviews === 1 ? 'review' : 'reviews'} (5-category avg)`;
   }
 
   if (barsList) {
@@ -232,18 +268,19 @@ async function loadPropertyReviews(propId) {
     const titleRatingVal = document.getElementById('title-rating-val');
     const titleRatingCount = document.getElementById('title-rating-count');
     if (titleRatingVal && titleRatingCount) {
-      titleRatingVal.textContent = average_rating > 0 ? average_rating : 'New';
+      titleRatingVal.textContent = (average_rating !== null && total_reviews > 0) ? `${Number(average_rating).toFixed(1)}/5` : 'No rating yet';
       titleRatingCount.textContent = total_reviews;
     }
 
     const avgScoreEl = document.getElementById('review-avg-score');
     const starsDisplayEl = document.getElementById('review-stars-display');
     const totalCountEl = document.getElementById('review-total-count');
-    if (avgScoreEl) avgScoreEl.textContent = average_rating > 0 ? average_rating : '0.0';
+    if (avgScoreEl) avgScoreEl.textContent = (average_rating !== null && total_reviews > 0) ? Number(average_rating).toFixed(1) : '—';
     if (totalCountEl) totalCountEl.textContent = `${total_reviews} ${total_reviews === 1 ? 'Review' : 'Reviews'}`;
     if (starsDisplayEl) {
       let stars = '';
-      for (let i = 1; i <= 5; i++) stars += i <= Math.round(average_rating) ? '★' : '☆';
+      const filled = (average_rating !== null && total_reviews > 0) ? Math.round(average_rating) : 0;
+      for (let i = 1; i <= 5; i++) stars += i <= filled ? '★' : '☆';
       starsDisplayEl.textContent = stars;
     }
 
@@ -285,15 +322,21 @@ async function loadPropertyReviews(propId) {
         const sVal = Number(r.security_rating || r.rating);
         const lVal = Number(r.landlord_rating || r.rating);
 
+        const roleBadge = r.is_sample
+          ? '<span class="review-badge-sample">Sample / Demo Review</span>'
+          : (r.verified_tenant
+            ? '<span class="review-badge-verified">✓ Verified Tenant</span>'
+            : '<span class="review-badge-community">Community Review</span>');
+
         card.innerHTML = `
           <div class="review-top">
             <div>
               <span class="reviewer-name">${esc(r.user_name)}</span>
-              <span class="review-badge-verified">✓ ${esc(r.user_role || 'Verified Tenant')}</span>
+              ${roleBadge}
             </div>
             <span class="review-date">${esc(dateStr)}</span>
           </div>
-          <div class="review-stars">${stars} (${esc(r.rating)}/5 Overall)</div>
+          <div class="review-stars">${stars} (${esc(r.rating)}/5 Overall Star Rating)</div>
           <div class="review-cat-chips">
             <span>🔥 Gas ${esc(gVal)}/5</span>
             <span>💧 Water ${esc(wVal)}/5</span>
@@ -400,7 +443,7 @@ function setupReviewForm(propId) {
         alert('Error submitting review.');
       } finally {
         submitBtn.disabled = false;
-        submitBtn.textContent = '✍️ Submit Verified Review';
+        submitBtn.textContent = '✍️ Submit Review';
       }
     });
   }

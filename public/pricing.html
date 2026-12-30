@@ -164,12 +164,22 @@
         Feature your rental homes at the top of 64 districts, automate DMP police verification forms, and manage digital tenancy agreements seamlessly.
       </p>
 
-      <!-- Active Plan Banner -->
-      <div id="active-plan-banner" style="display: inline-block; margin-top: 16px;">
+      <!-- Active Plan Banner (hidden when logged out) -->
+      <div id="active-plan-banner" style="display: none; margin-top: 16px;">
         <span class="current-plan-indicator">
-          ✓ Active Plan: <span id="current-plan-name">Loading...</span>
+          ✓ Active Plan: <span id="current-plan-name">—</span>
         </span>
       </div>
+
+      <div id="pricing-auth-guidance" class="sample-data-banner" style="display: none; max-width: 660px; margin: 16px auto 0 auto; text-align: left;">
+        <span>🔒</span>
+        <span id="pricing-auth-guidance-text">Sign in to view your active plan or manage subscriptions. Demo accounts can browse plans in read-only mode.</span>
+      </div>
+    </div>
+
+    <div class="sample-data-banner" style="max-width: 900px; margin: 20px auto 0 auto;">
+      <span>ℹ️</span>
+      <span><strong>Demo billing notice:</strong> Payments and plan upgrades are simulated for course demonstration. Persistent subscription changes require a connected database and cannot persist on read-only serverless hosting.</span>
     </div>
 
     <!-- Alert / Feedback Notification -->
@@ -182,7 +192,7 @@
       <div class="pricing-card" id="card-free">
         <h3 style="font-size: 1.25rem; font-weight: 800; color: #0f172a; margin: 0;">Free Starter</h3>
         <p style="color: #64748b; font-size: 0.85rem; margin-top: 4px; min-height: 40px;">
-          For individual homeowners renting out 1 or 2 flats.
+          For individual landlords listing 1–2 rental flats.
         </p>
 
         <div class="price-value">
@@ -191,15 +201,15 @@
 
         <ul class="plan-features-list">
           <li><span class="check-icon">✓</span> <span><strong>Up to 2 active listings</strong> nationwide</span></li>
-          <li><span class="check-icon">✓</span> <span>Standard search & interactive map pins</span></li>
+          <li><span class="check-icon">✓</span> <span><strong>1 landlord account seat</strong></span></li>
+          <li><span class="check-icon">✓</span> <span><strong>1 DMP CIMS printable form / month</strong></span></li>
+          <li><span class="check-icon">✓</span> <span>Standard search &amp; interactive map pins</span></li>
           <li><span class="check-icon">✓</span> <span>Direct tenant chat messaging</span></li>
-          <li><span class="check-icon">✓</span> <span>Visit appointment scheduling</span></li>
-          <li><span class="check-icon">✓</span> <span>Rent & utility split calculator</span></li>
-          <li><span class="check-icon">✓</span> <span>Basic visitor inquiry alerts</span></li>
+          <li><span class="check-icon">✓</span> <span>Visit appointment calendar &amp; split calculator</span></li>
         </ul>
 
-        <button class="btn btn-outline select-plan-btn" data-plan="free" style="width: 100%; padding: 12px; font-weight: 750;">
-          Select Free Plan
+        <button class="btn btn-outline select-plan-btn" data-plan="free" style="width: 100%; padding: 12px; font-weight: 750;" disabled>
+          Sign in to choose plan
         </button>
       </div>
 
@@ -218,16 +228,15 @@
 
         <ul class="plan-features-list">
           <li><span class="check-icon">✓</span> <span><strong>Up to 10 active listings</strong> across Bangladesh</span></li>
-          <li><span class="check-icon">✓</span> <span><strong>⭐ 3 Featured Homepage & Top Map badges</strong></span></li>
-          <li><span class="check-icon">✓</span> <span>Priority top-ranking in total cost search</span></li>
-          <li><span class="check-icon">✓</span> <span>Legal Tenancy Agreements & PDF export</span></li>
-          <li><span class="check-icon">✓</span> <span><strong>Automatic DMP Police Verification Generator</strong></span></li>
-          <li><span class="check-icon">✓</span> <span>Verified Landlord Trust Badge</span></li>
-          <li><span class="check-icon">✓</span> <span>Priority WhatsApp & phone tenant leads</span></li>
+          <li><span class="check-icon">✓</span> <span><strong>Up to 3 landlord account seats</strong></span></li>
+          <li><span class="check-icon">✓</span> <span><strong>Unlimited DMP CIMS printable forms</strong></span></li>
+          <li><span class="check-icon">✓</span> <span>3 Featured listing slots (demo promotion)</span></li>
+          <li><span class="check-icon">✓</span> <span>Digital tenancy agreement templates &amp; PDF print</span></li>
+          <li><span class="check-icon">✓</span> <span>Priority review queue for listing verification</span></li>
         </ul>
 
-        <button class="btn btn-primary select-plan-btn" data-plan="pro" style="width: 100%; padding: 12px; font-weight: 800; font-size: 1rem;">
-          Upgrade to Pro (৳999)
+        <button class="btn btn-primary select-plan-btn" data-plan="pro" style="width: 100%; padding: 12px; font-weight: 800; font-size: 1rem;" disabled>
+          Sign in to choose plan
         </button>
       </div>
 
@@ -235,7 +244,7 @@
       <div class="pricing-card" id="card-enterprise">
         <h3 style="font-size: 1.25rem; font-weight: 800; color: #0f172a; margin: 0;">Enterprise Builder</h3>
         <p style="color: #64748b; font-size: 0.85rem; margin-top: 4px; min-height: 40px;">
-          For developers, rental syndicates & commercial agencies.
+          Everything in Pro, built for agencies &amp; developers.
         </p>
 
         <div class="price-value">
@@ -243,16 +252,16 @@
         </div>
 
         <ul class="plan-features-list">
+          <li><span class="check-icon">✓</span> <span><strong>Everything included in Pro Landlord</strong></span></li>
           <li><span class="check-icon">✓</span> <span><strong>Unlimited property listings</strong> nationwide</span></li>
-          <li><span class="check-icon">✓</span> <span>All listings permanently boosted at top of search</span></li>
-          <li><span class="check-icon">✓</span> <span>Bulk DMP tenant police verification import</span></li>
-          <li><span class="check-icon">✓</span> <span>Custom agency logo branding on lease PDFs</span></li>
-          <li><span class="check-icon">✓</span> <span>Dedicated account manager & 24/7 hotline</span></li>
-          <li><span class="check-icon">✓</span> <span>Property performance & rental yield analytics</span></li>
+          <li><span class="check-icon">✓</span> <span><strong>Up to 10 landlord/team account seats</strong></span></li>
+          <li><span class="check-icon">✓</span> <span><strong>Unlimited DMP CIMS printable forms + bulk templates</strong></span></li>
+          <li><span class="check-icon">✓</span> <span>Custom branding on lease agreements (planned)</span></li>
+          <li><span class="check-icon">✓</span> <span>Dedicated onboarding support</span></li>
         </ul>
 
-        <button class="btn btn-outline select-plan-btn" data-plan="enterprise" style="width: 100%; padding: 12px; font-weight: 750;">
-          Select Enterprise
+        <button class="btn btn-outline select-plan-btn" data-plan="enterprise" style="width: 100%; padding: 12px; font-weight: 750;" disabled>
+          Sign in to choose plan
         </button>
       </div>
 
@@ -282,28 +291,34 @@
               <td style="text-align: center; font-weight: 700;">Unlimited</td>
             </tr>
             <tr style="border-bottom: 1px solid var(--color-border);">
-              <td style="padding: 12px 18px;">Featured Badges (Search &amp; Map Top Placement)</td>
-              <td style="text-align: center;">-</td>
+              <td style="padding: 12px 18px;">Landlord / Team Account Seats</td>
+              <td style="text-align: center;">1 Seat</td>
+              <td style="text-align: center; font-weight: 700; background: var(--color-bg);">3 Seats</td>
+              <td style="text-align: center; font-weight: 700;">10 Seats</td>
+            </tr>
+            <tr style="border-bottom: 1px solid var(--color-border);">
+              <td style="padding: 12px 18px;">Featured Listing Slots (Demo Promotion)</td>
+              <td style="text-align: center;">—</td>
               <td style="text-align: center; font-weight: 700; background: var(--color-bg); color: var(--color-accent);">3 Included</td>
               <td style="text-align: center; font-weight: 700; color: var(--color-accent);">All Listings</td>
             </tr>
             <tr style="border-bottom: 1px solid var(--color-border);">
-              <td style="padding: 12px 18px;">DMP Police Verification CIMS Form Generator</td>
-              <td style="text-align: center;">Manual</td>
-              <td style="text-align: center; font-weight: 700; background: var(--color-bg); color: var(--color-success);">✓ Auto-Generated</td>
-              <td style="text-align: center; font-weight: 700; color: var(--color-success);">✓ Bulk Import</td>
+              <td style="padding: 12px 18px;">DMP CIMS Printable Form Generator</td>
+              <td style="text-align: center;">1 form / month</td>
+              <td style="text-align: center; font-weight: 700; background: var(--color-bg); color: var(--color-success);">Unlimited</td>
+              <td style="text-align: center; font-weight: 700; color: var(--color-success);">Unlimited + bulk templates</td>
             </tr>
             <tr style="border-bottom: 1px solid var(--color-border);">
               <td style="padding: 12px 18px;">Digital Tenancy Agreements &amp; Print PDF</td>
-              <td style="text-align: center;">-</td>
+              <td style="text-align: center;">—</td>
               <td style="text-align: center; font-weight: 700; background: var(--color-bg); color: var(--color-success);">✓ Included</td>
-              <td style="text-align: center; font-weight: 700; color: var(--color-success);">✓ Custom Branding</td>
+              <td style="text-align: center; font-weight: 700; color: var(--color-success);">✓ Included (branding planned)</td>
             </tr>
             <tr>
-              <td style="padding: 12px 18px;">Priority Support &amp; Inquiry Lead Alerts</td>
-              <td style="text-align: center;">Standard</td>
-              <td style="text-align: center; font-weight: 700; background: var(--color-bg);">Priority (WhatsApp)</td>
-              <td style="text-align: center; font-weight: 700;">Dedicated Manager</td>
+              <td style="padding: 12px 18px;">Listing Verification Review</td>
+              <td style="text-align: center;">Standard queue</td>
+              <td style="text-align: center; font-weight: 700; background: var(--color-bg);">Priority review queue</td>
+              <td style="text-align: center; font-weight: 700;">Priority + onboarding support</td>
             </tr>
           </tbody>
         </table>

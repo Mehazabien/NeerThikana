@@ -1,6 +1,8 @@
 /**
  * NeerThikana - Reviews & Reality Score API Routes
- * Public read; authenticated write with ownership tracking & strict input validation.
+ * - Distinguishes Sample/Demo Reviews from real Verified Tenant reviews.
+ * - A review is marked verified_tenant=true ONLY when linked to an active lease record.
+ * - Returns null (not 0) for average_rating and reality_score when a property has no reviews.
  */
 const express = require('express');
 const router = express.Router();
@@ -21,12 +23,26 @@ const writeLimiter = createRateLimiter({
   message: 'Too many review submissions. Please wait a moment.'
 });
 
+function hasVerifiedActiveLease(store, user, propId) {
+  if (!user || user.is_demo || user.role === 'admin') return false;
+  const leases = getCollection(store, 'lease_agreements');
+  return leases.some(l =>
+    Number(l.property_id) === Number(propId) &&
+    sameUserId(l.tenant_id, user.id) &&
+    l.status === 'active'
+  );
+}
+
 function whitelistReview(r) {
+  const isSample = r.is_sample === true;
+  const isVerifiedTenant = !isSample && r.verified_tenant === true;
   return {
     id: Number(r.id),
     property_id: Number(r.property_id),
-    user_name: r.user_name || 'Verified Tenant',
-    user_role: r.user_role || 'Verified Tenant',
+    user_name: r.user_name || 'Reviewer',
+    user_role: isSample ? 'Sample Review' : (isVerifiedTenant ? 'Verified Tenant' : 'Community Reviewer'),
+    is_sample: isSample,
+    verified_tenant: isVerifiedTenant,
     rating: Number(r.rating || 4),
     gas_rating: Number(r.gas_rating || r.rating || 4),
     water_rating: Number(r.water_rating || r.rating || 4),
@@ -38,7 +54,7 @@ function whitelistReview(r) {
   };
 }
 
-// GET /api/reviews/property/:id - Fetch reviews, rating breakdown, and Reality Score
+// GET /api/reviews/property/:id - Fetch reviews, star breakdown, and Reality Score
 router.get('/property/:id', (req, res) => {
   try {
     const propId = parsePositiveInt(req.params.id);
@@ -51,18 +67,11 @@ router.get('/property/:id', (req, res) => {
       .filter(r => Number(r.property_id) === propId)
       .sort((a, b) => new Date(b.created_at) - new Date(a.created_at));
 
-    const total = reviews.length;
-    let avg = 0;
     const breakdown = { 5: 0, 4: 0, 3: 0, 2: 0, 1: 0 };
-
-    if (total > 0) {
-      const sum = reviews.reduce((acc, r) => {
-        const star = clampStar(r.rating, 4);
-        breakdown[star] = (breakdown[star] || 0) + 1;
-        return acc + Number(r.rating || star);
-      }, 0);
-      avg = parseFloat((sum / total).toFixed(1));
-    }
+    reviews.forEach(r => {
+      const star = clampStar(r.rating, 4);
+      breakdown[star] = (breakdown[star] || 0) + 1;
+    });
 
     const reality = calculateRealityStats(reviews);
 
@@ -70,8 +79,10 @@ router.get('/property/:id', (req, res) => {
       success: true,
       data: {
         property_id: propId,
-        average_rating: avg,
-        total_reviews: total,
+        average_rating: reality.average_rating,
+        total_reviews: reality.review_count,
+        sample_review_count: reality.sample_review_count,
+        verified_review_count: reality.verified_review_count,
         rating_breakdown: breakdown,
         reality_score: reality.reality_score,
         reality_breakdown: reality.reality_breakdown,
@@ -83,7 +94,7 @@ router.get('/property/:id', (req, res) => {
   }
 });
 
-// POST /api/reviews - Submit a tenant review (authenticated, derives identity from session)
+// POST /api/reviews - Submit a review (verified_tenant ONLY if active lease exists)
 router.post('/', requireAuth, writeLimiter, (req, res) => {
   try {
     const propId = parsePositiveInt(req.body.property_id);
@@ -132,14 +143,18 @@ router.post('/', requireAuth, writeLimiter, (req, res) => {
 
     const reviews = getCollection(store, 'reviews');
     const isAdmin = req.user.role === 'admin' && !req.user.is_demo;
+    const isSample = Boolean(req.user.is_demo);
+    const verifiedTenant = !isSample && hasVerifiedActiveLease(store, req.user, propId);
     const customLabel = sanitizeString(req.body.user_name, 80);
 
     const newReview = {
       id: nextId(reviews),
       property_id: propId,
       user_id: isAdmin ? null : req.user.id,
-      user_name: customLabel || req.user.full_name || 'Verified Tenant',
-      user_role: req.user.is_demo ? 'Demo Reviewer' : 'Verified Tenant',
+      user_name: customLabel || req.user.full_name || 'Reviewer',
+      user_role: isSample ? 'Sample Review' : (verifiedTenant ? 'Verified Tenant' : 'Community Reviewer'),
+      is_sample: isSample,
+      verified_tenant: verifiedTenant,
       rating: starRating,
       gas_rating: gasRating || starRating,
       water_rating: waterRating || starRating,
@@ -162,6 +177,7 @@ router.post('/', requireAuth, writeLimiter, (req, res) => {
       data: whitelistReview(newReview),
       reality_score: updatedReality.reality_score,
       reality_breakdown: updatedReality.reality_breakdown,
+      average_rating: updatedReality.average_rating,
       review_count: updatedReality.review_count
     });
   } catch (err) {

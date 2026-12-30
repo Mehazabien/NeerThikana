@@ -73,14 +73,16 @@
             
             <h1 id="detail-title" style="font-family: var(--font-display); font-size: 2.25rem; font-weight: 800; color: var(--color-primary); line-height: 1.18; margin-bottom: 10px;"></h1>
             
-            <div style="display: flex; align-items: center; gap: 10px; margin-bottom: 12px;">
+            <div style="display: flex; align-items: center; gap: 10px; margin-bottom: 12px; flex-wrap: wrap;">
               <span id="title-rating-pill" style="display: inline-flex; align-items: center; gap: 4px; background: var(--color-secondary-subtle); color: var(--color-primary); border: 1px solid var(--color-secondary-border); padding: 4px 12px; border-radius: 999px; font-weight: 700; font-size: 0.85rem;">
-                ⭐ <span id="title-rating-val">0.0</span> (<span id="title-rating-count">0</span> reviews)
+                ⭐ <span id="title-rating-val">—</span> (<span id="title-rating-count">0</span> reviews)
               </span>
+              <span id="detail-verification-badge"></span>
               <a href="#reviews-section" style="font-size: 0.85rem; color: var(--color-accent); font-weight: 700; text-decoration: underline;">Read Reviews</a>
             </div>
 
-            <p id="detail-address" style="color: var(--color-text-muted); font-size: 1rem; margin-bottom: 20px;"></p>
+            <p id="detail-address" style="color: var(--color-text-muted); font-size: 1rem; margin-bottom: 8px;"></p>
+            <p class="location-precision-note" id="detail-location-precision">📍 Approximate location — exact flat address and holding number are shared after booking an accepted visit or starting a conversation.</p>
 
             <div class="card-features" style="padding: 16px; margin-bottom: 24px;">
               <span class="feature-item"><strong id="detail-beds"></strong> Bedrooms</span>
@@ -92,16 +94,20 @@
 
             <h3 style="margin-top: 20px;">About this Property</h3>
             <p id="detail-description" style="color: var(--color-text-main); line-height: 1.8; white-space: pre-line;"></p>
+
+            <div class="verification-summary-box" id="verification-summary-box">
+              <strong>Listing Verification:</strong> <span id="verification-summary-text">Verification pending — seeded sample listing; identity, documents, and property checks have not been approved yet.</span>
+            </div>
           </div>
 
           <!-- Reality Check — What Living Here Is Really Like -->
           <div class="details-card reality-check-card" id="reality-check-section">
             <div class="reality-check-header">
               <div>
-                <span class="reality-kicker">🛡️ Verified Past-Tenant Insights</span>
+                <span class="reality-kicker">🛡️ Living-Condition Breakdown (1–5 Scale)</span>
                 <h3 style="margin-bottom: 4px; border-bottom: none; padding-bottom: 0;">Reality Check — What living here is really like</h3>
                 <p style="font-size: 0.86rem; color: var(--color-text-muted); margin: 4px 0 0 0;">
-                  Independent ratings from real tenants. Landlords cannot edit or pay to boost these scores.
+                  Average of 5 living-condition categories (Gas, Water, Electricity, Security, and Landlord Behavior). Seeded demo reviews are clearly tagged as <em>Sample Review</em>.
                 </p>
               </div>
               <a href="#write-review-card" class="btn btn-outline btn-sm">Rate This Home</a>
@@ -111,13 +117,17 @@
               <div class="reality-hero-score" id="reality-hero-box">
                 <div class="reality-big-num" id="reality-overall-num">—</div>
                 <div class="reality-out-of">out of 5.0</div>
-                <span class="reality-badge reality-amber reality-badge-inline" id="reality-tier-pill" style="margin-top: 8px;">No Ratings Yet</span>
-                <div class="reality-review-sub" id="reality-review-count-label">Be the first tenant to rate</div>
+                <span class="reality-badge reality-badge-none reality-badge-inline" id="reality-tier-pill" style="margin-top: 8px;">No Reality Score yet</span>
+                <div class="reality-review-sub" id="reality-review-count-label">No reviews yet</div>
               </div>
 
               <div class="reality-bars-list" id="reality-bars-list">
                 <!-- Populated dynamically by property-details.js -->
               </div>
+            </div>
+
+            <div class="score-explainer-note">
+              <strong>How scores differ:</strong> <strong>Reality Score</strong> is the mean of the 5 living-condition category ratings (Gas, Water, Electricity, Security, Landlord Behavior). <strong>Overall Tenant Rating</strong> (stars below) is the mean of each reviewer's single overall star rating. Both use the 1–5 scale and show <code>—</code> when there are no reviews.
             </div>
           </div>
 
@@ -159,15 +169,15 @@
               <a href="/map" id="open-full-map-btn" class="btn btn-secondary btn-sm" style="font-weight: 700;">🗺️ Full Map View</a>
             </div>
             <div id="property-mini-map" style="height: 220px; border-radius: var(--radius-md); overflow: hidden; border: 1px solid var(--color-border); z-index: 1;"></div>
-            <p style="font-size: 0.8rem; color: var(--color-text-muted); margin-top: 8px;">GPS Coordinates: <span id="prop-coords-text">Loading...</span></p>
+            <p class="location-precision-note">Approximate location shown on map. Exact flat address is revealed after an accepted visit or conversation. GPS: <span id="prop-coords-text">Loading...</span></p>
           </div>
 
           <!-- Feature 2: Tenant Reviews & Ratings -->
           <div class="details-card" id="reviews-section">
             <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px; border-bottom: 1.5px solid var(--color-accent-subtle); padding-bottom: 12px;">
               <div>
-                <h3 style="margin-bottom: 4px;">Tenant Reviews & Ratings (ভাড়াটিয়ার মতামত)</h3>
-                <p style="font-size: 0.85rem; color: var(--color-text-muted); margin: 0;">Verified feedback on WASA water pressure, Titas gas, generator, and landlord cooperation.</p>
+                <h3 style="margin-bottom: 4px;">Tenant Reviews &amp; Overall Star Rating</h3>
+                <p style="font-size: 0.85rem; color: var(--color-text-muted); margin: 0;">Seeded reviews are labelled <em>Sample Review</em>. A review shows <em>Verified Tenant</em> only when linked to an active lease record.</p>
               </div>
               <a href="#write-review-card" class="btn btn-secondary btn-sm" style="font-weight: 700;">+ Write Review</a>
             </div>
@@ -175,7 +185,7 @@
             <!-- Rating Summary Overview -->
             <div class="rating-overview-grid">
               <div class="rating-score-box">
-                <div class="big-rating-number" id="review-avg-score">0.0</div>
+                <div class="big-rating-number" id="review-avg-score">—</div>
                 <div class="star-row" id="review-stars-display">☆☆☆☆☆</div>
                 <div class="total-reviews-count" id="review-total-count">0 Reviews</div>
               </div>
@@ -198,7 +208,7 @@
                 <div class="form-grid-2" style="margin-bottom: 16px;">
                   <div class="form-group">
                     <label for="review-user-name">Your Full Name *</label>
-                    <input type="text" id="review-user-name" value="Rahimul Islam" required placeholder="Enter your name" />
+                    <input type="text" id="review-user-name" value="" required placeholder="Enter your name" />
                   </div>
                   <div class="form-group">
                     <label>Overall Impression *</label>
@@ -293,7 +303,7 @@
                 </div>
 
                 <button type="submit" class="btn btn-primary" id="btn-submit-review">
-                  <span>✍️</span> Submit Verified Review
+                  <span>✍️</span> Submit Review
                 </button>
               </form>
             </div>
@@ -312,7 +322,7 @@
             </div>
 
             <p style="font-size: 0.85rem; color: var(--color-text-muted); margin-bottom: 16px;">
-              Itemized financial breakdown for transparency. No surprise bills!
+              Estimated monthly breakdown based on listed utility figures.
             </p>
 
             <!-- Itemized Cost Table -->
@@ -355,10 +365,11 @@
             <!-- Landlord Contact Details -->
             <div style="margin-top: 20px;">
               <div style="font-size: 0.82rem; color: var(--color-text-muted); font-weight: 700; text-transform: uppercase;">Listed by Landlord</div>
-              <div style="font-size: 1.1rem; font-weight: 800; color: var(--color-primary); margin: 2px 0 12px 0;" id="detail-landlord-name">Kabir Chowdhury</div>
-              
+              <div style="font-size: 1.1rem; font-weight: 800; color: var(--color-primary); margin: 2px 0 6px 0;" id="detail-landlord-name">—</div>
+              <div class="contact-privacy-note" id="contact-privacy-note">Phone numbers are masked by default for privacy and revealed only after an accepted visit or existing conversation.</div>
+
               <a href="#" id="call-landlord-btn" class="btn btn-primary btn-block" style="margin-bottom: 8px;">
-                <span>📞</span> Call Landlord
+                <span>📞</span> Contact Hidden
               </a>
 
               <a href="#" id="message-landlord-btn" class="btn btn-secondary btn-block" style="margin-bottom: 8px;">
@@ -369,7 +380,7 @@
                 <span>📅</span> Book Physical Visit
               </a>
 
-              <a href="/inventory" class="btn btn-secondary btn-block">
+              <a href="/inventory" class="btn btn-secondary btn-block" hidden>
                 <span>📋</span> View Landlord Inventory
               </a>
             </div>

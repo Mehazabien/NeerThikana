@@ -1,37 +1,88 @@
 /**
- * NeerThikana - Landlord Subscriptions & Pricing JS (session-verified, no localStorage role/user reliance)
+ * NeerThikana - Landlord Subscriptions & Pricing JS
+ * - Logged-out visitors see sign-in guidance only (no Active Plan or active switch buttons).
+ * - Demo accounts cannot mutate persisted subscriptions.
  */
 document.addEventListener('DOMContentLoaded', async () => {
+  const activeBanner = document.getElementById('active-plan-banner');
   const currentPlanName = document.getElementById('current-plan-name');
+  const guidanceBox = document.getElementById('pricing-auth-guidance');
+  const guidanceText = document.getElementById('pricing-auth-guidance-text');
   const planAlert = document.getElementById('plan-alert');
   const selectBtns = document.querySelectorAll('.select-plan-btn');
 
   let activePlanId = 'free';
   const session = await window.NeerAuth.getSession();
+  const isLoggedIn = Boolean(session.authenticated && session.user);
+  const isDemo = Boolean(isLoggedIn && session.user.is_demo);
+  const isAdmin = Boolean(isLoggedIn && session.user.role === 'admin' && !isDemo);
 
   async function loadCurrentPlan() {
-    if (!session.authenticated) {
-      currentPlanName.textContent = 'Sign in to view your plan';
+    if (!isLoggedIn) {
+      if (activeBanner) activeBanner.style.display = 'none';
+      if (guidanceBox) guidanceBox.style.display = 'flex';
+      if (guidanceText) {
+        guidanceText.textContent = 'Sign in to view your active plan or manage subscriptions. Guests cannot switch plans.';
+      }
       updateButtons();
       return;
     }
+
+    if (isDemo) {
+      if (activeBanner) activeBanner.style.display = 'inline-block';
+      if (currentPlanName) currentPlanName.textContent = 'Free Starter (Read-only Demo)';
+      if (guidanceBox) guidanceBox.style.display = 'flex';
+      if (guidanceText) {
+        guidanceText.textContent = 'Isolated demo accounts cannot modify persisted subscriptions or complete real payments.';
+      }
+      updateButtons();
+      return;
+    }
+
+    if (isAdmin) {
+      if (activeBanner) activeBanner.style.display = 'none';
+      if (guidanceBox) guidanceBox.style.display = 'flex';
+      if (guidanceText) {
+        guidanceText.textContent = 'Administrator accounts do not use landlord subscription plans.';
+      }
+      updateButtons();
+      return;
+    }
+
+    if (activeBanner) activeBanner.style.display = 'inline-block';
     try {
       const res = await fetch('/api/subscriptions/current');
       const data = await res.json();
       if (data.success && data.data && data.data.plan) {
         activePlanId = data.data.plan.id;
-        currentPlanName.textContent = data.data.plan.name;
-        updateButtons();
+        if (currentPlanName) currentPlanName.textContent = data.data.plan.name;
       }
     } catch {
-      currentPlanName.textContent = 'Free Starter';
+      if (currentPlanName) currentPlanName.textContent = 'Free Starter';
     }
+    updateButtons();
   }
 
   function updateButtons() {
     selectBtns.forEach(btn => {
       const pId = btn.getAttribute('data-plan');
-      if (session.authenticated && pId === activePlanId) {
+      if (!isLoggedIn) {
+        btn.disabled = false;
+        btn.textContent = 'Sign in to choose plan';
+        btn.classList.remove('btn-primary');
+        btn.classList.add('btn-outline');
+        return;
+      }
+      if (isDemo || isAdmin) {
+        btn.disabled = true;
+        btn.textContent = isDemo ? 'Read-only in demo mode' : 'Unavailable for admin';
+        btn.style.opacity = '0.65';
+        return;
+      }
+
+      btn.disabled = false;
+      btn.style.opacity = '1';
+      if (pId === activePlanId) {
         btn.textContent = '✓ Current Plan';
         btn.classList.remove('btn-primary', 'btn-outline');
         btn.classList.add('btn-secondary');
@@ -40,27 +91,25 @@ document.addEventListener('DOMContentLoaded', async () => {
         btn.textContent = 'Upgrade to Pro (৳999)';
         btn.classList.remove('btn-secondary', 'btn-outline');
         btn.classList.add('btn-primary');
-        btn.style.opacity = '1';
       } else if (pId === 'enterprise') {
         btn.textContent = 'Upgrade to Enterprise (৳2,499)';
         btn.classList.remove('btn-secondary', 'btn-primary');
         btn.classList.add('btn-outline');
-        btn.style.opacity = '1';
       } else {
         btn.textContent = 'Switch to Free';
         btn.classList.remove('btn-secondary', 'btn-primary');
         btn.classList.add('btn-outline');
-        btn.style.opacity = '1';
       }
     });
   }
 
   selectBtns.forEach(btn => {
     btn.addEventListener('click', async () => {
-      if (!session.authenticated) {
+      if (!isLoggedIn) {
         window.location.href = '/login?msg=' + encodeURIComponent('Please sign in to manage your subscription') + '&redirect=/pricing';
         return;
       }
+      if (isDemo || isAdmin) return;
 
       const targetPlan = btn.getAttribute('data-plan');
       if (targetPlan !== 'free') {
@@ -83,7 +132,7 @@ document.addEventListener('DOMContentLoaded', async () => {
         const data = await res.json();
         if (data.success && data.data) {
           activePlanId = data.data.plan.id;
-          currentPlanName.textContent = data.data.plan.name;
+          if (currentPlanName) currentPlanName.textContent = data.data.plan.name;
           updateButtons();
           showAlert(`Successfully switched to ${data.data.plan.name}!`, 'success');
         } else {

@@ -1,6 +1,11 @@
 /**
- * NeerThikana - Shared Reality Score Calculation Helper
- * Computes overall Reality Score (1 decimal) and 5-category averages from tenant reviews.
+ * NeerThikana - Shared Reality Score & Overall Rating Calculation Helper
+ * Single source of truth used by properties, reviews, and admin routes.
+ *
+ * - reality_score: average of the 5 living-condition category ratings
+ *   (Gas Supply, Water Supply, Electricity, Security, Landlord Behavior), 1-5 scale.
+ * - average_rating: average of reviewers' overall star ratings (`rating`), 1-5 scale.
+ * Both return null when a property has zero reviews (never fabricated).
  */
 const fs = require('fs');
 const path = require('path');
@@ -26,37 +31,45 @@ function readReviewsFromStore() {
     const raw = fs.readFileSync(storePath, 'utf8');
     const store = JSON.parse(raw);
     return Array.isArray(store.reviews) ? store.reviews : [];
-  } catch (err) {
-    console.error('Error reading reviews from store:', err);
+  } catch {
     return [];
   }
 }
 
 /**
- * Compute Reality Score stats for an array of reviews belonging to one property.
+ * Compute Reality Score and overall star rating stats for an array of reviews.
  * @param {Array} propReviews
- * @returns {{ reality_score: number|null, reality_breakdown: object|null, review_count: number }}
  */
 function calculateRealityStats(propReviews) {
-  const count = Array.isArray(propReviews) ? propReviews.length : 0;
+  const list = Array.isArray(propReviews) ? propReviews : [];
+  const count = list.length;
   if (count === 0) {
     return {
       reality_score: null,
       reality_breakdown: null,
-      review_count: 0
+      average_rating: null,
+      review_count: 0,
+      sample_review_count: 0,
+      verified_review_count: 0
     };
   }
 
   const sums = { gas: 0, water: 0, electricity: 0, security: 0, landlord: 0 };
   let totalCategorySum = 0;
+  let overallStarSum = 0;
+  let sampleCount = 0;
+  let verifiedCount = 0;
 
-  propReviews.forEach(r => {
-    const fallback = clampStar(r.rating, 4);
+  list.forEach(r => {
+    const star = clampStar(r.rating, 4);
+    overallStarSum += star;
     CATEGORIES.forEach(({ key, field }) => {
-      const val = clampStar(r[field], fallback);
+      const val = clampStar(r[field], star);
       sums[key] += val;
       totalCategorySum += val;
     });
+    if (r.is_sample === true) sampleCount += 1;
+    if (r.verified_tenant === true && r.is_sample !== true) verifiedCount += 1;
   });
 
   const breakdown = {};
@@ -65,19 +78,20 @@ function calculateRealityStats(propReviews) {
   });
 
   const realityScore = parseFloat((totalCategorySum / (count * CATEGORIES.length)).toFixed(1));
+  const averageRating = parseFloat((overallStarSum / count).toFixed(1));
 
   return {
     reality_score: realityScore,
     reality_breakdown: breakdown,
-    review_count: count
+    average_rating: averageRating,
+    review_count: count,
+    sample_review_count: sampleCount,
+    verified_review_count: verifiedCount
   };
 }
 
-/**
- * Build a Map<property_id, realityStats> across all reviews in store.json.
- */
-function getAllRealityStatsMap() {
-  const reviews = readReviewsFromStore();
+function getAllRealityStatsMap(reviewsInput = null) {
+  const reviews = Array.isArray(reviewsInput) ? reviewsInput : readReviewsFromStore();
   const grouped = new Map();
 
   reviews.forEach(r => {
@@ -94,13 +108,32 @@ function getAllRealityStatsMap() {
   return statsMap;
 }
 
-/**
- * Get Reality Score stats for a single property_id.
- */
-function getPropertyRealityStats(propertyId) {
+function getPropertyRealityStats(propertyId, reviewsInput = null) {
   const pid = Number(propertyId);
-  const reviews = readReviewsFromStore().filter(r => Number(r.property_id) === pid);
+  const reviews = (Array.isArray(reviewsInput) ? reviewsInput : readReviewsFromStore())
+    .filter(r => Number(r.property_id) === pid);
   return calculateRealityStats(reviews);
+}
+
+/**
+ * Compute platform-wide Reality & star rating averages across all reviews.
+ */
+function getPlatformReviewSummary(reviewsInput = null, validPropertyIds = null) {
+  const allReviews = Array.isArray(reviewsInput) ? reviewsInput : readReviewsFromStore();
+  const reviews = validPropertyIds
+    ? allReviews.filter(r => validPropertyIds.has(Number(r.property_id)))
+    : allReviews;
+
+  const overall = calculateRealityStats(reviews);
+  const map = getAllRealityStatsMap(reviews);
+  return {
+    total_reviews: overall.review_count,
+    sample_reviews: overall.sample_review_count,
+    verified_reviews: overall.verified_review_count,
+    scored_properties: map.size,
+    average_reality_score: overall.reality_score,
+    average_overall_rating: overall.average_rating
+  };
 }
 
 module.exports = {
@@ -108,5 +141,6 @@ module.exports = {
   clampStar,
   calculateRealityStats,
   getAllRealityStatsMap,
-  getPropertyRealityStats
+  getPropertyRealityStats,
+  getPlatformReviewSummary
 };

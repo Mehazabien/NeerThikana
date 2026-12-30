@@ -46,11 +46,17 @@ document.addEventListener('DOMContentLoaded', async () => {
     return '৳' + Math.round(Number(amount || 0)).toLocaleString('en-IN');
   }
 
-  function renderRealityBadge(score) {
-    if (score === null || score === undefined || isNaN(Number(score))) return '';
+  function renderRealityBadge(score, reviewCount) {
+    if (window.NeerUI && typeof window.NeerUI.renderRealityBadge === 'function') {
+      return window.NeerUI.renderRealityBadge(score, reviewCount, false);
+    }
+    const count = Number(reviewCount || 0);
+    if (score === null || score === undefined || isNaN(Number(score)) || count <= 0) {
+      return '<span class="reality-badge reality-badge-none reality-badge-inline">No Reality Score yet</span>';
+    }
     const num = Number(score);
     const tier = num >= 4.0 ? 'reality-green' : (num >= 3.0 ? 'reality-amber' : 'reality-red');
-    return `<span class="reality-badge ${tier} reality-badge-inline">🛡️ Reality ${num.toFixed(1)}/5</span>`;
+    return `<span class="reality-badge ${tier} reality-badge-inline">🛡️ Reality ${num.toFixed(1)}/5 · ${count} ${count === 1 ? 'review' : 'reviews'}</span>`;
   }
 
   function initMap() {
@@ -131,7 +137,7 @@ document.addEventListener('DOMContentLoaded', async () => {
       popupEl.innerHTML = `
         <img src="${esc(safeUrl(p.cover_image))}" alt="${esc(p.title)}" class="popup-img" data-fallback="${esc(window.NeerSafe.DEFAULT_PROP_IMG)}" />
         <div class="popup-body">
-          ${p.reality_score !== null && p.reality_score !== undefined ? `<div style="margin-bottom:6px;">${renderRealityBadge(p.reality_score)}</div>` : ''}
+          <div style="margin-bottom:6px;">${renderRealityBadge(p.reality_score, p.review_count)}</div>
           <h3 class="popup-title">${esc(p.title)}</h3>
           <div class="popup-loc">📍 ${esc(p.thana)}, ${esc(p.district)} • ${esc(p.bedrooms)} Beds</div>
           <div class="popup-cost-box">
@@ -161,7 +167,7 @@ document.addEventListener('DOMContentLoaded', async () => {
           <div>
             <div class="map-prop-title">${esc(p.title)}</div>
             <div class="map-prop-loc">📍 ${esc(p.thana)}, ${esc(p.district)}</div>
-            ${p.reality_score !== null && p.reality_score !== undefined ? `<div style="margin-bottom:6px;">${renderRealityBadge(p.reality_score)}</div>` : ''}
+            <div style="margin-bottom:6px;">${renderRealityBadge(p.reality_score, p.review_count)}</div>
           </div>
           <div style="display: flex; justify-content: space-between; align-items: center; margin-top: 6px;">
             <div class="map-prop-cost-box">${esc(formatBDT(p.total_monthly_cost))}/mo</div>

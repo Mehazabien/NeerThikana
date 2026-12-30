@@ -22,9 +22,9 @@ const PACKAGE_PRICES = new Map([
   ['Featured Listing Badge (14 Days)', 499],
   ['Featured Listing Promotion', 499],
   ['Featured Listing Promotion (14 Days)', 499],
-  ['Homepage Banner Spotlight (30 Days)', 999],
-  ['Pro Landlord Plan (Monthly)', 999],
-  ['Enterprise Builder Plan (Monthly)', 2499]
+  ['Homepage Banner Placement (30 Days)', 899],
+  ['Pro Landlord Monthly Subscription', 999],
+  ['Enterprise Builder Monthly Subscription', 2499]
 ]);
 
 const writeLimiter = createRateLimiter({

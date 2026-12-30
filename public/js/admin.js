@@ -58,6 +58,16 @@ document.addEventListener('DOMContentLoaded', async () => {
         if (kpiTotalHomes) kpiTotalHomes.textContent = d.total_properties;
         if (kpiTotalUsers) kpiTotalUsers.textContent = d.total_users;
         if (kpiTotalReviews) kpiTotalReviews.textContent = d.total_reviews;
+        const reviewsLabel = document.getElementById('kpi-reviews-label');
+        if (reviewsLabel) {
+          reviewsLabel.textContent = `Reviews (${d.sample_reviews || 0} sample · ${d.verified_reviews || 0} verified)`;
+        }
+        const summaryEl = document.getElementById('admin-data-summary');
+        if (summaryEl) {
+          const avgTxt = d.average_reality_score !== null ? `${Number(d.average_reality_score).toFixed(1)}/5` : '—';
+          const starTxt = d.average_overall_rating !== null ? `${Number(d.average_overall_rating).toFixed(1)}/5` : '—';
+          summaryEl.textContent = `Reconciled totals: ${d.total_properties} properties (${d.available_properties} available) across ${d.unique_districts} districts · ${d.scored_properties} scored properties · ${d.total_reviews} reviews (${d.sample_reviews} sample, ${d.verified_reviews} verified) · Avg Reality Score ${avgTxt} · Avg Overall Star Rating ${starTxt}.`;
+        }
         if (kpiDistricts) kpiDistricts.textContent = d.unique_districts;
         if (kpiRentVolume) {
           const mil = (Number(d.total_monthly_rent_volume || 0) / 1000000).toFixed(2);
@@ -120,9 +130,10 @@ document.addEventListener('DOMContentLoaded', async () => {
       const pid = Number(p.id);
       tr.id = `admin-prop-row-${pid}`;
 
-      const ratingHtml = p.average_rating !== null && p.average_rating !== undefined
-        ? `⭐ ${esc(p.average_rating)} (${esc(p.review_count)})`
-        : '<span style="color:#94a3b8;">No reviews</span>';
+      const hasReviews = Number(p.review_count || 0) > 0;
+      const ratingHtml = hasReviews
+        ? `🛡️ ${esc(p.reality_score)}/5 · ⭐ ${esc(p.average_rating)}/5 (${esc(p.review_count)})`
+        : '<span style="color:#94a3b8;">No Reality Score yet</span>';
       const statusPill = p.status === 'available'
         ? '<span class="badge-status status-available" style="padding:2px 8px;font-size:0.75rem;">Available</span>'
         : '<span class="badge-status status-rented" style="padding:2px 8px;font-size:0.75rem;">Rented</span>';

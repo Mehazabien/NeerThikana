@@ -1,16 +1,24 @@
 /**
- * NeerThikana - Advanced Search by Total Monthly Cost Script (XSS-safe)
+ * NeerThikana - Advanced Search by Total Monthly Cost Script
+ * Slider max dynamically syncs to /api/properties/meta/stats so NO property
+ * is silently hidden on initial load (fixes 106 vs 107 mismatch).
  */
 function formatBDT(amount) {
   return '৳' + Math.round(Number(amount || 0)).toLocaleString('en-IN');
 }
 
-function renderRealityBadge(score, isOverlay = true) {
-  if (score === null || score === undefined || isNaN(Number(score))) return '';
+function renderRealityBadge(score, reviewCount, isOverlay = true) {
+  if (window.NeerUI && typeof window.NeerUI.renderRealityBadge === 'function') {
+    return window.NeerUI.renderRealityBadge(score, reviewCount, isOverlay);
+  }
+  const posClass = isOverlay ? 'reality-badge-overlay' : 'reality-badge-inline';
+  const count = Number(reviewCount || 0);
+  if (score === null || score === undefined || isNaN(Number(score)) || count <= 0) {
+    return `<span class="reality-badge reality-badge-none ${posClass}">No Reality Score yet</span>`;
+  }
   const num = Number(score);
   const tier = num >= 4.0 ? 'reality-green' : (num >= 3.0 ? 'reality-amber' : 'reality-red');
-  const posClass = isOverlay ? 'reality-badge-overlay' : 'reality-badge-inline';
-  return `<span class="reality-badge ${tier} ${posClass}" title="Verified Tenant Living-Condition Score: ${num.toFixed(1)}/5">🛡️ Reality ${num.toFixed(1)}/5</span>`;
+  return `<span class="reality-badge ${tier} ${posClass}">🛡️ Reality ${num.toFixed(1)}/5 · ${count} ${count === 1 ? 'review' : 'reviews'}</span>`;
 }
 
 function formatCategory(cat) {
@@ -23,7 +31,7 @@ function formatCategory(cat) {
   }
 }
 
-document.addEventListener('DOMContentLoaded', () => {
+document.addEventListener('DOMContentLoaded', async () => {
   const esc = (v) => window.NeerSafe.escapeHtml(v);
   const safeUrl = (u) => window.NeerSafe.safeUrl(u);
 
@@ -41,6 +49,28 @@ document.addEventListener('DOMContentLoaded', () => {
   const sortSelect = document.getElementById('filter-sort');
   const resetBtn = document.getElementById('sidebar-reset-btn');
 
+  let defaultMaxCost = slider ? Number(slider.max || 95000) : 95000;
+
+  function updateSliderLabel() {
+    if (!slider || !sliderDisplay) return;
+    const val = Number(slider.value);
+    const max = Number(slider.max);
+    sliderDisplay.textContent = val >= max
+      ? `Any budget (up to ${formatBDT(max)})`
+      : `${formatBDT(val)} / mo`;
+  }
+
+  // Sync slider max with actual catalog maximum cost before first query
+  try {
+    const metaRes = await fetch('/api/properties/meta/stats', { cache: 'no-store' });
+    const metaJson = await metaRes.json();
+    if (metaJson.success && metaJson.data && slider) {
+      defaultMaxCost = Number(metaJson.data.recommended_slider_max || 95000);
+      slider.max = String(defaultMaxCost);
+      slider.value = String(defaultMaxCost);
+    }
+  } catch {}
+
   const urlParams = new URLSearchParams(window.location.search);
   if (urlParams.get('thana') && thanaSelect) thanaSelect.value = urlParams.get('thana');
   if (urlParams.get('category') && categorySelect) categorySelect.value = urlParams.get('category');
@@ -48,19 +78,17 @@ document.addEventListener('DOMContentLoaded', () => {
   if (urlParams.get('sort') && sortSelect) sortSelect.value = urlParams.get('sort');
   if (urlParams.get('max_cost') && slider) {
     slider.value = urlParams.get('max_cost');
-    if (sliderDisplay) sliderDisplay.textContent = formatBDT(slider.value) + ' / mo';
   }
+  updateSliderLabel();
 
-  if (slider && sliderDisplay) {
-    slider.addEventListener('input', () => {
-      sliderDisplay.textContent = formatBDT(slider.value) + ' / mo';
-    });
+  if (slider) {
+    slider.addEventListener('input', updateSliderLabel);
     slider.addEventListener('change', () => fetchAndRender());
   }
 
   async function fetchAndRender() {
     if (searchGrid) {
-      searchGrid.innerHTML = '<div style="grid-column: 1 / -1; text-align: center; padding: 40px;"><p style="color: var(--color-primary); font-weight: 700;">Filtering rental homes across Bangladesh...</p></div>';
+      searchGrid.innerHTML = '<div style="grid-column: 1 / -1; text-align: center; padding: 40px;"><p style="color: var(--color-primary); font-weight: 700;">Loading rental homes across Bangladesh...</p></div>';
     }
 
     const params = new URLSearchParams();
@@ -71,29 +99,33 @@ document.addEventListener('DOMContentLoaded', () => {
     if (liftSelect && liftSelect.value !== 'all') params.append('has_lift', liftSelect.value);
     if (realitySelect && realitySelect.value !== 'all') params.append('reality_min', realitySelect.value);
     if (sortSelect) params.append('sort', sortSelect.value);
-    if (slider) params.append('max_total_cost', slider.value);
+    // Only apply max_total_cost when user lowers slider below catalog ceiling
+    if (slider && Number(slider.value) < Number(slider.max)) {
+      params.append('max_total_cost', slider.value);
+    }
 
     try {
       const res = await fetch(`/api/properties?${params.toString()}`);
       const json = await res.json();
-      if (json.success) renderResults(json.data);
+      if (json.success) renderResults(json.data, json.total_available);
     } catch {
       console.error('Error fetching search results');
     }
   }
 
-  function renderResults(items) {
+  function renderResults(items, totalAvailable) {
     if (!searchGrid) return;
     searchGrid.textContent = '';
+    const denom = Number(totalAvailable || items.length);
 
     if (items.length === 0) {
-      searchGrid.innerHTML = '<div class="no-results"><div class="no-results-icon">🔎</div><h3>No homes within this monthly budget</h3><p>Try sliding the Total Monthly Cost slider higher or selecting a different Thana.</p></div>';
-      if (resultsCount) resultsCount.textContent = '0 properties found';
+      searchGrid.innerHTML = '<div class="no-results"><div class="no-results-icon">🔎</div><h3>No homes within this monthly budget</h3><p>Try sliding the Total Monthly Cost slider higher or selecting a different district.</p></div>';
+      if (resultsCount) resultsCount.textContent = `Showing 0 of ${denom} homes`;
       return;
     }
 
     if (resultsCount) {
-      resultsCount.textContent = `Showing ${items.length} ${items.length === 1 ? 'home' : 'homes'} across Bangladesh`;
+      resultsCount.textContent = `Showing ${items.length} of ${denom} ${denom === 1 ? 'home' : 'homes'}`;
     }
 
     items.forEach(item => {
@@ -116,16 +148,16 @@ document.addEventListener('DOMContentLoaded', () => {
         <div class="card-image-wrap">
           <img src="${esc(safeUrl(item.cover_image))}" alt="${esc(item.title)}" class="card-image" loading="lazy" data-fallback="${esc(window.NeerSafe.DEFAULT_PROP_IMG)}" />
           <span class="card-badge ${isBachelor ? 'badge-bachelor' : ''}">${esc(formatCategory(item.category))}</span>
-          ${renderRealityBadge(item.reality_score, true)}
+          ${renderRealityBadge(item.reality_score, item.review_count, true)}
           <span class="area-tag">📍 ${esc(districtTag)}</span>
         </div>
 
         <div class="card-content">
           <h3 class="card-title" title="${esc(item.title)}">${esc(item.title)}</h3>
-          <p class="card-address">${esc(item.area_address)}</p>
+          <p class="card-address">${esc(item.area_address)} · ${esc((item.verification && item.verification.location_label) || 'Approximate location')}</p>
 
           <div class="total-cost-box">
-            <span class="total-title">Total Monthly Cost</span>
+            <span class="total-title">Est. Total Monthly Cost</span>
             <div class="total-amount">${esc(formatBDT(totalCost))}<span class="per-mo">/mo</span></div>
             <span class="total-subtitle">Rent + Gas + WASA + Elec</span>
           </div>
@@ -141,6 +173,9 @@ document.addEventListener('DOMContentLoaded', () => {
             <span class="spec-tag ${gasBadgeClass}">${esc(gasBadgeText)}</span>
             ${item.has_lift ? '<span class="spec-tag tag-lift">Lift</span>' : '<span class="spec-tag">Walk-up</span>'}
             ${item.bachelor_allowed ? '<span class="spec-tag" style="background:var(--color-secondary-subtle);color:var(--color-primary);border-color:var(--color-secondary-border);">Bachelor OK</span>' : ''}
+            ${item.verification && item.verification.status === 'verified'
+              ? '<span class="spec-tag tag-lift">✓ Verified Listing</span>'
+              : '<span class="spec-tag">Verification pending</span>'}
           </div>
 
           <div class="cost-breakdown">
@@ -182,8 +217,9 @@ document.addEventListener('DOMContentLoaded', () => {
       e.preventDefault();
       if (searchForm) searchForm.reset();
       if (slider) {
-        slider.value = 80000;
-        if (sliderDisplay) sliderDisplay.textContent = '৳80,000 / mo';
+        slider.max = String(defaultMaxCost);
+        slider.value = String(defaultMaxCost);
+        updateSliderLabel();
       }
       fetchAndRender();
     });

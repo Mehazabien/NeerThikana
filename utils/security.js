@@ -370,6 +370,24 @@ function normalizeOwnerId(id) {
   return null;
 }
 
+function getVerificationState(property) {
+  const identityVerified = property && property.identity_verified === true;
+  const documentVerified = property && property.document_verified === true;
+  const propertyVerified = property && property.property_verified === true;
+  const allApproved = identityVerified && documentVerified && propertyVerified;
+  const exactLocation = property && property.exact_location_verified === true;
+
+  return {
+    status: allApproved ? 'verified' : 'pending',
+    identity_verified: identityVerified,
+    document_verified: documentVerified,
+    property_verified: propertyVerified,
+    location_precision: exactLocation ? 'exact' : 'approximate',
+    label: allApproved ? 'Verified Listing' : 'Verification pending',
+    location_label: exactLocation ? 'Exact location confirmed' : 'Approximate location'
+  };
+}
+
 function whitelistPropertyPublic(p, options = {}) {
   if (!p || typeof p !== 'object') return null;
   const { includeLandlordPhone = false } = options;
@@ -410,7 +428,11 @@ function whitelistPropertyPublic(p, options = {}) {
     created_at: p.created_at || null,
     reality_score: p.reality_score !== undefined ? p.reality_score : null,
     reality_breakdown: p.reality_breakdown !== undefined ? p.reality_breakdown : null,
-    review_count: Number(p.review_count || 0)
+    overall_rating: p.overall_rating !== undefined ? p.overall_rating : null,
+    review_count: Number(p.review_count || 0),
+    sample_review_count: Number(p.sample_review_count || 0),
+    verified_review_count: Number(p.verified_review_count || 0),
+    verification: getVerificationState(p)
   };
   if (p.landlord_name !== undefined) {
     out.landlord_name = p.landlord_name || 'Property Owner';
@@ -506,6 +528,7 @@ module.exports = {
   maskNid,
   whitelistUser,
   whitelistPropertyPublic,
+  getVerificationState,
   sameUserId,
   normalizeOwnerId,
   createRateLimiter

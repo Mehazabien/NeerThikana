@@ -86,17 +86,22 @@
 
             <div class="hero-editorial-stats">
               <div class="hero-stat-item">
-                <strong>107+</strong>
-                <span>Verified Homes</span>
+                <strong id="hero-stat-homes">—</strong>
+                <span>Sample Homes Listed</span>
               </div>
               <div class="hero-stat-item">
-                <strong>64</strong>
+                <strong id="hero-stat-districts">—</strong>
                 <span>Districts Covered</span>
               </div>
               <div class="hero-stat-item">
-                <strong>100%</strong>
-                <span>Upfront Bill Clarity</span>
+                <strong id="hero-stat-reality">—</strong>
+                <span id="hero-stat-reality-sub">Avg Reality Score</span>
               </div>
+            </div>
+
+            <div class="sample-data-banner" style="margin-top: 18px;">
+              <span>ℹ️</span>
+              <span><strong>Course demo catalog:</strong> Listings and seeded reviews shown on NeerThikana are sample data for demonstration and have not been independently verified against real-world documents or NID records.</span>
             </div>
           </div>
 
@@ -124,9 +129,9 @@
         <div class="section-header-wrap">
           <div>
             <span class="reality-kicker">📸 Curated Spaces</span>
-            <h2 class="section-title">Inside Our Verified Bangladesh Homes</h2>
+            <h2 class="section-title">Inside Our Sample Bangladesh Homes</h2>
             <p class="section-desc">
-              A glimpse into family flats, bachelor residences, and sublet spaces across Bangladesh. Sign in to unlock full addresses, monthly cost sheets, and Reality Scores.
+              Illustrative photography of family flats, bachelor residences, and sublet spaces. Sign in to browse the full catalog with estimated monthly cost sheets and sample Reality Scores.
             </p>
           </div>
           <a href="/login" class="btn btn-outline btn-sm cta-explore-auth">
@@ -137,27 +142,21 @@
         <div class="photo-showcase-grid" aria-label="Property Photography Gallery">
           <div class="showcase-tile showcase-tall">
             <img src="https://images.unsplash.com/photo-1560448204-e02f11c3d0e2?auto=format&fit=crop&w=800&q=80" alt="Spacious apartment living room" loading="lazy" />
-            <span class="reality-badge reality-green reality-badge-overlay">🛡️ Reality 4.6/5</span>
           </div>
           <div class="showcase-tile">
             <img src="https://images.unsplash.com/photo-1522708323590-d24dbb6b0267?auto=format&fit=crop&w=800&q=80" alt="Warm sunlit apartment dining and lounge" loading="lazy" />
-            <span class="reality-badge reality-green reality-badge-overlay">🛡️ Reality 4.2/5</span>
           </div>
           <div class="showcase-tile">
             <img src="https://images.unsplash.com/photo-1493809842364-78817add7ffb?auto=format&fit=crop&w=800&q=80" alt="Minimalist residential bedroom and balcony" loading="lazy" />
-            <span class="reality-badge reality-amber reality-badge-overlay">🛡️ Reality 3.7/5</span>
           </div>
           <div class="showcase-tile showcase-wide">
             <img src="https://images.unsplash.com/photo-1598928506311-c55ded91a20c?auto=format&fit=crop&w=900&q=80" alt="Modern residential apartment interior" loading="lazy" />
-            <span class="reality-badge reality-green reality-badge-overlay">🛡️ Reality 4.8/5</span>
           </div>
           <div class="showcase-tile">
             <img src="https://images.unsplash.com/photo-1555854877-bab0e564b8d5?auto=format&fit=crop&w=800&q=80" alt="Shared living room and study nook" loading="lazy" />
-            <span class="reality-badge reality-amber reality-badge-overlay">🛡️ Reality 3.5/5</span>
           </div>
           <div class="showcase-tile">
             <img src="https://images.unsplash.com/photo-1545324418-cc1a3fa10c00?auto=format&fit=crop&w=800&q=80" alt="Multi-story residential apartment building" loading="lazy" />
-            <span class="reality-badge reality-green reality-badge-overlay">🛡️ Reality 4.3/5</span>
           </div>
         </div>
       </div>
@@ -189,15 +188,15 @@
             <div class="landing-feature-icon">🛡️</div>
             <h3>Reality Score</h3>
             <p>
-              <strong>Photos can lie. Reality Score can't.</strong> Real 1–5 tenant ratings for Gas Supply, Water, Electricity (load-shedding), Security &amp; Landlord Behavior—with zero paid promotion.
+              <strong>Photos can lie. Reality Score helps show more.</strong> 1–5 ratings across Gas Supply, Water, Electricity (load-shedding), Security &amp; Landlord Behavior—separate from overall star ratings. Seeded listings currently display clearly labelled sample reviews.
             </p>
           </article>
 
           <article class="landing-feature-card">
             <div class="landing-feature-icon">👮</div>
-            <h3>DMP Police Verification</h3>
+            <h3>DMP Police Form</h3>
             <p>
-              Generate compliant, print-ready <strong>Citizen Information Management System (CIMS)</strong> verification documents in minutes with bilingual fields and family member records.
+              Prepare printable <strong>Citizen Information Management System (CIMS)</strong> tenant forms with bilingual fields. Free Starter includes <strong>1 DMP CIMS printable form / month</strong>; Pro Landlord and Enterprise include <strong>unlimited forms</strong>.
             </p>
           </article>
 
@@ -236,15 +235,15 @@
             <div class="how-step-num">Step 02</div>
             <h3>Filter by Cost &amp; Reality Score</h3>
             <p>
-              Browse all 107 verified homes on the Explore page or interactive Map View filtered by your exact monthly budget and 4.0+ Reality Scores.
+              Browse all sample homes on the Explore page or interactive Map View filtered by your estimated monthly budget and Reality Score tiers.
             </p>
           </div>
 
           <div class="how-step-card">
             <div class="how-step-num">Step 03</div>
-            <h3>Chat, Visit &amp; Verify Move-In</h3>
+            <h3>Chat, Visit &amp; Prepare Move-In</h3>
             <p>
-              Message landlords directly, schedule physical flat visits, draft legal tenancy agreements, and print your DMP CIMS verification form.
+              Message landlords directly, schedule visits, draft lease templates, and prepare your printable DMP CIMS form (1/month on Free Starter; unlimited on Pro &amp; Enterprise).
             </p>
           </div>
         </div>
@@ -252,10 +251,10 @@
         <!-- Strong Final Call-to-Action Banner -->
         <div class="landing-cta-banner">
           <div class="landing-cta-copy">
-            <span class="reality-kicker" style="color: var(--color-secondary);">🇧🇩 All 64 Districts &bull; 107 Verified Homes</span>
-            <h2>Ready to see real rents &amp; tenant Reality Scores?</h2>
+            <span class="reality-kicker" id="landing-cta-stats" style="color: var(--color-secondary);">🇧🇩 All 64 Districts</span>
+            <h2>Ready to explore estimated rents &amp; Reality Scores?</h2>
             <p>
-              Start a verified session to unlock full property listings, itemized utility sheets, and our interactive Bangladesh map.
+              Start a verified session to unlock the full sample catalog, itemized utility estimates, and our interactive Bangladesh map.
             </p>
           </div>
           <div class="landing-cta-actions">
@@ -332,5 +331,6 @@
     </div>
   </footer>
 
+  <script src="js/landing.js"></script>
 </body>
 </html>

@@ -66,10 +66,10 @@
               Max Total Monthly Cost
             </label>
             <div class="range-slider-wrap">
-              <input type="range" id="filter-max-cost" min="5000" max="80000" step="1000" value="80000" />
+              <input type="range" id="filter-max-cost" min="5000" max="95000" step="1000" value="95000" />
               <div class="range-values">
                 <span>৳5k</span>
-                <span id="slider-cost-display">৳80,000 / mo</span>
+                <span id="slider-cost-display">Any budget (up to ৳95,000)</span>
               </div>
             </div>
             <p class="form-help" style="margin-top: 6px;">Includes Rent + Service + Gas + WASA + Electricity.</p>
@@ -220,9 +220,9 @@
 
           <!-- Reality Score Filter -->
           <div class="filter-group">
-            <label for="filter-reality">🛡️ Reality Score (Verified Living)</label>
+            <label for="filter-reality">🛡️ Reality Score (1–5 Scale)</label>
             <select id="filter-reality">
-              <option value="all">All Reality Scores</option>
+              <option value="all">All Properties (incl. unrated)</option>
               <option value="4">Reality Score 4.0+ (Green)</option>
               <option value="3">Reality Score 3.0+</option>
             </select>
@@ -253,6 +253,11 @@
           <div class="results-meta" id="search-results-count">
             Loading...
           </div>
+        </div>
+
+        <div class="sample-data-banner" style="margin-bottom: 18px;">
+          <span>ℹ️</span>
+          <span><strong>Course demo catalog:</strong> Listings and seeded reviews are sample data. Exact flat addresses and full phone numbers are protected for privacy and listings show <em>Verification pending</em> until documents are approved.</span>
         </div>
 
         <div class="listings-grid" id="search-listings-grid">

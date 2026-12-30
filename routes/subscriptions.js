@@ -23,15 +23,19 @@ const plans = [
     name: 'Free Starter',
     price_monthly: 0,
     price_bdt: '৳0',
-    description: 'Perfect for individual landlords with 1-2 rental flats.',
+    listing_limit: 2,
+    landlord_seats: 1,
+    dmp_monthly_limit: 1,
+    dmp_label: '1 DMP CIMS printable form / month',
+    description: 'For individual landlords listing 1–2 rental flats.',
     badge: 'Standard',
     features: [
       'Up to 2 active property listings',
+      '1 landlord account seat',
+      '1 DMP CIMS printable form / month',
       'Standard search & map visibility',
       'Direct tenant messaging (chat)',
-      'Physical visit appointment calendar',
-      'Community expense split calculator',
-      'Basic listing analytics'
+      'Visit appointment calendar & split calculator'
     ],
     is_popular: false
   },
@@ -40,16 +44,19 @@ const plans = [
     name: 'Pro Landlord',
     price_monthly: 999,
     price_bdt: '৳999',
-    description: 'Most popular for multi-unit apartment owners & mess managers.',
+    listing_limit: 10,
+    landlord_seats: 3,
+    dmp_monthly_limit: null,
+    dmp_label: 'Unlimited DMP CIMS printable forms',
+    description: 'For multi-unit apartment owners & mess managers.',
     badge: 'Recommended',
     features: [
       'Up to 10 active property listings',
-      '⭐ 3 Featured Homepage & Top Map badges',
-      'Priority ranking in total cost search',
-      'Digital Tenancy Agreements & PDF export',
-      'Automatic DMP Police Form generator',
-      'Verified Landlord Trust Badge',
-      'Direct phone call inquiries'
+      'Up to 3 landlord account seats',
+      'Unlimited DMP CIMS printable forms',
+      '3 Featured listing slots (demo promotion)',
+      'Digital tenancy agreement templates & PDF print',
+      'Priority review queue for listing verification'
     ],
     is_popular: true
   },
@@ -58,15 +65,19 @@ const plans = [
     name: 'Enterprise Builder',
     price_monthly: 2499,
     price_bdt: '৳2,499',
-    description: 'For real estate developers, building syndicates & agencies.',
+    listing_limit: null,
+    landlord_seats: 10,
+    dmp_monthly_limit: null,
+    dmp_label: 'Unlimited DMP CIMS printable forms + bulk templates',
+    description: 'Everything in Pro, built for agencies & developers.',
     badge: 'Agency',
     features: [
+      'Everything included in Pro Landlord',
       'Unlimited property listings nationwide',
-      'Top-tier search & map promotion',
-      'Dedicated account manager',
-      'Bulk tenant police verification import',
-      'Custom branding on lease agreements',
-      '24/7 priority customer support'
+      'Up to 10 landlord/team account seats',
+      'Unlimited DMP CIMS printable forms + bulk templates',
+      'Custom branding on lease agreements (planned)',
+      'Dedicated onboarding support'
     ],
     is_popular: false
   }

@@ -1,23 +1,116 @@
 /**
  * NeerThikana - Public Properties & Search API Routes
- * Strictly validates filters/sort fields, whitelists returned fields,
- * and masks landlord contact info unless viewer is authorized.
+ * Single source of truth for property counts, Reality Score, verification state,
+ * and strict contact privacy (landlord phone masked by default and for demo users).
  */
 const express = require('express');
 const router = express.Router();
 const db = require('../config/db');
-const { getAllRealityStatsMap, getPropertyRealityStats } = require('../utils/realityScore');
+const { readStore, getCollection } = require('../utils/store');
+const {
+  getAllRealityStatsMap,
+  getPropertyRealityStats,
+  getPlatformReviewSummary
+} = require('../utils/realityScore');
 const {
   sanitizeString,
   parsePositiveInt,
   parseNumberInRange,
   isValidEnum,
+  sameUserId,
   whitelistPropertyPublic
 } = require('../utils/security');
 
 const ALLOWED_CATEGORIES = new Set(['family', 'bachelor_male', 'bachelor_female', 'sublet']);
 const ALLOWED_GAS_TYPES = new Set(['titas_line', 'lpg_cylinder', 'none']);
 const ALLOWED_SORTS = new Set(['newest', 'cost_asc', 'cost_desc', 'reality_desc']);
+
+function computeTotalMonthlyCost(item) {
+  return Number(item.total_monthly_cost || (
+    Number(item.base_rent || 0) +
+    Number(item.service_charge || 0) +
+    Number(item.est_gas_bill || 0) +
+    Number(item.est_water_bill || 0) +
+    Number(item.est_electricity_bill || 0)
+  ));
+}
+
+function getContactAccess(reqUser, property) {
+  if (!reqUser) {
+    return { allowed: false, reason: 'login_required' };
+  }
+  const isAdmin = reqUser.role === 'admin' && !reqUser.is_demo;
+  if (isAdmin || sameUserId(property.landlord_id, reqUser.id)) {
+    return { allowed: true, reason: 'authorized' };
+  }
+  if (reqUser.is_demo) {
+    return { allowed: false, reason: 'demo_masked' };
+  }
+
+  try {
+    const store = readStore();
+    const convs = getCollection(store, 'conversations');
+    const appts = getCollection(store, 'visit_appointments');
+    const propId = Number(property.id);
+
+    const hasConversation = convs.some(c =>
+      Number(c.property_id) === propId && sameUserId(c.tenant_id, reqUser.id)
+    );
+    const hasApprovedVisit = appts.some(a =>
+      Number(a.property_id) === propId &&
+      sameUserId(a.tenant_id, reqUser.id) &&
+      (a.status === 'accepted' || a.status === 'completed')
+    );
+
+    if (hasConversation || hasApprovedVisit) {
+      return { allowed: true, reason: 'authorized' };
+    }
+  } catch {
+    return { allowed: false, reason: 'interaction_required' };
+  }
+
+  return { allowed: false, reason: 'interaction_required' };
+}
+
+// GET /api/properties/meta/stats - Single source of truth for homepage, search, and admin counts
+router.get('/meta/stats', async (req, res) => {
+  try {
+    const all = await db.query(`
+      SELECT p.id, p.district, p.status, c.base_rent, c.service_charge, c.est_gas_bill, c.est_water_bill, c.est_electricity_bill, c.total_monthly_cost
+      FROM properties p
+      JOIN property_costs c ON p.id = c.property_id
+    `);
+
+    const available = all.filter(p => p.status === 'available');
+    const validIds = new Set(all.map(p => Number(p.id)));
+    const reviewSummary = getPlatformReviewSummary(null, validIds);
+    const districtSet = new Set(available.map(p => p.district || 'Dhaka'));
+
+    const maxCost = available.reduce((max, p) => Math.max(max, computeTotalMonthlyCost(p)), 0);
+    const recommendedSliderMax = Math.max(80000, Math.ceil(maxCost / 5000) * 5000);
+
+    res.json({
+      success: true,
+      data: {
+        total_properties: all.length,
+        available_properties: available.length,
+        total_districts: districtSet.size,
+        total_reviews: reviewSummary.total_reviews,
+        sample_reviews: reviewSummary.sample_reviews,
+        verified_reviews: reviewSummary.verified_reviews,
+        scored_properties: reviewSummary.scored_properties,
+        unscored_properties: Math.max(0, available.length - reviewSummary.scored_properties),
+        average_reality_score: reviewSummary.average_reality_score,
+        average_overall_rating: reviewSummary.average_overall_rating,
+        max_total_cost: maxCost,
+        recommended_slider_max: recommendedSliderMax,
+        sample_data_mode: true
+      }
+    });
+  } catch {
+    res.status(500).json({ success: false, message: 'Failed to fetch platform statistics.' });
+  }
+});
 
 // GET /api/properties - Filter & Search with Total Monthly Cost & Reality Score (Nationwide)
 router.get('/', async (req, res) => {
@@ -59,13 +152,19 @@ router.get('/', async (req, res) => {
       const rStats = realityMap.get(Number(item.id)) || {
         reality_score: null,
         reality_breakdown: null,
-        review_count: 0
+        average_rating: null,
+        review_count: 0,
+        sample_review_count: 0,
+        verified_review_count: 0
       };
       return {
         ...item,
         reality_score: rStats.reality_score,
         reality_breakdown: rStats.reality_breakdown,
-        review_count: rStats.review_count
+        overall_rating: rStats.average_rating,
+        review_count: rStats.review_count,
+        sample_review_count: rStats.sample_review_count,
+        verified_review_count: rStats.verified_review_count
       };
     });
 
@@ -96,11 +195,7 @@ router.get('/', async (req, res) => {
         if ((item.category || '').toLowerCase() !== category) return false;
       }
 
-      const totalCost = Number(item.total_monthly_cost || (
-        Number(item.base_rent) + Number(item.service_charge) +
-        Number(item.est_gas_bill) + Number(item.est_water_bill) + Number(item.est_electricity_bill)
-      ));
-
+      const totalCost = computeTotalMonthlyCost(item);
       if (maxTotalCost !== null && totalCost > maxTotalCost) return false;
       if (minTotalCost !== null && totalCost < minTotalCost) return false;
 
@@ -138,9 +233,9 @@ router.get('/', async (req, res) => {
     });
 
     if (sort === 'cost_asc') {
-      filtered.sort((a, b) => Number(a.total_monthly_cost) - Number(b.total_monthly_cost));
+      filtered.sort((a, b) => computeTotalMonthlyCost(a) - computeTotalMonthlyCost(b));
     } else if (sort === 'cost_desc') {
-      filtered.sort((a, b) => Number(b.total_monthly_cost) - Number(a.total_monthly_cost));
+      filtered.sort((a, b) => computeTotalMonthlyCost(b) - computeTotalMonthlyCost(a));
     } else if (sort === 'reality_desc') {
       filtered.sort((a, b) => {
         const scoreA = a.reality_score !== null ? Number(a.reality_score) : -1;
@@ -152,11 +247,13 @@ router.get('/', async (req, res) => {
       filtered.sort((a, b) => new Date(b.created_at) - new Date(a.created_at));
     }
 
+    const totalAvailable = enriched.filter(i => i.status === 'available').length;
     const safeData = filtered.map(item => whitelistPropertyPublic(item, { includeLandlordPhone: false }));
 
     res.json({
       success: true,
       count: safeData.length,
+      total_available: totalAvailable,
       data: safeData
     });
   } catch {
@@ -209,7 +306,7 @@ router.get('/meta/thanas', async (req, res) => {
   }
 });
 
-// GET /api/properties/:id - Detailed Property View (masks landlord phone unless authenticated)
+// GET /api/properties/:id - Detailed Property View (strict contact privacy)
 router.get('/:id', async (req, res) => {
   try {
     const propId = parsePositiveInt(req.params.id);
@@ -250,24 +347,27 @@ router.get('/:id', async (req, res) => {
     const advanceAmount = baseRent * Number(property.advance_deposit_months || 2);
     const realityStats = getPropertyRealityStats(propId);
 
-    // Reveal full landlord contact ONLY to authenticated users (not anonymous visitors)
-    const canSeeContact = Boolean(req.user);
+    const contactAccess = getContactAccess(req.user, property);
 
     const safeProperty = whitelistPropertyPublic(
       {
         ...property,
         reality_score: realityStats.reality_score,
         reality_breakdown: realityStats.reality_breakdown,
-        review_count: realityStats.review_count
+        overall_rating: realityStats.average_rating,
+        review_count: realityStats.review_count,
+        sample_review_count: realityStats.sample_review_count,
+        verified_review_count: realityStats.verified_review_count
       },
-      { includeLandlordPhone: canSeeContact }
+      { includeLandlordPhone: contactAccess.allowed }
     );
 
     res.json({
       success: true,
       data: {
         ...safeProperty,
-        contact_hidden: !canSeeContact,
+        contact_hidden: !contactAccess.allowed,
+        contact_access_reason: contactAccess.reason,
         cost_breakdown: {
           base_rent: baseRent,
           service_charge: serviceCharge,

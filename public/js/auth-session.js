@@ -5,6 +5,9 @@
 (function () {
   const DEFAULT_PROP_IMG = 'https://images.unsplash.com/photo-1560518883-ce09059eeffa?auto=format&fit=crop&w=800&q=80';
 
+  // Mark auth UI as loading immediately to avoid flashing wrong Login/Logout state
+  document.documentElement.classList.add('auth-loading');
+
   // Purge any legacy fake tokens from localStorage
   try {
     localStorage.removeItem('neerthikana_token');
@@ -71,6 +74,32 @@
     safeUrl,
     bindImageFallbacks,
     DEFAULT_PROP_IMG
+  };
+
+  // Shared UI badge helpers (single source of truth across cards, map, and details)
+  function renderRealityBadge(score, reviewCount, isOverlay = true) {
+    const posClass = isOverlay ? 'reality-badge-overlay' : 'reality-badge-inline';
+    const count = Number(reviewCount || 0);
+    if (score === null || score === undefined || isNaN(Number(score)) || count <= 0) {
+      return `<span class="reality-badge reality-badge-none ${posClass}" title="No reviews submitted yet for this listing">No Reality Score yet</span>`;
+    }
+    const num = Number(score);
+    const tier = num >= 4.0 ? 'reality-green' : (num >= 3.0 ? 'reality-amber' : 'reality-red');
+    const reviewLabel = count === 1 ? '1 review' : `${count} reviews`;
+    return `<span class="reality-badge ${tier} ${posClass}" title="Reality Score: avg of 5 living-condition categories (${num.toFixed(1)}/5 across ${reviewLabel})">🛡️ Reality ${num.toFixed(1)}/5 · ${reviewLabel}</span>`;
+  }
+
+  function renderVerificationBadge(verification) {
+    const isVerified = Boolean(verification && verification.status === 'verified');
+    if (isVerified) {
+      return '<span class="verification-pill verification-pill-verified">✓ Verified Listing</span>';
+    }
+    return '<span class="verification-pill verification-pill-pending">Verification pending</span>';
+  }
+
+  window.NeerUI = {
+    renderRealityBadge,
+    renderVerificationBadge
   };
 
   // ==========================================================================
@@ -260,6 +289,7 @@
     applyRoleNavigation(session.user);
     updateHeaderLoginControl(session.user);
     bindImageFallbacks(document);
+    document.documentElement.classList.remove('auth-loading');
 
     // Emit event for page scripts that depend on verified server user
     window.dispatchEvent(new CustomEvent('neer:session-ready', { detail: session }));

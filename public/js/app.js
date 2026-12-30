@@ -5,12 +5,18 @@ function formatBDT(amount) {
   return '৳' + Math.round(Number(amount || 0)).toLocaleString('en-IN');
 }
 
-function renderRealityBadge(score, isOverlay = true) {
-  if (score === null || score === undefined || isNaN(Number(score))) return '';
+function renderRealityBadge(score, reviewCount, isOverlay = true) {
+  if (window.NeerUI && typeof window.NeerUI.renderRealityBadge === 'function') {
+    return window.NeerUI.renderRealityBadge(score, reviewCount, isOverlay);
+  }
+  const posClass = isOverlay ? 'reality-badge-overlay' : 'reality-badge-inline';
+  const count = Number(reviewCount || 0);
+  if (score === null || score === undefined || isNaN(Number(score)) || count <= 0) {
+    return `<span class="reality-badge reality-badge-none ${posClass}">No Reality Score yet</span>`;
+  }
   const num = Number(score);
   const tier = num >= 4.0 ? 'reality-green' : (num >= 3.0 ? 'reality-amber' : 'reality-red');
-  const posClass = isOverlay ? 'reality-badge-overlay' : 'reality-badge-inline';
-  return `<span class="reality-badge ${tier} ${posClass}" title="Verified Tenant Living-Condition Score: ${num.toFixed(1)}/5">🛡️ Reality ${num.toFixed(1)}/5</span>`;
+  return `<span class="reality-badge ${tier} ${posClass}">🛡️ Reality ${num.toFixed(1)}/5 · ${count} ${count === 1 ? 'review' : 'reviews'}</span>`;
 }
 
 function formatCategory(cat) {
@@ -100,7 +106,7 @@ document.addEventListener('DOMContentLoaded', () => {
         <div class="card-image-wrap">
           <img src="${esc(safeUrl(item.cover_image))}" alt="${esc(item.title)}" class="card-image" loading="lazy" data-fallback="${esc(window.NeerSafe.DEFAULT_PROP_IMG)}" />
           <span class="card-badge ${isBachelor ? 'badge-bachelor' : ''}">${esc(formatCategory(item.category))}</span>
-          ${renderRealityBadge(item.reality_score, true)}
+          ${renderRealityBadge(item.reality_score, item.review_count, true)}
           <span class="area-tag">📍 ${esc(districtTag)}</span>
         </div>
 
