@@ -1,7 +1,10 @@
 /**
  * NeerThikana - Demo Payments API Routes
- * Strictly authenticated; ownership required to promote a property.
- * Never returns full payment account numbers or other users' payment logs.
+ * - Strict package whitelist (rejects unknown packages with 400; never defaults to 499!)
+ * - Demo accounts are read-only (403)
+ * - Featured-listing checkout requires a valid owned property_id
+ * - Subscription checkout requires landlord role and updates subscription + valid_until
+ * - Never stores or requires real mobile-banking PINs
  */
 const express = require('express');
 const crypto = require('crypto');
@@ -16,16 +19,9 @@ const {
   sameUserId,
   createRateLimiter
 } = require('../utils/security');
+const { CHECKOUT_PACKAGES, PLANS, computeValidUntil } = require('../utils/planLimits');
 
 const ALLOWED_METHODS = new Set(['bkash', 'nagad', 'card']);
-const PACKAGE_PRICES = new Map([
-  ['Featured Listing Badge (14 Days)', 499],
-  ['Featured Listing Promotion', 499],
-  ['Featured Listing Promotion (14 Days)', 499],
-  ['Homepage Banner Placement (30 Days)', 899],
-  ['Pro Landlord Monthly Subscription', 999],
-  ['Enterprise Builder Monthly Subscription', 2499]
-]);
 
 const writeLimiter = createRateLimiter({
   windowMs: 60 * 1000,
@@ -42,34 +38,57 @@ function isAdminUser(user) {
 function maskAccountNumber(method, raw) {
   if (method === 'card') return '•••• •••• •••• 4242';
   const digits = String(raw || '').replace(/\D/g, '');
-  if (digits.length < 4) return '01•••••••••';
+  if (digits.length < 4) return 'demo-account';
   return `${digits.slice(0, 3)}•••••${digits.slice(-2)}`;
 }
 
-// POST /api/payments/checkout - Process simulated demo payment (owner of property or admin)
+// GET /api/payments/packages - Public/auth package catalog from single source of truth
+router.get('/packages', (req, res) => {
+  res.json({
+    success: true,
+    data: Array.from(CHECKOUT_PACKAGES.values())
+  });
+});
+
+// POST /api/payments/checkout - Process simulated demo payment
 router.post('/checkout', writeLimiter, (req, res) => {
   try {
+    if (req.user.is_demo) {
+      return res.status(403).json({
+        success: false,
+        message: 'Isolated demo accounts are read-only and cannot complete persisted checkouts.'
+      });
+    }
+
     const method = sanitizeString(req.body.payment_method, 20).toLowerCase() || 'bkash';
     if (!isValidEnum(method, ALLOWED_METHODS)) {
       return res.status(400).json({ success: false, message: 'Invalid payment method.' });
     }
 
-    const pkgName = sanitizeString(req.body.package_name, 100) || 'Featured Listing Promotion';
-    // Derive price server-side from whitelist rather than trusting client-supplied amount
-    const amt = PACKAGE_PRICES.get(pkgName) || 499;
-
-    const rawPropId = req.body.property_id;
-    const propId = rawPropId ? parsePositiveInt(rawPropId) : null;
-    if (rawPropId && !propId) {
-      return res.status(400).json({ success: false, message: 'Invalid property ID.' });
+    const pkgName = sanitizeString(req.body.package_name, 100);
+    const pkg = CHECKOUT_PACKAGES.get(pkgName);
+    if (!pkg) {
+      return res.status(400).json({
+        success: false,
+        message: 'Invalid or unknown package selected.'
+      });
     }
 
+    const admin = isAdminUser(req.user);
     const store = readStore();
     const payments = getCollection(store, 'payments');
     const properties = getCollection(store, 'properties');
+    const users = getCollection(store, 'users');
 
-    const admin = isAdminUser(req.user);
-    if (propId) {
+    let propId = null;
+    if (pkg.type === 'featured') {
+      propId = parsePositiveInt(req.body.property_id);
+      if (!propId) {
+        return res.status(400).json({
+          success: false,
+          message: 'Please select a valid property you own to promote.'
+        });
+      }
       const prop = properties.find(p => Number(p.id) === propId);
       if (!prop) {
         return res.status(404).json({ success: false, message: 'Property not found.' });
@@ -79,39 +98,65 @@ router.post('/checkout', writeLimiter, (req, res) => {
       }
       prop.is_featured = 1;
       prop.promoted_at = new Date().toISOString();
+    } else if (pkg.type === 'subscription') {
+      if (admin) {
+        return res.status(400).json({ success: false, message: 'Admin accounts do not use landlord subscriptions.' });
+      }
+      if (req.user.role !== 'landlord') {
+        return res.status(403).json({ success: false, message: 'Only landlord accounts can purchase landlord subscription plans.' });
+      }
     }
 
     const randomCode = crypto.randomBytes(4).toString('hex').toUpperCase();
     const trxPrefix = method === 'bkash' ? 'BKH' : method === 'nagad' ? 'NGD' : 'TXN';
     const trxId = `${trxPrefix}${randomCode}`;
+    const now = new Date();
 
     const paymentRecord = {
       id: nextId(payments),
       user_id: admin ? null : req.user.id,
       trx_id: trxId,
       property_id: propId,
-      package_name: pkgName,
-      amount: amt,
+      package_name: pkg.label,
+      package_type: pkg.type,
+      plan_id: pkg.plan_id || null,
+      amount: pkg.amount,
+      duration_days: pkg.duration_days,
       payment_method: method,
       account_number_masked: maskAccountNumber(method, req.body.account_number),
       customer_name: req.user.full_name || 'Customer',
       customer_phone_masked: maskPhone(req.user.phone),
       status: 'completed',
       demo_mode: true,
-      created_at: new Date().toISOString()
+      created_at: now.toISOString()
     };
 
     payments.unshift(paymentRecord);
+
+    let updatedPlan = null;
+    if (pkg.type === 'subscription' && pkg.plan_id) {
+      const user = users.find(u => sameUserId(u.id, req.user.id));
+      const planObj = PLANS.find(p => p.id === pkg.plan_id);
+      if (user && planObj) {
+        user.subscription_plan = planObj.name;
+        user.plan_updated_at = now.toISOString();
+        user.plan_valid_until = computeValidUntil(planObj, now);
+        updatedPlan = { id: planObj.id, name: planObj.name, valid_until: user.plan_valid_until };
+      }
+    }
+
     writeStore(store);
 
     res.json({
       success: true,
-      message: 'Demo payment completed successfully.',
+      message: 'Demo checkout completed successfully.',
       data: {
         id: paymentRecord.id,
         trx_id: paymentRecord.trx_id,
         property_id: paymentRecord.property_id,
         package_name: paymentRecord.package_name,
+        package_type: paymentRecord.package_type,
+        plan: updatedPlan,
         amount: paymentRecord.amount,
         payment_method: paymentRecord.payment_method,
         account_number_masked: paymentRecord.account_number_masked,
@@ -131,16 +176,14 @@ router.get('/history', (req, res) => {
     const store = readStore();
     const payments = getCollection(store, 'payments');
     const admin = isAdminUser(req.user);
-
-    const scoped = admin
-      ? payments
-      : payments.filter(p => sameUserId(p.user_id, req.user.id));
+    const scoped = admin ? payments : payments.filter(p => sameUserId(p.user_id, req.user.id));
 
     const safe = scoped.map(p => ({
       id: Number(p.id),
       trx_id: p.trx_id,
       property_id: p.property_id ? Number(p.property_id) : null,
       package_name: p.package_name || '',
+      plan_id: p.plan_id || null,
       amount: Number(p.amount || 0),
       payment_method: p.payment_method || '',
       account_number_masked: p.account_number_masked || maskAccountNumber(p.payment_method, p.account_number),
@@ -178,6 +221,7 @@ router.get('/:id', (req, res) => {
         trx_id: payment.trx_id,
         property_id: payment.property_id ? Number(payment.property_id) : null,
         package_name: payment.package_name || '',
+        plan_id: payment.plan_id || null,
         amount: Number(payment.amount || 0),
         payment_method: payment.payment_method || '',
         account_number_masked: payment.account_number_masked || maskAccountNumber(payment.payment_method, payment.account_number),

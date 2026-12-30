@@ -119,7 +119,7 @@ document.addEventListener('DOMContentLoaded', async () => {
     const denom = Number(totalAvailable || items.length);
 
     if (items.length === 0) {
-      searchGrid.innerHTML = '<div class="no-results"><div class="no-results-icon">🔎</div><h3>No homes within this monthly budget</h3><p>Try sliding the Total Monthly Cost slider higher or selecting a different district.</p></div>';
+      searchGrid.innerHTML = '<div class="no-results"><div class="no-results-icon">🔎</div><h3>No homes match your current filters</h3><p>Try broadening your budget, location, category, or Reality Score filters.</p></div>';
       if (resultsCount) resultsCount.textContent = `Showing 0 of ${denom} homes`;
       return;
     }
@@ -159,7 +159,7 @@ document.addEventListener('DOMContentLoaded', async () => {
           <div class="total-cost-box">
             <span class="total-title">Est. Total Monthly Cost</span>
             <div class="total-amount">${esc(formatBDT(totalCost))}<span class="per-mo">/mo</span></div>
-            <span class="total-subtitle">Rent + Gas + WASA + Elec</span>
+            <span class="total-subtitle">Rent + Service + Gas + WASA + Elec</span>
           </div>
 
           <div class="card-features">

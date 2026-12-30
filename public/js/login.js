@@ -208,12 +208,13 @@ document.addEventListener('DOMContentLoaded', async () => {
     otpVerifyForm.addEventListener('submit', async (e) => {
       e.preventDefault();
       const code = (otpCodeInput.value || '').trim().replace(/\D/g, '');
+      const selectedType = (document.querySelector('input[name="signup_account_type"]:checked') || {}).value || 'tenant';
       otpVerifyBtn.disabled = true;
       try {
         const res = await fetch('/api/auth/verify-otp', {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ phone: pendingOtpPhone, otp: code })
+          body: JSON.stringify({ phone: pendingOtpPhone, otp: code, account_type: selectedType })
         });
         const data = await res.json();
         if (res.ok && data.success && data.user) {

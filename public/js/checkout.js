@@ -1,10 +1,16 @@
 /**
- * NeerThikana - Demo Payment Checkout JS (XSS-safe & session-verified)
+ * NeerThikana - Demo Payment Checkout JS
+ * - Properly maps ?plan=pro, ?plan=enterprise, ?plan=featured, ?plan=banner
+ * - Shows/hides property picker for featured vs subscription packages
+ * - Disables checkout clearly for Demo Tenant / Demo Landlord accounts
+ * - Never collects or sends real PINs or card details
  */
-document.addEventListener('DOMContentLoaded', () => {
+document.addEventListener('DOMContentLoaded', async () => {
   let selectedMethod = 'bkash';
   let selectedAmount = 499;
   let selectedPkgName = 'Featured Listing Badge (14 Days)';
+  let selectedType = 'featured';
+  let selectedDuration = '14 Days';
 
   const methodCards = document.querySelectorAll('.method-card');
   const paymentBoxes = {
@@ -15,17 +21,60 @@ document.addEventListener('DOMContentLoaded', () => {
 
   const summaryPkgName = document.getElementById('summary-pkg-name');
   const summaryPkgSubtotal = document.getElementById('summary-pkg-subtotal');
+  const summaryDuration = document.getElementById('summary-duration');
   const summaryTotal = document.getElementById('summary-total');
-  const payBtnLabel = document.getElementById('pay-btn-label');
   const payNowBtn = document.getElementById('pay-now-btn');
+  const propertySelectWrap = document.getElementById('property-select-wrap');
   const propertySelect = document.getElementById('property-select');
+  const demoBanner = document.getElementById('demo-readonly-checkout-banner');
 
-  const urlParams = new URLSearchParams(window.location.search);
-  const paramPropId = urlParams.get('property_id');
-  const paramAmount = urlParams.get('amount');
-  if (paramAmount && Number.isFinite(parseFloat(paramAmount))) {
-    selectedAmount = parseFloat(paramAmount);
+  const session = await window.NeerAuth.getSession();
+  const isDemo = Boolean(session.authenticated && session.user && session.user.is_demo);
+
+  if (isDemo && demoBanner) {
+    demoBanner.style.display = 'flex';
   }
+
+  function applyRadioSelection(radio) {
+    if (!radio) return;
+    radio.checked = true;
+    selectedAmount = parseFloat(radio.value);
+    selectedPkgName = radio.getAttribute('data-name');
+    selectedType = radio.getAttribute('data-type') || 'featured';
+    selectedDuration = radio.getAttribute('data-duration') || '14 Days';
+    updateSummary();
+  }
+
+  function updateSummary() {
+    if (summaryPkgName) summaryPkgName.textContent = selectedPkgName;
+    if (summaryPkgSubtotal) summaryPkgSubtotal.textContent = `৳${selectedAmount.toLocaleString('en-IN')}`;
+    if (summaryDuration) summaryDuration.textContent = selectedDuration;
+    if (summaryTotal) summaryTotal.textContent = `৳${selectedAmount.toLocaleString('en-IN')}`;
+    if (propertySelectWrap) {
+      propertySelectWrap.style.display = selectedType === 'featured' ? 'block' : 'none';
+    }
+    if (payNowBtn) {
+      if (isDemo) {
+        payNowBtn.disabled = true;
+        payNowBtn.textContent = 'Demo account — read only';
+        payNowBtn.style.opacity = '0.68';
+      } else {
+        payNowBtn.disabled = false;
+        payNowBtn.textContent = `Complete Demo Checkout (৳${selectedAmount.toLocaleString('en-IN')})`;
+        payNowBtn.style.opacity = '1';
+      }
+    }
+  }
+
+  // Honor ?plan=pro | enterprise | featured | banner
+  const urlParams = new URLSearchParams(window.location.search);
+  const paramPlan = (urlParams.get('plan') || '').toLowerCase();
+  const paramPropId = urlParams.get('property_id');
+
+  const initialRadio = paramPlan
+    ? document.querySelector(`input[name="pkg_choice"][data-id="${paramPlan}"]`)
+    : document.querySelector('input[name="pkg_choice"]:checked');
+  applyRadioSelection(initialRadio || document.querySelector('input[name="pkg_choice"]'));
 
   methodCards.forEach(card => {
     card.addEventListener('click', () => {
@@ -38,55 +87,54 @@ document.addEventListener('DOMContentLoaded', () => {
   });
 
   document.querySelectorAll('input[name="pkg_choice"]').forEach(radio => {
-    radio.addEventListener('change', (e) => {
-      selectedAmount = parseFloat(e.target.value);
-      selectedPkgName = e.target.getAttribute('data-name');
-      updateSummary();
-    });
+    radio.addEventListener('change', (e) => applyRadioSelection(e.target));
   });
 
-  function updateSummary() {
-    summaryPkgName.textContent = selectedPkgName;
-    summaryPkgSubtotal.textContent = `৳${selectedAmount}`;
-    summaryTotal.textContent = `৳${selectedAmount}`;
-    if (payBtnLabel) payBtnLabel.textContent = `Pay ৳${selectedAmount} (Demo)`;
-  }
-
-  // Load only properties owned by the signed-in landlord/admin (using safe DOM Option elements)
-  fetch('/api/landlord/inventory')
-    .then(r => r.json())
-    .then(data => {
+  // Load only properties owned by signed-in landlord/admin
+  try {
+    const invRes = await fetch('/api/landlord/inventory');
+    if (invRes.ok) {
+      const data = await invRes.json();
       const props = (data && data.data) || [];
       if (propertySelect) {
         propertySelect.textContent = '';
         if (props.length === 0) {
           const opt = document.createElement('option');
           opt.value = '';
-          opt.textContent = 'Account Plan / General Demo Checkout';
+          opt.textContent = 'No owned properties available to promote';
           propertySelect.appendChild(opt);
-          return;
+        } else {
+          props.slice(0, 30).forEach(p => {
+            const opt = document.createElement('option');
+            opt.value = String(p.id);
+            opt.textContent = `#${p.id} - ${p.title} (${p.district} - ৳${p.total_monthly_cost || p.base_rent}/mo)`;
+            if (paramPropId && parseInt(paramPropId, 10) === Number(p.id)) opt.selected = true;
+            propertySelect.appendChild(opt);
+          });
         }
-        props.slice(0, 20).forEach(p => {
-          const opt = document.createElement('option');
-          opt.value = String(p.id);
-          opt.textContent = `#${p.id} - ${p.title} (${p.district} - ৳${p.total_monthly_cost || p.base_rent})`;
-          if (paramPropId && parseInt(paramPropId, 10) === Number(p.id)) opt.selected = true;
-          propertySelect.appendChild(opt);
-        });
       }
-    })
-    .catch(() => {});
+    } else if (propertySelect) {
+      propertySelect.innerHTML = '<option value="">Landlord property required for promotions</option>';
+    }
+  } catch {}
 
   payNowBtn.addEventListener('click', async () => {
-    payNowBtn.disabled = true;
-    payNowBtn.textContent = '⏳ Processing Demo Transaction...';
+    if (isDemo) return;
 
-    const propId = propertySelect ? propertySelect.value : '';
-    let accountNum = '';
+    const propId = selectedType === 'featured' && propertySelect ? propertySelect.value : null;
+    if (selectedType === 'featured' && !propId) {
+      alert('Please select one of your own properties to promote.');
+      return;
+    }
+
+    payNowBtn.disabled = true;
+    payNowBtn.textContent = 'Processing Demo Checkout...';
+
+    let accountRef = '';
     if (selectedMethod === 'bkash') {
-      accountNum = document.getElementById('bkash-number').value.trim();
+      accountRef = document.getElementById('bkash-number').value.trim();
     } else if (selectedMethod === 'nagad') {
-      accountNum = document.getElementById('nagad-number').value.trim();
+      accountRef = document.getElementById('nagad-number').value.trim();
     }
 
     try {
@@ -94,14 +142,14 @@ document.addEventListener('DOMContentLoaded', () => {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
-          property_id: propId || null,
+          property_id: propId,
           package_name: selectedPkgName,
           payment_method: selectedMethod,
-          account_number: accountNum
+          account_number: accountRef
         })
       });
       const data = await res.json();
-      if (data.success && data.data) {
+      if (res.ok && data.success && data.data) {
         const qs = new URLSearchParams({
           trx_id: data.data.trx_id,
           amount: String(data.data.amount),
@@ -110,12 +158,11 @@ document.addEventListener('DOMContentLoaded', () => {
         });
         window.location.href = `/payment-success?${qs.toString()}`;
       } else {
-        throw new Error(data.message || 'Payment simulation failed');
+        throw new Error(data.message || 'Demo checkout failed');
       }
     } catch (err) {
-      alert('Error during checkout: ' + err.message);
-      payNowBtn.disabled = false;
-      payNowBtn.textContent = `Pay ৳${selectedAmount} (Demo)`;
+      alert('Error during demo checkout: ' + err.message);
+      updateSummary();
     }
   });
 });

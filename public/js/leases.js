@@ -5,7 +5,7 @@ function formatBDT(amount) {
   return '৳' + Math.round(Number(amount || 0)).toLocaleString('en-IN');
 }
 
-document.addEventListener('DOMContentLoaded', () => {
+document.addEventListener('DOMContentLoaded', async () => {
   const esc = (v) => window.NeerSafe.escapeHtml(v);
 
   const tbody = document.getElementById('leases-tbody');
@@ -21,13 +21,22 @@ document.addEventListener('DOMContentLoaded', () => {
   const startDateInput = document.getElementById('lease-start-date');
   const endDateInput = document.getElementById('lease-end-date');
 
+  const session = await window.NeerAuth.getSession();
+  const isDemo = Boolean(session.authenticated && session.user && session.user.is_demo);
+  const isTenant = Boolean(session.authenticated && session.user && session.user.role === 'tenant');
+  if (openModalBtn && (isDemo || isTenant)) {
+    openModalBtn.disabled = true;
+    openModalBtn.textContent = isDemo ? 'Demo account — read only' : 'Landlords draft agreements';
+    openModalBtn.style.opacity = '0.68';
+  }
+
   const today = new Date();
   const nextMonth = new Date(today.getFullYear(), today.getMonth() + 1, 1);
   const nextYear = new Date(nextMonth.getFullYear() + 1, nextMonth.getMonth(), 0);
   if (startDateInput) startDateInput.value = nextMonth.toISOString().split('T')[0];
   if (endDateInput) endDateInput.value = nextYear.toISOString().split('T')[0];
 
-  if (openModalBtn) openModalBtn.addEventListener('click', () => { populatePropertyDropdown(); modal.style.display = 'flex'; });
+  if (openModalBtn) openModalBtn.addEventListener('click', () => { if (isDemo || isTenant) return; populatePropertyDropdown(); modal.style.display = 'flex'; });
   if (closeModalBtn) closeModalBtn.addEventListener('click', () => { modal.style.display = 'none'; });
   window.addEventListener('click', (e) => { if (e.target === modal) modal.style.display = 'none'; });
 

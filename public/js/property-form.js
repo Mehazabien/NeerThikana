@@ -7,8 +7,23 @@ function formatBDT(amount) {
   return '৳' + Math.round(Number(amount || 0)).toLocaleString('en-IN');
 }
 
-document.addEventListener('DOMContentLoaded', () => {
+document.addEventListener('DOMContentLoaded', async () => {
   const form = document.getElementById('property-form');
+  const submitBtn = document.getElementById('submit-btn');
+  const session = await window.NeerAuth.getSession();
+  const isDemo = Boolean(session.authenticated && session.user && session.user.is_demo);
+  if (isDemo && submitBtn) {
+    submitBtn.disabled = true;
+    submitBtn.textContent = 'Demo account — read only';
+    submitBtn.style.opacity = '0.68';
+    if (form && !document.getElementById('demo-readonly-banner')) {
+      const notice = document.createElement('div');
+      notice.id = 'demo-readonly-banner';
+      notice.style.cssText = 'margin-bottom:18px;padding:12px 16px;border-radius:10px;background:#fef3c7;border:1px solid #fcd34d;color:#92400e;font-size:0.88rem;';
+      notice.textContent = 'Read-only demo account: you can preview the form and live total monthly cost calculator, but publishing new properties is disabled for demo sessions.';
+      form.parentNode.insertBefore(notice, form);
+    }
+  }
   const baseRentInput = document.getElementById('form-base-rent');
   const serviceChargeInput = document.getElementById('form-service-charge');
   const gasBillInput = document.getElementById('form-gas-bill');
@@ -18,7 +33,6 @@ document.addEventListener('DOMContentLoaded', () => {
   const previewBaseRent = document.getElementById('preview-base-rent');
   const previewUtilities = document.getElementById('preview-utilities');
   const previewTotalCost = document.getElementById('preview-total-cost');
-  const submitBtn = document.getElementById('submit-btn');
 
   // Set default available date to today
   const dateInput = document.getElementById('form-available-date');
@@ -61,6 +75,22 @@ document.addEventListener('DOMContentLoaded', () => {
       if (submitBtn) {
         submitBtn.disabled = true;
         submitBtn.textContent = 'Publishing Property...';
+      }
+
+      if (isDemo) {
+        alert('Demo account is read-only. Publishing listings is disabled.');
+        return;
+      }
+
+      const floorNum = parseInt(document.getElementById('form-floor').value, 10);
+      const totalFloorsNum = parseInt(document.getElementById('form-total-floors').value, 10);
+      if (Number.isFinite(floorNum) && Number.isFinite(totalFloorsNum) && floorNum > totalFloorsNum) {
+        alert('Floor number cannot exceed total floors in the building.');
+        if (submitBtn) {
+          submitBtn.disabled = false;
+          submitBtn.textContent = 'Publish Property to Inventory';
+        }
+        return;
       }
 
       const rawPhotoUrl = document.getElementById('form-photo').value.trim();

@@ -1,137 +1,52 @@
-# NeerThikana (নীরঠিকানা) 🏡
-### Smart Property & Rental Platform for Bangladesh
-**Architecture**: Node.js + Express.js backend | MySQL database (with zero-config fallback) | HTML5 / CSS3 / Vanilla JavaScript frontend  
-**Team**: DuoLogic  
-**Coverage**: All 64 Districts of Bangladesh | 107+ Realistic Rental Listings
+# NeerThikana (নীরঠিকানা)
+
+Course-demo smart property and rental platform for Bangladesh, built with **Node.js + Express** and a vanilla **HTML/CSS/JS** frontend.
+
+> **Important Demo & Runtime Notice:**
+> - All **107 listings**, **64 districts**, and **121 seeded reviews** (`is_sample: true`) are **course-demo sample data** — they have not been independently verified against real-world documents or NID records.
+> - **Runtime data store:** `data/store.json` is the active runtime store. The SQL files under `database/` are **design-only schema/seed artifacts** unless you provision MySQL and migrate the remaining JSON-backed modules (`messages`, `appointments`, `leases`, `reviews`, `dmp`, `payments`, `subscriptions`).
+> - **Vercel / serverless deployments:** Vercel's filesystem is read-only. Browsing, login/logout (stateless virtual Demo Tenant / Demo Landlord and env-configured Admin), search, map, calculator, and pricing preview work cleanly; write endpoints return a controlled HTTP **`503 READ_ONLY_STORE`** until an external database is connected.
+> - **SMS OTP:** Disabled (`503`) unless an SMS provider (`SMS_PROVIDER=twilio` or `webhook`) is configured via environment variables. No OTP codes are ever returned or displayed on screen.
+> - **Payments:** Simulated demo checkout only — never enter real bKash, Nagad, or card PINs/numbers.
 
 ---
 
-## 📌 Project Overview
-NeerThikana solves the #1 frustration tenants face in Bangladesh: **unexpected utility and service bills**. Conventional rental portals only advertise the raw flat rent, whereas NeerThikana enforces total monthly living transparency:
+## Features & Pages
 
-$$\text{Total Monthly Cost} = \text{Base Rent} + \text{Service Charge} + \text{Titas/LPG Gas} + \text{WASA Water} + \text{Electricity}$$
-
----
-
-## 🌟 All 6 Core Proposal Features Implemented
-
-### 1. Rental Listings & Landlord Inventory Management (`/inventory`, `/post-property`)
-- **Landlord Inventory Dashboard**: Track active available units, rented units, and monthly occupied rent revenue.
-- **Dhaka & Bangladesh Locality Attributes**: Living categories (Family, Bachelor Male, Bachelor Female, Sublet), 64 Districts with Dhaka thanas (Mirpur, Dhanmondi, Uttara, Bashundhara, Mohammadpur, Gulshan, etc.), Bedrooms, Bathrooms, Balconies, Floor level, Lift/Elevator availability.
-- **Utility Indicators**: Gas supply type (**Titas Line Gas** vs **LPG Cylinder**), WASA water supply type, prepaid card electricity meter, generator backup level.
-- **Instant Status Toggle**: One-click Vacancy Status Toggle (`Mark as Rented` $\leftrightarrow$ `Mark as Available`) and property deletion.
-
-### 2. Search by Total Monthly Cost (Including Utilities) (`/search`, `/`)
-- **Interactive Total Monthly Cost Slider**: Filter from ৳5,000 to ৳80,000+/mo so tenants never exceed their true budget.
-- **Nationwide 64-District Dropdown**: Easily explore properties in Dhaka, Chattogram, Sylhet, Rajshahi, Khulna, Barishal, Rangpur, Mymensingh, and all 64 districts.
-- **Dhaka Sub-area Thana Filter**: Filter by Dhaka neighborhoods with metro rail connectivity.
-- **Property Details View**: Comprehensive itemized financial sheet and Bangladesh living scorecard.
-
-### 3. Tenant-Landlord In-App Messaging (`/messages`)
-- **Direct Real-Time Conversations**: Chat threads between tenants and landlords linked to specific rental properties.
-- **Multi-Role Simulation**: Toggle between Tenant view (Rahimul Islam) and Landlord view (Kabir Chowdhury) with one click.
-- **Direct Inquiries**: Inquire about any property directly from the property details page (`/property?id=X`).
-
-### 4. Physical Visit Appointments (`/appointments`)
-- **Visit Scheduling**: Tenants choose preferred dates (morning, afternoon, evening slots) with special visit notes.
-- **Landlord Approval Workflow**: Landlords review requests and can **Accept** (status: Confirmed) or **Decline**.
-- **Role Filtering**: Filter appointments by `All`, `As Landlord`, or `As Tenant`.
-
-### 5. Standard Bangladeshi Digital Lease Agreements (`/leases`, `/lease-view`)
-- **Legal Compliance**: Formatted according to the Transfer of Property Act & Bangladesh Urban Rental Law.
-- **Full Legal Document View**: Clear party identification (with NID placeholders), itemized financial tables (rent, service charge, advance deposit), and 11 standard tenancy clauses.
-- **4 Signature Sections**: First Party Landlord, Second Party Tenant, Witness 1, and Witness 2.
-- **Print / Save as PDF**: Clean print stylesheet for instant physical signing or archival.
-
-### 6. Rent & Utility Split Calculator (`/calculator`)
-- **Room Weight Allocation**: Fairly distribute master bed vs attached room rent.
-- **Shared Utility Splitting**: Divide shared WASA, Gas, Prepaid Electricity, High-speed WiFi, Maid (খালা), and Waste disposal bills equally or proportionally.
-- **Quick Presets**: 1-click template loaders for 3-Bed Bachelor Mess, 2-Bed Shared Flat, and 4-Person Student Mess.
-- **Instant Messenger / WhatsApp Export**: 1-click **Copy Text** button that generates a formatted markdown breakdown ready to paste into flat group chats.
+| Route | Access | Description |
+| :--- | :--- | :--- |
+| `/` | Public | Login-gated editorial landing page with live stats from `/api/properties/meta/stats` (107 sample homes, 64 districts, 3.6/5 avg Reality Score) and illustrative photography. |
+| `/login` | Public | Isolated **Demo Tenant** & **Demo Landlord** virtual sessions (`HttpOnly; SameSite=Lax` signed cookie), env-configured **Administrator** login, and Tenant/Landlord signup choice when SMS OTP is enabled. |
+| `/search` | Signed-in | Total monthly cost search (slider ceiling dynamically synced to **৳95,000**), 64-district filter, category/gas/lift/Reality Score filters, featured-first default sort, and `score · count` / `No Reality Score yet` badges. |
+| `/map` | Signed-in | Interactive Leaflet map showing rounded **approximate** neighborhood pins (2 decimal places) with deterministic jitter for overlapping pins. |
+| `/property?id=X` | Signed-in | Itemized estimated monthly cost sheet, separate **Reality Score** (5-category avg) and **Overall Tenant Rating** (star avg), Sample/Community/Verified review labels, unified `Verification pending` status, and masked contact/exact-address privacy rules. |
+| `/messages` | Signed-in | Participant-scoped messaging threads (not WebSocket real-time; standard request/refresh). |
+| `/appointments` | Signed-in | Visit request scheduling (rejects past dates, self-bookings, duplicate slots, and invalid status transitions). |
+| `/leases`, `/lease-view` | Signed-in | Tenancy agreement drafts requiring explicit tenant acceptance via `/api/leases/:id/accept` to activate, plus print stylesheet. |
+| `/dmp-form`, `/dmp-view` | Signed-in | Printable DMP tenant-information form template (starts blank with optional clearly fictional sample prefill; NID/phone/enum validated). |
+| `/calculator` | Public | Stateless bachelor mess & flatshare rent/utility split calculator (defaults to current month) with WhatsApp/Messenger copy summary. |
+| `/pricing`, `/checkout` | Public / Signed-in | **Free Starter** (`৳0/mo`: 2 listings, 1 seat, 1 DMP form/mo), **Pro Landlord** (`৳999/mo`: 10 listings, 3 seats, unlimited DMP forms), **Enterprise Builder** (`৳2,499/mo`: unlimited listings, 10 seats, unlimited DMP forms + bulk templates). Demo accounts are read-only. |
+| `/inventory`, `/post-property` | Landlord / Admin | Property CRUD with server-side plan-limit enforcement and district/floor/cost/URL validation. |
+| `/admin` | Admin only | Server-protected dashboard reconciled from the same stats & Reality Score helpers (`401` logged-out API / `302` page, `403` non-admin). |
 
 ---
 
-## 🗂️ Project Structure
-
-```
-neerthikana/
-├── server.js               # Express application entry point & page routes
-├── package.json            # Dependencies & start scripts
-├── .env.example            # Environment template
-├── .gitignore              # Node modules and sensitive file exclusions
-├── config/
-│   └── db.js               # MySQL pool with zero-config JSON fallback
-├── database/
-│   ├── schema.sql          # Complete MySQL relational DDL
-│   └── seed.sql            # Master SQL seed dataset (107 homes)
-├── routes/
-│   ├── properties.js       # Search & total cost filters
-│   ├── inventory.js        # Landlord inventory CRUD
-│   ├── messages.js         # Chat threads & message delivery
-│   ├── appointments.js     # Visit appointment scheduling
-│   ├── leases.js           # Digital tenancy agreements
-│   └── calculator.js       # Rent & utility split calculations
-├── data/
-│   ├── initial-data.js     # Seed data for all 64 districts & 107 properties
-│   └── store.json          # Persistent JSON store (active when MySQL is offline)
-├── public/                 # Static frontend served by Express
-│   ├── index.html          # Homepage with total cost search
-│   ├── search.html         # Nationwide search with 64-district filter
-│   ├── property-details.html # Itemized cost sheet & direct contact actions
-│   ├── inventory.html      # Landlord property inventory dashboard
-│   ├── property-form.html  # Post property wizard with cost preview
-│   ├── messages.html       # In-app chat interface
-│   ├── appointments.html   # Visit appointment booking & approval board
-│   ├── leases.html         # Lease agreement list & creation
-│   ├── lease-view.html     # Formal printable legal lease document
-│   ├── calculator.html     # Mess & flatshare split calculator
-│   ├── css/
-│   │   ├── style.css       # Emerald theme & base styling
-│   │   ├── dashboard.css   # Landlord inventory layout
-│   │   └── features.css    # Chat, appointments, legal document & calculator styling
-│   └── js/
-│       ├── app.js          # Homepage logic
-│       ├── search.js       # Search engine logic
-│       ├── property-details.js # Single property viewer
-│       ├── inventory.js    # Inventory table & status management
-│       ├── property-form.js # Rental posting wizard
-│       ├── messages.js     # Chat threads & interactive role switcher
-│       ├── appointments.js # Visit appointments & modal handling
-│       ├── leases.js       # Agreement management
-│       ├── lease-view.js   # Legal document renderer & print trigger
-│       └── calculator.js   # Live split calculation & clipboard generator
-```
+## Security Architecture
+- **Signed expiring `HttpOnly`, `SameSite=Lax` (`Secure` in production) session cookies** (`nt_session`).
+- **No hardcoded admin password or secret** — configure `SESSION_SECRET`, `ADMIN_EMAIL`, and scrypt `ADMIN_PASSWORD_HASH` via environment variables (see `.env.example`).
+- **CSRF double-submit protection** (`nt_csrf` + `X-CSRF-Token`) and same-origin checks on cookie-authenticated mutations.
+- **IDOR / ownership authorization** across inventory, messages, appointments, leases, DMP forms, payments, reviews, and subscriptions.
+- **Contact & location privacy:** full phone numbers, exact `area_address`, and exact GPS coordinates are hidden by default (and for demo accounts) and revealed only to env-admin, the owning landlord, or a non-demo tenant with an existing conversation or accepted/completed visit.
+- **XSS & CSP:** strict `Content-Security-Policy` (`script-src 'self' https://unpkg.com`), output escaping/`textContent`, and validated `http`/`https` image URLs.
 
 ---
 
-## 🚀 How to Run Locally
+## Running Locally & Testing
 
-### 1. Install Dependencies
 ```bash
 npm install
+npm start       # http://localhost:3000
+npm test        # runs committed automated security, pricing, validation, and trust suite
 ```
 
-### 2. Start the Server
-```bash
-npm start
-```
-
-### 3. Open in Your Web Browser
-- **Home & Search**: [http://localhost:3000](http://localhost:3000)
-- **Nationwide Search**: [http://localhost:3000/search](http://localhost:3000/search)
-- **Tenant-Landlord Chat**: [http://localhost:3000/messages](http://localhost:3000/messages)
-- **Visit Appointments**: [http://localhost:3000/appointments](http://localhost:3000/appointments)
-- **Lease Agreements**: [http://localhost:3000/leases](http://localhost:3000/leases)
-- **Expense Split Calculator**: [http://localhost:3000/calculator](http://localhost:3000/calculator)
-- **Landlord Inventory**: [http://localhost:3000/inventory](http://localhost:3000/inventory)
-
----
-
-## 🗄️ Database Options
-
-1. **Zero-Config Persistent Storage (Default)**: If MySQL is not running, the application seamlessly uses `data/store.json`. All 107 homes and 64 districts work instantly without installing or configuring a database.
-2. **MySQL Mode**:
-   - Create a database: `CREATE DATABASE neerthikana_db;`
-   - Import `database/schema.sql` and `database/seed.sql`.
-   - Update `.env` with your DB credentials.
-   - Start the server (`npm start`).
+See `.env.example` for optional `ADMIN_EMAIL`, `ADMIN_PASSWORD_HASH`, `SESSION_SECRET`, `ENABLE_DEMO_ACCOUNTS`, and `SMS_PROVIDER` variables. Never commit `.env` or secrets.

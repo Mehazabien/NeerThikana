@@ -274,13 +274,15 @@ router.post('/verify-otp', otpVerifyLimiter, (req, res) => {
     }
 
     if (!user) {
-      // Never trust client-supplied role during signup; new OTP users default to tenant
+      // Allow explicit tenant or landlord choice ONLY on initial signup (never admin; never modifies existing accounts)
+      const requestedType = sanitizeString((req.body && req.body.account_type) || 'tenant', 20).toLowerCase();
+      const assignedRole = requestedType === 'landlord' ? 'landlord' : 'tenant';
       user = {
         id: nextId(users),
         full_name: `User ${cleanPhone.slice(-4)}`,
         phone: cleanPhone,
         email: '',
-        role: 'tenant',
+        role: assignedRole,
         is_demo: false,
         subscription_plan: 'Free Starter',
         created_at: new Date().toISOString()

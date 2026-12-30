@@ -1,6 +1,7 @@
 /**
  * NeerThikana - Visit Appointments API Routes
- * Strictly authenticated; users only see/manage appointments they participate in (or admin sees all).
+ * - Rejects past dates, booking own property, duplicate active bookings, and invalid transitions
+ * - Pending appointments do NOT reveal exact street address to the tenant before acceptance
  */
 const express = require('express');
 const router = express.Router();
@@ -14,12 +15,20 @@ const {
   isValidBdPhone,
   safeImageUrl,
   maskPhone,
+  maskAreaAddress,
   sameUserId,
   createRateLimiter
 } = require('../utils/security');
 
 const ALLOWED_SLOTS = new Set(['morning', 'afternoon', 'evening']);
 const ALLOWED_STATUSES = new Set(['pending', 'accepted', 'declined', 'completed', 'cancelled']);
+const VALID_TRANSITIONS = {
+  pending: new Set(['accepted', 'declined', 'cancelled']),
+  accepted: new Set(['completed', 'cancelled']),
+  declined: new Set([]),
+  completed: new Set([]),
+  cancelled: new Set([])
+};
 
 const writeLimiter = createRateLimiter({
   windowMs: 60 * 1000,
@@ -33,7 +42,11 @@ function isAdminUser(user) {
   return user && user.role === 'admin' && !user.is_demo;
 }
 
-// GET /api/appointments - List visits belonging to authenticated user (admin sees all)
+function todayIsoDate() {
+  return new Date().toISOString().split('T')[0];
+}
+
+// GET /api/appointments
 router.get('/', (req, res) => {
   try {
     const store = readStore();
@@ -44,33 +57,32 @@ router.get('/', (req, res) => {
 
     const admin = isAdminUser(req.user);
     const userId = admin ? null : req.user.id;
-
-    const list = admin
-      ? all
-      : all.filter(a => sameUserId(a.tenant_id, userId) || sameUserId(a.landlord_id, userId));
+    const list = admin ? all : all.filter(a => sameUserId(a.tenant_id, userId) || sameUserId(a.landlord_id, userId));
 
     const enriched = list.map(a => {
       const prop = properties.find(p => Number(p.id) === Number(a.property_id)) || {};
       const photo = photos.find(ph => Number(ph.property_id) === Number(a.property_id) && ph.is_cover) ||
                     photos.find(ph => Number(ph.property_id) === Number(a.property_id)) || {};
-      const landlord = users.find(u => Number(u.id) === Number(a.landlord_id)) || {};
+      const landlord = users.find(u => sameUserId(u.id, a.landlord_id)) || {};
 
-      // Show full phone only after accepted or to the owner/admin
-      const revealContact = admin || a.status === 'accepted' || a.status === 'completed';
+      const isOwner = admin || sameUserId(a.landlord_id, userId);
+      const isApproved = a.status === 'accepted' || a.status === 'completed';
+      const revealContact = isOwner || isApproved;
+      const revealAddress = isOwner || isApproved;
 
       return {
         id: Number(a.id),
         property_id: Number(a.property_id),
         property_title: a.property_title || prop.title || 'Rental Flat',
         property_location: `${prop.thana || 'Dhaka'}, ${prop.district || 'Dhaka'}`,
-        property_address: prop.area_address || '',
+        property_address: revealAddress ? (prop.area_address || '') : maskAreaAddress(prop.area_address, prop.thana, prop.district),
         property_image: safeImageUrl(photo.photo_url),
         tenant_id: a.tenant_id,
         tenant_name: a.tenant_name || 'Tenant',
         tenant_phone: revealContact || sameUserId(a.tenant_id, userId) ? (a.tenant_phone || '') : maskPhone(a.tenant_phone),
         landlord_id: a.landlord_id,
         landlord_name: landlord.full_name || 'Property Owner',
-        landlord_phone: revealContact || sameUserId(a.landlord_id, userId) ? (landlord.phone || '') : maskPhone(landlord.phone),
+        landlord_phone: revealContact ? (landlord.phone || '') : maskPhone(landlord.phone),
         preferred_date: a.preferred_date,
         time_slot: a.time_slot,
         status: a.status,
@@ -80,18 +92,13 @@ router.get('/', (req, res) => {
     });
 
     enriched.sort((a, b) => new Date(b.created_at) - new Date(a.created_at));
-
-    res.json({
-      success: true,
-      count: enriched.length,
-      data: enriched
-    });
+    res.json({ success: true, count: enriched.length, data: enriched });
   } catch {
     res.status(500).json({ success: false, message: 'Failed to load appointments.' });
   }
 });
 
-// POST /api/appointments - Schedule a new physical visit (tenant_id derived from req.user.id)
+// POST /api/appointments
 router.post('/', writeLimiter, (req, res) => {
   try {
     if (isAdminUser(req.user)) {
@@ -110,21 +117,33 @@ router.post('/', writeLimiter, (req, res) => {
         message: 'Please provide a valid Property ID, date (YYYY-MM-DD), and time slot.'
       });
     }
-
+    if (preferredDate < todayIsoDate()) {
+      return res.status(400).json({ success: false, message: 'Visit date cannot be in the past.' });
+    }
     if (tenantPhone && !isValidBdPhone(tenantPhone)) {
-      return res.status(400).json({
-        success: false,
-        message: 'Please provide a valid Bangladeshi mobile number.'
-      });
+      return res.status(400).json({ success: false, message: 'Please provide a valid Bangladeshi mobile number.' });
     }
 
     const store = readStore();
-    const properties = getCollection(store, 'properties');
-    const appointments = getCollection(store, 'visit_appointments');
+    const prop = getCollection(store, 'properties').find(p => Number(p.id) === propId);
+    if (!prop) return res.status(404).json({ success: false, message: 'Property not found.' });
+    if (sameUserId(prop.landlord_id, req.user.id)) {
+      return res.status(400).json({ success: false, message: 'You cannot book a visit for your own property.' });
+    }
 
-    const prop = properties.find(p => Number(p.id) === propId);
-    if (!prop) {
-      return res.status(404).json({ success: false, message: 'Property not found.' });
+    const appointments = getCollection(store, 'visit_appointments');
+    const duplicate = appointments.some(a =>
+      Number(a.property_id) === propId &&
+      sameUserId(a.tenant_id, req.user.id) &&
+      a.preferred_date === preferredDate &&
+      a.time_slot === timeSlot &&
+      (a.status === 'pending' || a.status === 'accepted')
+    );
+    if (duplicate) {
+      return res.status(409).json({
+        success: false,
+        message: 'You already have an active visit request for this property, date, and time slot.'
+      });
     }
 
     const newAppt = {
@@ -147,7 +166,7 @@ router.post('/', writeLimiter, (req, res) => {
 
     res.status(201).json({
       success: true,
-      message: 'Visit appointment booked successfully.',
+      message: 'Visit appointment requested successfully.',
       data: {
         id: newAppt.id,
         property_id: newAppt.property_id,
@@ -163,23 +182,18 @@ router.post('/', writeLimiter, (req, res) => {
   }
 });
 
-// PATCH /api/appointments/:id/status - Update status (related tenant, landlord, or admin only)
+// PATCH /api/appointments/:id/status
 router.patch('/:id/status', writeLimiter, (req, res) => {
   try {
     const id = parsePositiveInt(req.params.id);
     const status = sanitizeString(req.body.status, 20).toLowerCase();
-
     if (!id || !isValidEnum(status, ALLOWED_STATUSES)) {
       return res.status(400).json({ success: false, message: 'Invalid appointment ID or status value.' });
     }
 
     const store = readStore();
-    const appointments = getCollection(store, 'visit_appointments');
-    const appt = appointments.find(a => Number(a.id) === id);
-
-    if (!appt) {
-      return res.status(404).json({ success: false, message: 'Appointment not found.' });
-    }
+    const appt = getCollection(store, 'visit_appointments').find(a => Number(a.id) === id);
+    if (!appt) return res.status(404).json({ success: false, message: 'Appointment not found.' });
 
     const admin = isAdminUser(req.user);
     const userId = admin ? null : req.user.id;
@@ -189,10 +203,16 @@ router.patch('/:id/status', writeLimiter, (req, res) => {
     if (!admin && !isTenant && !isLandlord) {
       return res.status(403).json({ success: false, message: 'Forbidden: you do not have access to this appointment.' });
     }
-
-    // Tenants may only cancel their own appointments
     if (!admin && isTenant && !isLandlord && status !== 'cancelled') {
       return res.status(403).json({ success: false, message: 'Forbidden: only the landlord can accept, decline, or complete a visit.' });
+    }
+
+    const allowedNext = VALID_TRANSITIONS[appt.status] || new Set();
+    if (!allowedNext.has(status)) {
+      return res.status(409).json({
+        success: false,
+        message: `Cannot change appointment status from "${appt.status}" to "${status}".`
+      });
     }
 
     appt.status = status;
@@ -202,11 +222,7 @@ router.patch('/:id/status', writeLimiter, (req, res) => {
     res.json({
       success: true,
       message: `Appointment status updated to "${status}".`,
-      data: {
-        id: Number(appt.id),
-        status: appt.status,
-        updated_at: appt.updated_at
-      }
+      data: { id: Number(appt.id), status: appt.status, updated_at: appt.updated_at }
     });
   } catch (err) {
     return handleWriteError(res, err, 'Failed to update appointment status.');

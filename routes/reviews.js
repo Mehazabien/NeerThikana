@@ -1,8 +1,9 @@
 /**
  * NeerThikana - Reviews & Reality Score API Routes
- * - Distinguishes Sample/Demo Reviews from real Verified Tenant reviews.
- * - A review is marked verified_tenant=true ONLY when linked to an active lease record.
- * - Returns null (not 0) for average_rating and reality_score when a property has no reviews.
+ * - Reviewer display name comes strictly from authenticated session (no impersonation!)
+ * - Prevents reviewing own property & duplicate reviews per user/property
+ * - Supports PUT /api/reviews/:id (edit own) & DELETE /api/reviews/:id (author/admin)
+ * - Verified Tenant ONLY when non-demo user has an active, tenant-accepted lease
  */
 const express = require('express');
 const router = express.Router();
@@ -29,6 +30,7 @@ function hasVerifiedActiveLease(store, user, propId) {
   return leases.some(l =>
     Number(l.property_id) === Number(propId) &&
     sameUserId(l.tenant_id, user.id) &&
+    l.tenant_accepted === true &&
     l.status === 'active'
   );
 }
@@ -50,17 +52,53 @@ function whitelistReview(r) {
     security_rating: Number(r.security_rating || r.rating || 4),
     landlord_rating: Number(r.landlord_rating || r.rating || 4),
     review_text: r.review_text || '',
-    created_at: r.created_at
+    created_at: r.created_at,
+    updated_at: r.updated_at || null
   };
 }
 
-// GET /api/reviews/property/:id - Fetch reviews, star breakdown, and Reality Score
+function parseRatings(body) {
+  const gasRating = body.gas_rating !== undefined ? parseIntInRange(body.gas_rating, 1, 5, null) : null;
+  const waterRating = body.water_rating !== undefined ? parseIntInRange(body.water_rating, 1, 5, null) : null;
+  const elecRating = body.electricity_rating !== undefined ? parseIntInRange(body.electricity_rating, 1, 5, null) : null;
+  const secRating = body.security_rating !== undefined ? parseIntInRange(body.security_rating, 1, 5, null) : null;
+  const landlordRating = body.landlord_rating !== undefined ? parseIntInRange(body.landlord_rating, 1, 5, null) : null;
+
+  const rawCats = [
+    [body.gas_rating, gasRating],
+    [body.water_rating, waterRating],
+    [body.electricity_rating, elecRating],
+    [body.security_rating, secRating],
+    [body.landlord_rating, landlordRating]
+  ];
+  if (rawCats.some(([raw, parsed]) => raw !== undefined && parsed === null)) {
+    return { error: 'Each category rating must be an integer between 1 and 5.' };
+  }
+
+  let starRating = body.rating !== undefined ? parseIntInRange(body.rating, 1, 5, null) : null;
+  const allCatsPresent = rawCats.every(([, parsed]) => parsed !== null);
+  if (starRating === null && allCatsPresent) {
+    starRating = Math.round((gasRating + waterRating + elecRating + secRating + landlordRating) / 5);
+  }
+  if (starRating === null) {
+    return { error: 'Rating must be an integer between 1 and 5.' };
+  }
+
+  return {
+    rating: starRating,
+    gas_rating: gasRating || starRating,
+    water_rating: waterRating || starRating,
+    electricity_rating: elecRating || starRating,
+    security_rating: secRating || starRating,
+    landlord_rating: landlordRating || starRating
+  };
+}
+
+// GET /api/reviews/property/:id
 router.get('/property/:id', (req, res) => {
   try {
     const propId = parsePositiveInt(req.params.id);
-    if (!propId) {
-      return res.status(400).json({ success: false, message: 'Invalid property ID.' });
-    }
+    if (!propId) return res.status(400).json({ success: false, message: 'Invalid property ID.' });
 
     const store = readStore();
     const reviews = getCollection(store, 'reviews')
@@ -94,73 +132,48 @@ router.get('/property/:id', (req, res) => {
   }
 });
 
-// POST /api/reviews - Submit a review (verified_tenant ONLY if active lease exists)
+// POST /api/reviews
 router.post('/', requireAuth, writeLimiter, (req, res) => {
   try {
     const propId = parsePositiveInt(req.body.property_id);
     const reviewText = sanitizeString(req.body.review_text, 1500);
 
-    if (!propId) {
-      return res.status(400).json({ success: false, message: 'Valid Property ID is required.' });
-    }
-    if (!reviewText) {
-      return res.status(400).json({ success: false, message: 'Review text cannot be empty.' });
-    }
+    if (!propId) return res.status(400).json({ success: false, message: 'Valid Property ID is required.' });
+    if (!reviewText) return res.status(400).json({ success: false, message: 'Review text cannot be empty.' });
+
+    const ratings = parseRatings(req.body);
+    if (ratings.error) return res.status(400).json({ success: false, message: ratings.error });
 
     const store = readStore();
-    const properties = getCollection(store, 'properties');
-    const prop = properties.find(p => Number(p.id) === propId);
-    if (!prop) {
-      return res.status(404).json({ success: false, message: 'Property not found.' });
-    }
+    const prop = getCollection(store, 'properties').find(p => Number(p.id) === propId);
+    if (!prop) return res.status(404).json({ success: false, message: 'Property not found.' });
 
-    const gasRating = req.body.gas_rating !== undefined ? parseIntInRange(req.body.gas_rating, 1, 5, null) : null;
-    const waterRating = req.body.water_rating !== undefined ? parseIntInRange(req.body.water_rating, 1, 5, null) : null;
-    const elecRating = req.body.electricity_rating !== undefined ? parseIntInRange(req.body.electricity_rating, 1, 5, null) : null;
-    const secRating = req.body.security_rating !== undefined ? parseIntInRange(req.body.security_rating, 1, 5, null) : null;
-    const landlordRating = req.body.landlord_rating !== undefined ? parseIntInRange(req.body.landlord_rating, 1, 5, null) : null;
-
-    const rawCats = [
-      [req.body.gas_rating, gasRating],
-      [req.body.water_rating, waterRating],
-      [req.body.electricity_rating, elecRating],
-      [req.body.security_rating, secRating],
-      [req.body.landlord_rating, landlordRating]
-    ];
-    if (rawCats.some(([raw, parsed]) => raw !== undefined && parsed === null)) {
-      return res.status(400).json({ success: false, message: 'Each category rating must be an integer between 1 and 5.' });
-    }
-
-    let starRating = req.body.rating !== undefined ? parseIntInRange(req.body.rating, 1, 5, null) : null;
-    const allCatsPresent = rawCats.every(([, parsed]) => parsed !== null);
-    if (starRating === null && allCatsPresent) {
-      starRating = Math.round((gasRating + waterRating + elecRating + secRating + landlordRating) / 5);
-    }
-
-    if (starRating === null) {
-      return res.status(400).json({ success: false, message: 'Rating must be an integer between 1 and 5.' });
+    const isAdmin = req.user.role === 'admin' && !req.user.is_demo;
+    if (!isAdmin && sameUserId(prop.landlord_id, req.user.id)) {
+      return res.status(403).json({ success: false, message: 'You cannot review your own property.' });
     }
 
     const reviews = getCollection(store, 'reviews');
-    const isAdmin = req.user.role === 'admin' && !req.user.is_demo;
+    if (!isAdmin && reviews.some(r => Number(r.property_id) === propId && sameUserId(r.user_id, req.user.id))) {
+      return res.status(409).json({
+        success: false,
+        message: 'You have already submitted a review for this property. Edit or delete your existing review instead.'
+      });
+    }
+
     const isSample = Boolean(req.user.is_demo);
     const verifiedTenant = !isSample && hasVerifiedActiveLease(store, req.user, propId);
-    const customLabel = sanitizeString(req.body.user_name, 80);
 
     const newReview = {
       id: nextId(reviews),
       property_id: propId,
       user_id: isAdmin ? null : req.user.id,
-      user_name: customLabel || req.user.full_name || 'Reviewer',
+      // Display name derived strictly from authenticated session (no impersonation)
+      user_name: req.user.full_name || 'Reviewer',
       user_role: isSample ? 'Sample Review' : (verifiedTenant ? 'Verified Tenant' : 'Community Reviewer'),
       is_sample: isSample,
       verified_tenant: verifiedTenant,
-      rating: starRating,
-      gas_rating: gasRating || starRating,
-      water_rating: waterRating || starRating,
-      electricity_rating: elecRating || starRating,
-      security_rating: secRating || starRating,
-      landlord_rating: landlordRating || starRating,
+      ...ratings,
       review_text: reviewText,
       created_at: new Date().toISOString()
     };
@@ -168,8 +181,7 @@ router.post('/', requireAuth, writeLimiter, (req, res) => {
     reviews.unshift(newReview);
     writeStore(store);
 
-    const propReviews = reviews.filter(r => Number(r.property_id) === propId);
-    const updatedReality = calculateRealityStats(propReviews);
+    const updatedReality = calculateRealityStats(reviews.filter(r => Number(r.property_id) === propId));
 
     res.status(201).json({
       success: true,
@@ -185,19 +197,55 @@ router.post('/', requireAuth, writeLimiter, (req, res) => {
   }
 });
 
-// DELETE /api/reviews/:id - Author or admin only
+// PUT /api/reviews/:id - Author can edit their own review
+router.put('/:id', requireAuth, writeLimiter, (req, res) => {
+  try {
+    const id = parsePositiveInt(req.params.id);
+    if (!id) return res.status(400).json({ success: false, message: 'Invalid review ID.' });
+    const reviewText = sanitizeString(req.body.review_text, 1500);
+    if (!reviewText) return res.status(400).json({ success: false, message: 'Review text cannot be empty.' });
+
+    const ratings = parseRatings(req.body);
+    if (ratings.error) return res.status(400).json({ success: false, message: ratings.error });
+
+    const store = readStore();
+    const review = getCollection(store, 'reviews').find(r => Number(r.id) === id);
+    if (!review) return res.status(404).json({ success: false, message: 'Review not found.' });
+    if (!sameUserId(review.user_id, req.user.id)) {
+      return res.status(403).json({ success: false, message: 'Forbidden: you can only edit your own review.' });
+    }
+
+    Object.assign(review, ratings, {
+      review_text: reviewText,
+      updated_at: new Date().toISOString()
+    });
+    writeStore(store);
+
+    const updatedReality = calculateRealityStats(
+      getCollection(store, 'reviews').filter(r => Number(r.property_id) === Number(review.property_id))
+    );
+
+    res.json({
+      success: true,
+      message: 'Review updated.',
+      data: whitelistReview(review),
+      reality_score: updatedReality.reality_score,
+      average_rating: updatedReality.average_rating
+    });
+  } catch (err) {
+    return handleWriteError(res, err, 'Failed to update review.');
+  }
+});
+
+// DELETE /api/reviews/:id
 router.delete('/:id', requireAuth, (req, res) => {
   try {
     const id = parsePositiveInt(req.params.id);
-    if (!id) {
-      return res.status(400).json({ success: false, message: 'Invalid review ID.' });
-    }
+    if (!id) return res.status(400).json({ success: false, message: 'Invalid review ID.' });
     const store = readStore();
     const reviews = getCollection(store, 'reviews');
     const review = reviews.find(r => Number(r.id) === id);
-    if (!review) {
-      return res.status(404).json({ success: false, message: 'Review not found.' });
-    }
+    if (!review) return res.status(404).json({ success: false, message: 'Review not found.' });
     const isAdmin = req.user.role === 'admin' && !req.user.is_demo;
     if (!isAdmin && !sameUserId(review.user_id, req.user.id)) {
       return res.status(403).json({ success: false, message: 'Forbidden: you cannot delete another user\'s review.' });
@@ -210,7 +258,7 @@ router.delete('/:id', requireAuth, (req, res) => {
   }
 });
 
-// GET /api/reviews/recent - Recent reviews platform-wide (whitelisted fields only)
+// GET /api/reviews/recent
 router.get('/recent', (req, res) => {
   try {
     const store = readStore();

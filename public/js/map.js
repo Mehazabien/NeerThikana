@@ -120,8 +120,17 @@ document.addEventListener('DOMContentLoaded', async () => {
       return;
     }
 
+    // Deterministic small visual jitter for pins sharing rounded approximate coords
+    const coordCount = new Map();
     filtered.forEach(p => {
       if (!p.latitude || !p.longitude) return;
+      const baseKey = `${Number(p.latitude).toFixed(2)},${Number(p.longitude).toFixed(2)}`;
+      const idx = coordCount.get(baseKey) || 0;
+      coordCount.set(baseKey, idx + 1);
+      const angle = idx * 1.1;
+      const radius = idx === 0 ? 0 : Math.min(0.012, 0.003 * Math.ceil(idx / 6));
+      const drawLat = Number(p.latitude) + Math.sin(angle) * radius;
+      const drawLng = Number(p.longitude) + Math.cos(angle) * radius;
 
       const pinIcon = L.divIcon({
         className: 'custom-pin-container',
@@ -131,7 +140,7 @@ document.addEventListener('DOMContentLoaded', async () => {
         popupAnchor: [0, -15]
       });
 
-      const marker = L.marker([Number(p.latitude), Number(p.longitude)], { icon: pinIcon }).addTo(currentMap);
+      const marker = L.marker([drawLat, drawLng], { icon: pinIcon }).addTo(currentMap);
 
       const popupEl = document.createElement('div');
       popupEl.innerHTML = `

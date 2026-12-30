@@ -4,38 +4,39 @@
 document.addEventListener('DOMContentLoaded', () => {
   const esc = (v) => window.NeerSafe ? window.NeerSafe.escapeHtml(v) : String(v || '');
 
+  const currentMonthLabel = new Date().toLocaleDateString('en-US', { month: 'long', year: 'numeric' });
   const presets = {
     '3bed': {
       title: 'Bashundhara R/A Bachelor Mess',
-      month: 'November 2026',
+      month: currentMonthLabel,
       baseRent: 24000,
       bills: { gas: 1400, water: 1200, elec: 2200, wifi: 1500, maid: 3500, waste: 600 },
       roommates: [
-        { name: 'Rahimul Islam (Master Bed)', rent: 9000 },
-        { name: 'Tanvir Ahmed (Bed 2 Attached)', rent: 8000 },
-        { name: 'Shakil Khan (Bed 3 Common)', rent: 7000 }
+        { name: 'Member A (Master Bed)', rent: 9000 },
+        { name: 'Member B (Bed 2 Attached)', rent: 8000 },
+        { name: 'Member C (Bed 3 Common)', rent: 7000 }
       ]
     },
     '2bed': {
       title: 'Dhanmondi Shared Flat',
-      month: 'November 2026',
+      month: currentMonthLabel,
       baseRent: 18000,
       bills: { gas: 1080, water: 1000, elec: 1800, wifi: 1200, maid: 2500, waste: 500 },
       roommates: [
-        { name: 'Fahim Hasan (Master Bed)', rent: 10000 },
-        { name: 'Arifur Rahman (Bed 2)', rent: 8000 }
+        { name: 'Member A (Master Bed)', rent: 10000 },
+        { name: 'Member B (Bed 2)', rent: 8000 }
       ]
     },
     '4bed': {
-      title: 'Rajshahi University Student Mess',
-      month: 'November 2026',
+      title: 'Rajshahi Student Mess',
+      month: currentMonthLabel,
       baseRent: 16000,
       bills: { gas: 1400, water: 800, elec: 1200, wifi: 1000, maid: 2000, waste: 400 },
       roommates: [
-        { name: 'Sabbir Hossain (Seat 1)', rent: 4000 },
-        { name: 'Mehedi Hasan (Seat 2)', rent: 4000 },
-        { name: 'Nahid Parvez (Seat 3)', rent: 4000 },
-        { name: 'Zubair Al-Mamun (Seat 4)', rent: 4000 }
+        { name: 'Member 1 (Seat 1)', rent: 4000 },
+        { name: 'Member 2 (Seat 2)', rent: 4000 },
+        { name: 'Member 3 (Seat 3)', rent: 4000 },
+        { name: 'Member 4 (Seat 4)', rent: 4000 }
       ]
     }
   };

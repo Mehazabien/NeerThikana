@@ -178,6 +178,11 @@ app.get(['/admin', '/admin.html'], requireAdminPage, sendPage('admin.html'));
 // Serve static assets (CSS, JS, images) — protected HTML routes are already intercepted above
 app.use(express.static(publicDir, { index: false }));
 
+// Branded 404 page for unknown HTML routes
+app.use((req, res) => {
+  res.status(404).sendFile(path.join(publicDir, '404.html'));
+});
+
 // Global Error Handler (never leaks stack traces or internal errors)
 app.use((err, req, res, next) => {
   if (err && err.type === 'entity.too.large') {

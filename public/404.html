@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Page Not Found - NeerThikana</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,600;0,9..144,700;0,9..144,800;1,9..144,600&family=Hind+Siliguri:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/css/style.css" />
+  <script src="/js/auth-session.js"></script>
+</head>
+<body style="background: var(--color-bg); min-height: 100vh; display: flex; flex-direction: column;">
+  <header class="site-header">
+    <div class="container nav-wrapper">
+      <a href="/" class="brand" aria-label="NeerThikana Home">
+        <div class="brand-icon">🏡</div>
+        <div>
+          <span class="brand-title">Neer<span>Thikana</span></span>
+          <span class="brand-sub">Smart Rental Bangladesh</span>
+        </div>
+      </a>
+      <button class="mobile-toggle" id="mobile-toggle" aria-label="Toggle Navigation Menu">☰</button>
+      <nav>
+        <ul class="nav-menu" id="nav-menu">
+          <li><a href="/">Home</a></li>
+          <li><a href="/search"><span>🔍</span> Explore</a></li>
+          <li><a href="/map"><span>🗺️</span> Map View</a></li>
+          <li><a href="/calculator"><span>🧮</span> Split Calc</a></li>
+          <li><a href="/pricing"><span>💎</span> Pricing</a></li>
+          <li hidden><a href="/admin"><span>⚙️</span> Admin</a></li>
+          <li><a href="/login" id="nav-login-btn"><span>🔑</span> Login</a></li>
+          <li hidden><a href="/inventory" class="nav-inventory-btn"><span>📋</span> Inventory</a></li>
+        </ul>
+      </nav>
+    </div>
+  </header>
+
+  <main class="container" style="flex: 1; display: flex; align-items: center; justify-content: center; padding: 60px 20px;">
+    <div style="background: var(--color-surface); border: 1px solid var(--color-border); border-radius: var(--radius-xl); padding: 48px 36px; max-width: 520px; width: 100%; text-align: center; box-shadow: var(--shadow-md);">
+      <div style="font-size: 2.8rem; margin-bottom: 10px;">🧭</div>
+      <div style="font-family: var(--font-display); font-size: 3rem; font-weight: 800; color: var(--color-accent); line-height: 1;">404</div>
+      <h1 style="font-family: var(--font-display); font-size: 1.75rem; color: var(--color-primary); margin: 10px 0 8px 0;">Page Not Found</h1>
+      <p style="color: var(--color-text-muted); margin-bottom: 24px;">The page you requested does not exist or may have moved.</p>
+      <div style="display: flex; gap: 12px; justify-content: center; flex-wrap: wrap;">
+        <a href="/" class="btn btn-primary">Return Home</a>
+        <a href="/search" class="btn btn-secondary">Explore Sample Homes</a>
+      </div>
+    </div>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container footer-bottom">
+      <p>&copy; 2026 <strong>NeerThikana</strong>. Course Demo Rental Platform.</p>
+    </div>
+  </footer>
+</body>
+</html>

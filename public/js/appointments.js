@@ -20,8 +20,14 @@ document.addEventListener('DOMContentLoaded', async () => {
     return;
   }
   const currentUser = session.user;
+  const isDemo = Boolean(currentUser.is_demo);
   if (identityEl) {
     identityEl.textContent = `${currentUser.full_name} (${currentUser.role})`;
+  }
+  if (openModalBtn && isDemo) {
+    openModalBtn.disabled = true;
+    openModalBtn.textContent = 'Demo account — read only';
+    openModalBtn.style.opacity = '0.68';
   }
 
   const nameInput = document.getElementById('modal-tenant-name');
@@ -44,6 +50,7 @@ document.addEventListener('DOMContentLoaded', async () => {
   window.addEventListener('click', (e) => { if (e.target === modal) modal.style.display = 'none'; });
 
   function openModal(preselectId) {
+    if (isDemo) return;
     populatePropertySelect(preselectId);
     modal.style.display = 'flex';
   }
@@ -57,7 +64,8 @@ document.addEventListener('DOMContentLoaded', async () => {
         json.data.forEach(p => {
           const opt = document.createElement('option');
           opt.value = p.id;
-          opt.textContent = `${p.title} (${p.thana}, ${p.district}) - ৳${p.base_rent}/mo`;
+          const totalCost = Math.round(Number(p.total_monthly_cost || p.base_rent || 0)).toLocaleString('en-IN');
+          opt.textContent = `${p.title} (${p.thana}, ${p.district}) - Total ৳${totalCost}/mo`;
           if (preselectId && Number(p.id) === parseInt(preselectId, 10)) opt.selected = true;
           propSelect.appendChild(opt);
         });

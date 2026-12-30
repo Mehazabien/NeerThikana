@@ -363,8 +363,20 @@ async function loadPropertyReviews(propId) {
   }
 }
 
-function setupReviewForm(propId) {
+async function setupReviewForm(propId) {
   const form = document.getElementById('submit-review-form');
+  const submitBtn = document.getElementById('btn-submit-review');
+  const nameInput = document.getElementById('review-user-name');
+  const session = await window.NeerAuth.getSession();
+  const isDemo = Boolean(session.authenticated && session.user && session.user.is_demo);
+  if (nameInput && session.user) {
+    nameInput.value = session.user.full_name || 'Account';
+  }
+  if (isDemo && submitBtn) {
+    submitBtn.disabled = true;
+    submitBtn.textContent = 'Demo account — read only';
+    submitBtn.style.opacity = '0.68';
+  }
   const starBtns = document.querySelectorAll('.star-btn');
   const ratingInput = document.getElementById('selected-rating-val');
   const hintEl = document.getElementById('rating-label-hint');
@@ -404,7 +416,7 @@ function setupReviewForm(propId) {
   if (form) {
     form.addEventListener('submit', async (e) => {
       e.preventDefault();
-      const userName = document.getElementById('review-user-name').value.trim();
+      if (isDemo) return;
       const rating = parseInt(ratingInput.value, 10);
       const text = document.getElementById('review-text-input').value.trim();
       const gasRating = parseInt(document.getElementById('cat-gas-val')?.value || rating, 10);
@@ -418,7 +430,6 @@ function setupReviewForm(propId) {
         return;
       }
 
-      const submitBtn = document.getElementById('btn-submit-review');
       submitBtn.disabled = true;
       submitBtn.textContent = 'Submitting Review...';
 
@@ -428,7 +439,6 @@ function setupReviewForm(propId) {
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify({
             property_id: propId,
-            user_name: userName,
             rating,
             gas_rating: gasRating,
             water_rating: waterRating,

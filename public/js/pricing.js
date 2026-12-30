@@ -1,7 +1,9 @@
 /**
  * NeerThikana - Landlord Subscriptions & Pricing JS
- * - Logged-out visitors see sign-in guidance only (no Active Plan or active switch buttons).
- * - Demo accounts cannot mutate persisted subscriptions.
+ * - Cancel on Upgrade confirmation MUST return immediately (never calls /select!)
+ * - Paid plans route to /checkout?plan=<id>&amount=<price>
+ * - Logged-out visitors see sign-in guidance; demo accounts see clear read-only state (no Active Plan badge)
+ * - Tenants cannot select landlord plans
  */
 document.addEventListener('DOMContentLoaded', async () => {
   const activeBanner = document.getElementById('active-plan-banner');
@@ -16,6 +18,7 @@ document.addEventListener('DOMContentLoaded', async () => {
   const isLoggedIn = Boolean(session.authenticated && session.user);
   const isDemo = Boolean(isLoggedIn && session.user.is_demo);
   const isAdmin = Boolean(isLoggedIn && session.user.role === 'admin' && !isDemo);
+  const isTenant = Boolean(isLoggedIn && session.user.role === 'tenant' && !isDemo);
 
   async function loadCurrentPlan() {
     if (!isLoggedIn) {
@@ -29,11 +32,10 @@ document.addEventListener('DOMContentLoaded', async () => {
     }
 
     if (isDemo) {
-      if (activeBanner) activeBanner.style.display = 'inline-block';
-      if (currentPlanName) currentPlanName.textContent = 'Free Starter (Read-only Demo)';
+      if (activeBanner) activeBanner.style.display = 'none';
       if (guidanceBox) guidanceBox.style.display = 'flex';
       if (guidanceText) {
-        guidanceText.textContent = 'Isolated demo accounts cannot modify persisted subscriptions or complete real payments.';
+        guidanceText.textContent = 'Read-only demo default: Free Starter. Isolated demo accounts cannot purchase or switch subscription plans.';
       }
       updateButtons();
       return;
@@ -44,6 +46,16 @@ document.addEventListener('DOMContentLoaded', async () => {
       if (guidanceBox) guidanceBox.style.display = 'flex';
       if (guidanceText) {
         guidanceText.textContent = 'Administrator accounts do not use landlord subscription plans.';
+      }
+      updateButtons();
+      return;
+    }
+
+    if (isTenant) {
+      if (activeBanner) activeBanner.style.display = 'none';
+      if (guidanceBox) guidanceBox.style.display = 'flex';
+      if (guidanceText) {
+        guidanceText.textContent = 'Landlord subscription plans apply to Landlord accounts only. Tenant accounts do not need a paid plan.';
       }
       updateButtons();
       return;
@@ -73,9 +85,11 @@ document.addEventListener('DOMContentLoaded', async () => {
         btn.classList.add('btn-outline');
         return;
       }
-      if (isDemo || isAdmin) {
+      if (isDemo || isAdmin || isTenant) {
         btn.disabled = true;
-        btn.textContent = isDemo ? 'Demo account — read only' : 'Unavailable for admin';
+        btn.textContent = isDemo
+          ? 'Demo account — read only'
+          : (isTenant ? 'Landlord account only' : 'Unavailable for admin');
         btn.style.opacity = '0.68';
         return;
       }
@@ -88,15 +102,15 @@ document.addEventListener('DOMContentLoaded', async () => {
         btn.classList.add('btn-secondary');
         btn.style.opacity = '0.85';
       } else if (pId === 'pro') {
-        btn.textContent = 'Upgrade to Pro (৳999)';
+        btn.textContent = 'Upgrade to Pro Landlord (৳999)';
         btn.classList.remove('btn-secondary', 'btn-outline');
         btn.classList.add('btn-primary');
       } else if (pId === 'enterprise') {
-        btn.textContent = 'Upgrade to Enterprise (৳2,499)';
+        btn.textContent = 'Upgrade to Enterprise Builder (৳2,499)';
         btn.classList.remove('btn-secondary', 'btn-primary');
         btn.classList.add('btn-outline');
       } else {
-        btn.textContent = 'Switch to Free';
+        btn.textContent = 'Switch to Free Starter';
         btn.classList.remove('btn-secondary', 'btn-primary');
         btn.classList.add('btn-outline');
       }
@@ -109,15 +123,21 @@ document.addEventListener('DOMContentLoaded', async () => {
         window.location.href = '/login?msg=' + encodeURIComponent('Please sign in to manage your subscription') + '&redirect=/pricing';
         return;
       }
-      if (isDemo || isAdmin) return;
+      if (isDemo || isAdmin || isTenant) return;
 
       const targetPlan = btn.getAttribute('data-plan');
+      if (targetPlan === activePlanId) return;
+
+      // Paid plans MUST go through demo checkout; clicking Cancel aborts completely!
       if (targetPlan !== 'free') {
-        const proceedCheckout = confirm(`Proceed to Demo Payment checkout for the ${targetPlan === 'pro' ? 'Pro Landlord (৳999)' : 'Enterprise (৳2,499)'} plan?`);
-        if (proceedCheckout) {
-          window.location.href = `/checkout?plan=${encodeURIComponent(targetPlan)}&amount=${targetPlan === 'pro' ? 999 : 2499}`;
+        const label = targetPlan === 'pro' ? 'Pro Landlord (৳999/month)' : 'Enterprise Builder (৳2,499/month)';
+        const amount = targetPlan === 'pro' ? 999 : 2499;
+        const proceedCheckout = confirm(`Proceed to Demo Checkout for ${label}?`);
+        if (!proceedCheckout) {
           return;
         }
+        window.location.href = `/checkout?plan=${encodeURIComponent(targetPlan)}&amount=${amount}`;
+        return;
       }
 
       btn.disabled = true;
@@ -127,14 +147,14 @@ document.addEventListener('DOMContentLoaded', async () => {
         const res = await fetch('/api/subscriptions/select', {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ plan_id: targetPlan })
+          body: JSON.stringify({ plan_id: 'free' })
         });
         const data = await res.json();
         if (data.success && data.data) {
           activePlanId = data.data.plan.id;
           if (currentPlanName) currentPlanName.textContent = data.data.plan.name;
           updateButtons();
-          showAlert(`Successfully switched to ${data.data.plan.name}!`, 'success');
+          showAlert(`Switched to ${data.data.plan.name}.`, 'success');
         } else {
           throw new Error(data.message || 'Failed to update plan');
         }
@@ -162,20 +182,4 @@ document.addEventListener('DOMContentLoaded', async () => {
   }
 
   await loadCurrentPlan();
-
-  // Re-sync cleanly once auth-session emits its ready event
-  window.addEventListener('neer:session-ready', () => {
-    if (typeof window.NeerAuth.getSessionUser === 'function') {
-      const u = window.NeerAuth.getSessionUser();
-      if (u && u.is_demo) {
-        if (activeBanner) activeBanner.style.display = 'inline-block';
-        if (currentPlanName) currentPlanName.textContent = 'Free Starter (Read-only Demo)';
-        selectBtns.forEach(btn => {
-          btn.disabled = true;
-          btn.textContent = 'Demo account — read only';
-          btn.style.opacity = '0.68';
-        });
-      }
-    }
-  });
 });

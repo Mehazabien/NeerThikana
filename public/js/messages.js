@@ -22,8 +22,16 @@ document.addEventListener('DOMContentLoaded', async () => {
   }
 
   const currentUser = session.user;
+  const isDemo = Boolean(currentUser.is_demo);
   if (identityEl) {
-    identityEl.textContent = `${currentUser.full_name} (${currentUser.role})`;
+    identityEl.textContent = `${currentUser.full_name} (${currentUser.role})${isDemo ? ' · read-only demo' : ''}`;
+  }
+  const sendBtn = document.getElementById('send-msg-btn');
+  if (isDemo && sendBtn && messageInput) {
+    sendBtn.disabled = true;
+    sendBtn.textContent = 'Read-only demo';
+    messageInput.disabled = true;
+    messageInput.placeholder = 'Demo accounts preview messaging in read-only mode.';
   }
 
   let currentConversationId = null;

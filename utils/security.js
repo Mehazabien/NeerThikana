@@ -395,6 +395,20 @@ function roundApproxCoord(val) {
   return Math.round(num * 100) / 100;
 }
 
+function maskAreaAddress(address, thana, district) {
+  const parts = [];
+  if (thana) parts.push(String(thana).trim());
+  if (district && String(district).trim().toLowerCase() !== String(thana || '').trim().toLowerCase()) {
+    parts.push(String(district).trim());
+  }
+  return parts.length > 0 ? `${parts.join(', ')} (approx. area)` : 'Approximate area';
+}
+
+function isValidNid(nid) {
+  const clean = String(nid || '').replace(/\D/g, '');
+  return clean.length === 10 || clean.length === 13 || clean.length === 17;
+}
+
 function whitelistPropertyPublic(p, options = {}) {
   if (!p || typeof p !== 'object') return null;
   const { includeLandlordPhone = false, includeExactLocation = false } = options;
@@ -410,7 +424,7 @@ function whitelistPropertyPublic(p, options = {}) {
     description: p.description || '',
     category: p.category || 'family',
     thana: p.thana || '',
-    area_address: p.area_address || '',
+    area_address: includeExactLocation ? (p.area_address || '') : maskAreaAddress(p.area_address, p.thana, p.district),
     size_sqft: Number(p.size_sqft || 0),
     bedrooms: Number(p.bedrooms || 0),
     bathrooms: Number(p.bathrooms || 0),
@@ -540,6 +554,8 @@ module.exports = {
   maskNid,
   whitelistUser,
   whitelistPropertyPublic,
+  maskAreaAddress,
+  isValidNid,
   roundApproxCoord,
   getVerificationState,
   sameUserId,

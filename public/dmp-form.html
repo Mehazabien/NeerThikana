@@ -107,8 +107,9 @@
             </div>
 
             <div>
-              <label class="form-label" for="marital_status">Marital Status (বৈবাহিক অবস্থা)</label>
-              <select id="marital_status" class="form-control">
+              <label class="form-label" for="marital_status">Marital Status (বৈবাহিক অবস্থা) *</label>
+              <select id="marital_status" class="form-control" required>
+                <option value="">Select marital status...</option>
                 <option value="Married">Married (বিবাহিত)</option>
                 <option value="Single">Single (অবিবাহিত)</option>
                 <option value="Divorced">Divorced (তালাকপ্রাপ্ত)</option>
@@ -117,8 +118,9 @@
             </div>
 
             <div>
-              <label class="form-label" for="religion">Religion (ধর্ম)</label>
-              <select id="religion" class="form-control">
+              <label class="form-label" for="religion">Religion (ধর্ম) *</label>
+              <select id="religion" class="form-control" required>
+                <option value="">Select religion...</option>
                 <option value="Islam">Islam (ইসলাম)</option>
                 <option value="Hinduism">Hinduism (হিন্দু)</option>
                 <option value="Christianity">Christianity (খ্রিস্টান)</option>
@@ -314,7 +316,7 @@
         <div style="display: flex; justify-content: flex-end; gap: 12px; align-items: center; border-top: 1px solid var(--color-border); padding-top: 20px; flex-wrap: wrap;">
           <button type="reset" class="btn btn-secondary">Clear Form</button>
           <button type="submit" id="submit-btn" class="btn btn-primary" style="padding: 0 28px;">
-            <span>👮</span> Generate Official CIMS PDF Form
+            <span>📄</span> Save Printable DMP Form
           </button>
         </div>
 
@@ -328,23 +330,23 @@
     <div class="container footer-content">
       <div>
         <div class="footer-brand">🏡 NeerThikana</div>
-        <p class="footer-tagline">Bangladesh's Premier Rental Platform with True Monthly Costs across all 64 districts.</p>
+        <p class="footer-tagline">Course Demo Rental Platform with Estimated Monthly Costs across all 64 districts.</p>
       </div>
       <div>
         <div class="footer-links-title">Quick Links</div>
         <ul class="footer-links">
           <li><a href="/">Home</a></li>
-          <li><a href="/search">All 64 Districts</a></li>
+          <li><a href="/search">Explore Sample Homes</a></li>
           <li><a href="/map">Interactive Map</a></li>
-          <li><a href="/dmp-form">DMP Police Form</a></li>
+          <li><a href="/dmp-form">DMP Form</a></li>
           <li><a href="/pricing">Landlord Plans</a></li>
-          <li><a href="/login">OTP Login</a></li>
+          <li><a href="/login">Demo Sign In</a></li>
         </ul>
       </div>
     </div>
     <div class="footer-bottom">
       <div class="container">
-        &copy; 2026 NeerThikana (নীরঠিকানা). Official Bangladesh DMP Police Verification Module.
+        &copy; 2026 NeerThikana (নীরঠিকানা). Printable DMP tenant-information form template (Course Demo).
       </div>
     </div>
   </footer>

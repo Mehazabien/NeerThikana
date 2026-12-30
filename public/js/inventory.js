@@ -15,9 +15,30 @@ function formatCategory(cat) {
   }
 }
 
-document.addEventListener('DOMContentLoaded', () => {
+document.addEventListener('DOMContentLoaded', async () => {
   const esc = (v) => window.NeerSafe.escapeHtml(v);
   const safeUrl = (u) => window.NeerSafe.safeUrl(u);
+
+  const session = await window.NeerAuth.getSession();
+  const isDemo = Boolean(session.authenticated && session.user && session.user.is_demo);
+
+  if (isDemo) {
+    const addBtn = document.querySelector('.dashboard-header a[href="/post-property"]');
+    if (addBtn) {
+      addBtn.setAttribute('aria-disabled', 'true');
+      addBtn.style.opacity = '0.55';
+      addBtn.style.pointerEvents = 'none';
+      addBtn.textContent = 'Demo account — read only';
+    }
+    const header = document.querySelector('.dashboard-header');
+    if (header && !document.getElementById('demo-inv-notice')) {
+      const banner = document.createElement('div');
+      banner.id = 'demo-inv-notice';
+      banner.style.cssText = 'margin:0 0 18px 0;padding:12px 16px;border-radius:10px;background:#fef3c7;border:1px solid #fcd34d;color:#92400e;font-size:0.88rem;';
+      banner.textContent = 'Read-only Demo Landlord session: inventory changes (add, status toggle, delete) are disabled for demo accounts and cannot modify persisted data.';
+      header.insertAdjacentElement('afterend', banner);
+    }
+  }
 
   const tbody = document.getElementById('inventory-tbody');
   const countBadge = document.getElementById('inventory-count-badge');
@@ -91,9 +112,9 @@ document.addEventListener('DOMContentLoaded', () => {
         <td>${statusBadge}</td>
         <td>
           <div class="action-buttons">
-            <button type="button" class="btn-toggle" data-id="${esc(p.id)}" data-next="${esc(nextStatus)}" title="Change availability status">${esc(toggleActionText)}</button>
+            <button type="button" class="btn-toggle" data-id="${esc(p.id)}" data-next="${esc(nextStatus)}" title="Change availability status" ${isDemo ? 'disabled style="opacity:0.55;cursor:not-allowed;"' : ''}>${esc(isDemo ? 'Read only' : toggleActionText)}</button>
             <a href="/property?id=${encodeURIComponent(p.id)}" class="btn-toggle" title="View live page">View</a>
-            <button type="button" class="btn-delete" data-id="${esc(p.id)}" title="Remove listing">Delete</button>
+            <button type="button" class="btn-delete" data-id="${esc(p.id)}" title="Remove listing" ${isDemo ? 'disabled style="opacity:0.55;cursor:not-allowed;"' : ''}>Delete</button>
           </div>
         </td>
       `;

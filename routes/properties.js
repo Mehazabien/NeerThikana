@@ -6,6 +6,7 @@
 const express = require('express');
 const router = express.Router();
 const db = require('../config/db');
+const { requireAuth } = require('../middleware/auth');
 const { readStore, getCollection } = require('../utils/store');
 const {
   getAllRealityStatsMap,
@@ -112,8 +113,8 @@ router.get('/meta/stats', async (req, res) => {
   }
 });
 
-// GET /api/properties - Filter & Search with Total Monthly Cost & Reality Score (Nationwide)
-router.get('/', async (req, res) => {
+// GET /api/properties - Login-gated search & filter (anonymous receives 401)
+router.get('/', requireAuth, async (req, res) => {
   try {
     const thana = sanitizeString(req.query.thana, 80);
     const district = sanitizeString(req.query.district, 80);
@@ -244,7 +245,13 @@ router.get('/', async (req, res) => {
         return (b.review_count || 0) - (a.review_count || 0);
       });
     } else {
-      filtered.sort((a, b) => new Date(b.created_at) - new Date(a.created_at));
+      // Default: featured promoted listings first, then newest
+      filtered.sort((a, b) => {
+        const featA = Number(a.is_featured ? 1 : 0);
+        const featB = Number(b.is_featured ? 1 : 0);
+        if (featB !== featA) return featB - featA;
+        return new Date(b.created_at) - new Date(a.created_at);
+      });
     }
 
     const totalAvailable = enriched.filter(i => i.status === 'available').length;
@@ -309,8 +316,8 @@ router.get('/meta/thanas', async (req, res) => {
   }
 });
 
-// GET /api/properties/:id - Detailed Property View (strict contact privacy)
-router.get('/:id', async (req, res) => {
+// GET /api/properties/:id - Login-gated Property View (exact address/coords/phone only for authorized users)
+router.get('/:id', requireAuth, async (req, res) => {
   try {
     const propId = parsePositiveInt(req.params.id);
     if (!propId) {

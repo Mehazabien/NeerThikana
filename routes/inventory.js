@@ -1,12 +1,15 @@
 /**
  * NeerThikana - Landlord Inventory Management API Routes
- * Strictly requires authenticated landlord or admin role.
- * Ownership is enforced from req.user.id — never from request body or query params.
+ * - Enforces landlord/admin role & strict ownership
+ * - Enforces server-side active-listing plan limits (Free: 2, Pro: 10, Enterprise: unlimited)
+ * - Validates district (64 districts), floor <= total_floors, costs, dates, and photo URLs
+ * - Admin creation requires explicit valid landlord_id (never hardcodes 1)
  */
 const express = require('express');
 const router = express.Router();
 const db = require('../config/db');
 const { requireRole } = require('../middleware/auth');
+const { readStore, handleWriteError, getCollection } = require('../utils/store');
 const {
   sanitizeString,
   parsePositiveInt,
@@ -19,7 +22,11 @@ const {
   sameUserId,
   createRateLimiter
 } = require('../utils/security');
-const { handleWriteError } = require('../utils/store');
+const {
+  BANGLADESH_DISTRICTS,
+  getUserPlan,
+  countActiveListings
+} = require('../utils/planLimits');
 
 const ALLOWED_CATEGORIES = new Set(['family', 'bachelor_male', 'bachelor_female', 'sublet']);
 const ALLOWED_GAS_TYPES = new Set(['titas_line', 'lpg_cylinder', 'none']);
@@ -27,6 +34,7 @@ const ALLOWED_WATER_TYPES = new Set(['wasa_24_7', 'wasa_scheduled', 'deep_tubewe
 const ALLOWED_ELEC_TYPES = new Set(['prepaid', 'postpaid']);
 const ALLOWED_GEN_TYPES = new Set(['full', 'partial', 'none']);
 const ALLOWED_STATUSES = new Set(['available', 'rented', 'inactive']);
+const ALLOWED_PHOTO_HOSTS = new Set(['images.unsplash.com']);
 
 const writeLimiter = createRateLimiter({
   windowMs: 60 * 1000,
@@ -34,10 +42,19 @@ const writeLimiter = createRateLimiter({
   message: 'Too many property changes. Please slow down.'
 });
 
-// Only authenticated landlords and admins may access /api/landlord/*
 router.use(requireRole('landlord', 'admin'));
 
-// GET /api/landlord/inventory - View properties owned by the authenticated landlord (admin sees all)
+function isAllowedPhotoUrl(url) {
+  if (!isSafeHttpUrl(url, false)) return false;
+  try {
+    const parsed = new URL(url);
+    return ALLOWED_PHOTO_HOSTS.has(parsed.hostname.toLowerCase());
+  } catch {
+    return false;
+  }
+}
+
+// GET /api/landlord/inventory
 router.get('/inventory', async (req, res) => {
   try {
     const isAdmin = req.user.role === 'admin' && !req.user.is_demo;
@@ -73,23 +90,50 @@ router.get('/inventory', async (req, res) => {
     res.json({
       success: true,
       stats,
-      data: scopedProps.map(p => whitelistPropertyPublic(p, { includeLandlordPhone: false }))
+      data: scopedProps.map(p => whitelistPropertyPublic(p, { includeLandlordPhone: false, includeExactLocation: true }))
     });
   } catch {
     res.status(500).json({ success: false, message: 'Failed to load inventory.' });
   }
 });
 
-// POST /api/landlord/properties - Add a new property owned by req.user.id
+// POST /api/landlord/properties
 router.post('/properties', writeLimiter, async (req, res) => {
   try {
     const isAdmin = req.user.role === 'admin' && !req.user.is_demo;
-    const ownerId = isAdmin ? 1 : req.user.id;
+    const store = readStore();
+
+    let ownerId = req.user.id;
+    if (isAdmin) {
+      const requestedOwner = parsePositiveInt(req.body.landlord_id);
+      if (!requestedOwner) {
+        return res.status(400).json({
+          success: false,
+          message: 'Administrators must explicitly select a valid landlord_id for new listings.'
+        });
+      }
+      const ownerRecord = getCollection(store, 'users').find(u => Number(u.id) === requestedOwner && u.role === 'landlord');
+      if (!ownerRecord) {
+        return res.status(400).json({ success: false, message: 'Selected landlord_id does not belong to a valid landlord account.' });
+      }
+      ownerId = ownerRecord.id;
+    } else {
+      // Enforce subscription listing limit for non-admin landlords
+      const plan = getUserPlan(store, req.user);
+      const activeCount = countActiveListings(store, req.user.id);
+      if (plan.listing_limit !== null && activeCount >= plan.listing_limit) {
+        return res.status(403).json({
+          success: false,
+          code: 'PLAN_LIMIT_REACHED',
+          message: `Your ${plan.name} plan allows up to ${plan.listing_limit} active listings (${activeCount} used). Upgrade your plan to add more.`
+        });
+      }
+    }
 
     const title = sanitizeString(req.body.title, 180);
     const description = sanitizeString(req.body.description, 2000) || 'No description provided.';
     const categoryRaw = sanitizeString(req.body.category, 30).toLowerCase() || 'family';
-    const district = sanitizeString(req.body.district, 60) || 'Dhaka';
+    const district = sanitizeString(req.body.district, 60);
     const thana = sanitizeString(req.body.thana, 60);
     const areaAddress = sanitizeString(req.body.area_address, 250);
     const baseRent = parseNumberInRange(req.body.base_rent, 1, 10000000, null);
@@ -100,7 +144,12 @@ router.post('/properties', writeLimiter, async (req, res) => {
         message: 'Please provide valid Title, Location/Thana, Address, and Base Rent.'
       });
     }
-
+    if (!BANGLADESH_DISTRICTS.has(district)) {
+      return res.status(400).json({
+        success: false,
+        message: 'Please select a valid district from the 64 districts of Bangladesh.'
+      });
+    }
     if (!isValidEnum(categoryRaw, ALLOWED_CATEGORIES)) {
       return res.status(400).json({ success: false, message: 'Invalid property category.' });
     }
@@ -111,7 +160,10 @@ router.post('/properties', writeLimiter, async (req, res) => {
     const generatorBackup = isValidEnum(req.body.generator_backup, ALLOWED_GEN_TYPES) ? req.body.generator_backup : 'partial';
 
     const rawDate = sanitizeString(req.body.available_from, 20);
-    const availableFrom = isValidDateString(rawDate) ? rawDate : new Date().toISOString().split('T')[0];
+    if (rawDate && !isValidDateString(rawDate)) {
+      return res.status(400).json({ success: false, message: 'available_from must be in YYYY-MM-DD format.' });
+    }
+    const availableFrom = rawDate || new Date().toISOString().split('T')[0];
 
     const sizeSqft = parseIntInRange(req.body.size_sqft, 50, 50000, 1000);
     const bedrooms = parseIntInRange(req.body.bedrooms, 0, 20, 2);
@@ -119,6 +171,14 @@ router.post('/properties', writeLimiter, async (req, res) => {
     const balconies = parseIntInRange(req.body.balconies, 0, 20, 1);
     const floorNumber = parseIntInRange(req.body.floor_number, 0, 100, 2);
     const totalFloors = parseIntInRange(req.body.total_floors, 1, 100, 6);
+
+    if (floorNumber > totalFloors) {
+      return res.status(400).json({
+        success: false,
+        message: 'Floor number cannot exceed total building floors.'
+      });
+    }
+
     const serviceCharge = parseNumberInRange(req.body.service_charge, 0, 1000000, 0);
     const estGasBill = parseNumberInRange(req.body.est_gas_bill, 0, 500000, 0);
     const estWaterBill = parseNumberInRange(req.body.est_water_bill, 0, 500000, 0);
@@ -126,10 +186,10 @@ router.post('/properties', writeLimiter, async (req, res) => {
     const advMonths = parseIntInRange(req.body.advance_deposit_months, 0, 24, 2);
 
     const rawPhotoUrl = sanitizeString(req.body.photo_url, 1000);
-    if (rawPhotoUrl && !isSafeHttpUrl(rawPhotoUrl, false)) {
+    if (rawPhotoUrl && !isAllowedPhotoUrl(rawPhotoUrl)) {
       return res.status(400).json({
         success: false,
-        message: 'Photo URL must be a valid http:// or https:// URL.'
+        message: 'Photo URL must be an https://images.unsplash.com URL allowed by the site image policy (or leave blank for the default photo).'
       });
     }
     const imageToUse = rawPhotoUrl || 'https://images.unsplash.com/photo-1560448204-e02f11c3d0e2?auto=format&fit=crop&w=800&q=80';
@@ -186,6 +246,7 @@ router.post('/properties', writeLimiter, async (req, res) => {
       data: {
         id: propertyId,
         title,
+        district,
         thana,
         total_monthly_cost: totalCost
       }
@@ -195,7 +256,7 @@ router.post('/properties', writeLimiter, async (req, res) => {
   }
 });
 
-// PATCH /api/landlord/properties/:id/status - Toggle Available / Rented (owner or admin only)
+// PATCH /api/landlord/properties/:id/status
 router.patch('/properties/:id/status', writeLimiter, async (req, res) => {
   try {
     const propId = parsePositiveInt(req.params.id);
@@ -231,7 +292,7 @@ router.patch('/properties/:id/status', writeLimiter, async (req, res) => {
   }
 });
 
-// DELETE /api/landlord/properties/:id - Delete property listing (owner or admin only)
+// DELETE /api/landlord/properties/:id
 router.delete('/properties/:id', writeLimiter, async (req, res) => {
   try {
     const propId = parsePositiveInt(req.params.id);

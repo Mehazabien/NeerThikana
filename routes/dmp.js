@@ -1,8 +1,9 @@
 /**
- * NeerThikana - DMP Police Verification Form API Routes
- * Strictly authenticated; highly sensitive citizen PII (NID, addresses, family).
- * Only the submitting tenant, associated landlord (by explicit landlord_id), or admin may access a record.
- * Never falls back to fabricated sample PII on unknown IDs.
+ * NeerThikana - DMP Tenant-Information Form API Routes
+ * - Strictly authenticated; sensitive citizen PII (NID, addresses, family).
+ * - Never grants arbitrary landlord access from client-supplied landlord_id!
+ * - Enforces plan monthly quota (Free Starter: 1/mo; Pro/Enterprise: unlimited)
+ * - Validates NID, phone, date of birth, marital status, and religion explicitly (no silent defaults)
  */
 const express = require('express');
 const router = express.Router();
@@ -13,9 +14,16 @@ const {
   sanitizeString,
   isValidDateString,
   isValidEmail,
+  isValidBdPhone,
+  isValidNid,
+  isValidEnum,
   sameUserId,
   createRateLimiter
 } = require('../utils/security');
+const { getUserPlan, countDmpFormsThisMonth } = require('../utils/planLimits');
+
+const ALLOWED_MARITAL = new Set(['Married', 'Single', 'Divorced', 'Widowed']);
+const ALLOWED_RELIGION = new Set(['Islam', 'Hinduism', 'Christianity', 'Buddhism', 'Others']);
 
 const writeLimiter = createRateLimiter({
   windowMs: 60 * 1000,
@@ -36,6 +44,24 @@ function canAccessDmpRecord(user, record) {
   return false;
 }
 
+function resolveAuthorizedLandlordId(store, user, propertyId) {
+  if (!propertyId) return null;
+  const prop = getCollection(store, 'properties').find(p => Number(p.id) === propertyId);
+  if (!prop) return null;
+
+  // Only link the landlord if there is an existing authorized lease, conversation, or accepted visit
+  const hasLease = getCollection(store, 'lease_agreements').some(l =>
+    Number(l.property_id) === propertyId && sameUserId(l.tenant_id, user.id) && l.status === 'active'
+  );
+  const hasConv = getCollection(store, 'conversations').some(c =>
+    Number(c.property_id) === propertyId && sameUserId(c.tenant_id, user.id)
+  );
+  const hasVisit = getCollection(store, 'visit_appointments').some(a =>
+    Number(a.property_id) === propertyId && sameUserId(a.tenant_id, user.id) && (a.status === 'accepted' || a.status === 'completed')
+  );
+  return (hasLease || hasConv || hasVisit) ? prop.landlord_id : null;
+}
+
 function serializeDmpSummary(f) {
   return {
     id: Number(f.id),
@@ -47,13 +73,44 @@ function serializeDmpSummary(f) {
   };
 }
 
-// POST /api/dmp/submit - Save tenant police verification form owned by req.user.id
+// POST /api/dmp/submit
 router.post('/submit', writeLimiter, (req, res) => {
   try {
     const formData = req.body || {};
+    const store = readStore();
+
+    if (!isAdminUser(req.user)) {
+      const plan = getUserPlan(store, req.user);
+      const usedThisMonth = countDmpFormsThisMonth(store, req.user.id);
+      if (plan.dmp_monthly_limit !== null && usedThisMonth >= plan.dmp_monthly_limit) {
+        return res.status(403).json({
+          success: false,
+          code: 'PLAN_LIMIT_REACHED',
+          message: `Your ${plan.name} plan allows ${plan.dmp_monthly_limit} printable DMP tenant-information form per month (${usedThisMonth} used).`
+        });
+      }
+    }
+
     const tenantName = sanitizeString(formData.tenant_name, 120);
+    const nidNumber = sanitizeString(formData.nid_number, 30);
+    const phone = sanitizeString(formData.phone, 25);
+    const maritalStatus = sanitizeString(formData.marital_status, 30);
+    const religion = sanitizeString(formData.religion, 30);
+
     if (!tenantName) {
       return res.status(400).json({ success: false, message: 'Tenant full name is required.' });
+    }
+    if (!isValidNid(nidNumber)) {
+      return res.status(400).json({ success: false, message: 'Valid NID number (10, 13, or 17 digits) is required.' });
+    }
+    if (!isValidBdPhone(phone)) {
+      return res.status(400).json({ success: false, message: 'Valid 11-digit Bangladeshi mobile number is required.' });
+    }
+    if (!isValidEnum(maritalStatus, ALLOWED_MARITAL)) {
+      return res.status(400).json({ success: false, message: 'Please explicitly select marital status.' });
+    }
+    if (!isValidEnum(religion, ALLOWED_RELIGION)) {
+      return res.status(400).json({ success: false, message: 'Please explicitly select religion.' });
     }
 
     const email = sanitizeString(formData.email, 120);
@@ -66,7 +123,10 @@ router.post('/submit', writeLimiter, (req, res) => {
       return res.status(400).json({ success: false, message: 'Date of birth must be in YYYY-MM-DD format.' });
     }
 
-    const store = readStore();
+    // Never grant arbitrary landlord access via client-supplied landlord_id
+    const linkedPropId = formData.property_id ? parsePositiveInt(formData.property_id) : null;
+    const authorizedLandlordId = linkedPropId ? resolveAuthorizedLandlordId(store, req.user, linkedPropId) : null;
+
     const forms = getCollection(store, 'dmp_forms');
     const newId = nextId(forms);
     const refCode = `DMP-CIMS-2026-${String(newId).padStart(4, '0')}`;
@@ -86,16 +146,17 @@ router.post('/submit', writeLimiter, (req, res) => {
       id: newId,
       ref_code: refCode,
       owner_user_id: isAdminUser(req.user) ? null : req.user.id,
-      landlord_id: formData.landlord_id ? (parsePositiveInt(formData.landlord_id) || null) : null,
+      property_id: linkedPropId || null,
+      landlord_id: authorizedLandlordId,
       tenant_name: tenantName,
       father_name: sanitizeString(formData.father_name, 120),
       mother_name: sanitizeString(formData.mother_name, 120),
       dob,
-      marital_status: sanitizeString(formData.marital_status, 30) || 'Married',
-      religion: sanitizeString(formData.religion, 30) || 'Islam',
-      nid_number: sanitizeString(formData.nid_number, 30),
+      marital_status: maritalStatus,
+      religion,
+      nid_number: nidNumber.replace(/\D/g, ''),
       passport_number: sanitizeString(formData.passport_number, 30),
-      phone: sanitizeString(formData.phone, 25),
+      phone,
       email,
       occupation: sanitizeString(formData.occupation, 120),
       workplace_address: sanitizeString(formData.workplace_address, 250),
@@ -110,7 +171,7 @@ router.post('/submit', writeLimiter, (req, res) => {
         holding_no: sanitizeString(formData.rent_holding, 80),
         road_block: sanitizeString(formData.rent_road, 120),
         thana: sanitizeString(formData.rent_thana, 80),
-        district: sanitizeString(formData.rent_district, 80) || 'Dhaka',
+        district: sanitizeString(formData.rent_district, 80),
         landlord_name: sanitizeString(formData.landlord_name, 120),
         landlord_phone: sanitizeString(formData.landlord_phone, 25)
       },
@@ -146,15 +207,15 @@ router.post('/submit', writeLimiter, (req, res) => {
 
     res.status(201).json({
       success: true,
-      message: 'DMP Police Verification Form generated successfully.',
+      message: 'Printable DMP tenant-information form saved.',
       data: serializeDmpSummary(newRecord)
     });
   } catch (err) {
-    return handleWriteError(res, err, 'Server error saving DMP verification form.');
+    return handleWriteError(res, err, 'Server error saving DMP form.');
   }
 });
 
-// GET /api/dmp/:id - Fetch single DMP form (owner, linked landlord, or admin only)
+// GET /api/dmp/:id
 router.get('/:id', (req, res) => {
   try {
     const store = readStore();
@@ -173,11 +234,11 @@ router.get('/:id', (req, res) => {
     );
 
     if (!form) {
-      return res.status(404).json({ success: false, message: 'DMP verification record not found.' });
+      return res.status(404).json({ success: false, message: 'DMP record not found.' });
     }
 
     if (!canAccessDmpRecord(req.user, form)) {
-      return res.status(403).json({ success: false, message: 'Forbidden: you do not have access to this verification record.' });
+      return res.status(403).json({ success: false, message: 'Forbidden: you do not have access to this DMP record.' });
     }
 
     res.json({ success: true, data: form });
@@ -186,7 +247,7 @@ router.get('/:id', (req, res) => {
   }
 });
 
-// GET /api/dmp - List DMP verification forms scoped to current user (admin sees all)
+// GET /api/dmp
 router.get('/', (req, res) => {
   try {
     const store = readStore();

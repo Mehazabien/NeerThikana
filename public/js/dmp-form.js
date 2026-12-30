@@ -1,12 +1,31 @@
 /**
  * NeerThikana - DMP Police Verification Form JS (XSS-safe)
  */
-document.addEventListener('DOMContentLoaded', () => {
+document.addEventListener('DOMContentLoaded', async () => {
   const membersTbody = document.getElementById('members-tbody');
   const addMemberBtn = document.getElementById('add-member-btn');
   const prefillBtn = document.getElementById('prefill-btn');
   const form = document.getElementById('dmp-form');
   const feedback = document.getElementById('form-feedback');
+  const submitBtn = document.getElementById('submit-btn');
+
+  const session = await window.NeerAuth.getSession();
+  const isDemo = Boolean(session.authenticated && session.user && session.user.is_demo);
+  if (isDemo && submitBtn) {
+    submitBtn.disabled = true;
+    submitBtn.textContent = 'Demo account — read only';
+    submitBtn.style.opacity = '0.68';
+    if (feedback) {
+      feedback.style.display = 'block';
+      feedback.style.background = '#fefce8';
+      feedback.style.color = '#854d0e';
+      feedback.style.border = '1px solid #fde047';
+      const roleNote = session.user.role === 'tenant'
+        ? 'Demo Tenant accounts preview this printable DMP tenant-information form in read-only mode (landlord plan limits do not apply to demo tenant browsing).'
+        : 'Demo Landlord accounts preview this form in read-only mode; saving requires a persistent database.';
+      feedback.textContent = roleNote;
+    }
+  }
 
   function makeCellInput(className, placeholder, value, type = 'text', required = false) {
     const td = document.createElement('td');
@@ -46,56 +65,58 @@ document.addEventListener('DOMContentLoaded', () => {
     membersTbody.appendChild(tr);
   }
 
-  addMemberRow({ name: 'Nusrat Jahan', age: '28', relation: 'Wife', occupation: 'School Teacher', phone: '01715000000' });
-  addMemberRow({ name: 'Rayyan Islam', age: '3', relation: 'Son', occupation: 'Child', phone: 'N/A' });
-
+  // Form starts completely blank — never auto-populate fake personal data!
   addMemberBtn.addEventListener('click', () => addMemberRow());
 
+  // Clearly fictional sample data ONLY when user explicitly clicks Prefill Sample Data
   prefillBtn.addEventListener('click', () => {
-    document.getElementById('tenant_name').value = 'Rahimul Islam';
-    document.getElementById('father_name').value = 'Rafiqul Islam';
-    document.getElementById('mother_name').value = 'Rokeya Begum';
-    document.getElementById('dob').value = '1994-06-15';
-    document.getElementById('marital_status').value = 'Married';
-    document.getElementById('religion').value = 'Islam';
-    document.getElementById('nid_number').value = '19942691234567890';
-    document.getElementById('phone').value = '01671998877';
-    document.getElementById('email').value = 'rahim@gmail.com';
-    document.getElementById('occupation').value = 'Software Engineer (Data Systems Ltd.)';
-    document.getElementById('workplace_address').value = 'Plot 7, Block B, Bashundhara R/A, Dhaka';
+    document.getElementById('tenant_name').value = 'Sample Tenant Name';
+    document.getElementById('father_name').value = 'Sample Father Name';
+    document.getElementById('mother_name').value = 'Sample Mother Name';
+    document.getElementById('dob').value = '1995-01-01';
+    document.getElementById('marital_status').value = 'Single';
+    document.getElementById('religion').value = 'Others';
+    document.getElementById('nid_number').value = '1000000000';
+    document.getElementById('phone').value = '01700000000';
+    document.getElementById('email').value = 'sample@example.com';
+    document.getElementById('occupation').value = 'Sample Occupation';
+    document.getElementById('workplace_address').value = 'Sample Workplace Address, Dhaka';
 
-    document.getElementById('perm_village').value = 'Vill: Krishnapur, Master Para Road';
-    document.getElementById('perm_post').value = 'Chowmuhani';
-    document.getElementById('perm_thana').value = 'Begumganj';
-    document.getElementById('perm_district').value = 'Noakhali';
+    document.getElementById('perm_village').value = 'Sample Village / Road';
+    document.getElementById('perm_post').value = 'Sample Post Office';
+    document.getElementById('perm_thana').value = 'Sample Thana';
+    document.getElementById('perm_district').value = 'Dhaka';
 
-    document.getElementById('rent_flat').value = 'Flat 4B, 4th Floor';
-    document.getElementById('rent_holding').value = 'House 42, Road 7';
-    document.getElementById('rent_road').value = 'Block C, Bashundhara R/A';
-    document.getElementById('rent_thana').value = 'Bhatara';
+    document.getElementById('rent_flat').value = 'Sample Flat';
+    document.getElementById('rent_holding').value = 'Sample House';
+    document.getElementById('rent_road').value = 'Sample Road';
+    document.getElementById('rent_thana').value = 'Mirpur';
     document.getElementById('rent_district').value = 'Dhaka';
-    document.getElementById('landlord_name').value = 'Kabir Chowdhury';
-    document.getElementById('landlord_phone').value = '01711223344';
+    document.getElementById('landlord_name').value = 'Sample Landlord';
+    document.getElementById('landlord_phone').value = '01700000001';
 
-    document.getElementById('emg_name').value = 'Shahidul Islam (Brother)';
-    document.getElementById('emg_relation').value = 'Elder Brother';
-    document.getElementById('emg_phone').value = '01712998877';
-    document.getElementById('emg_address').value = 'Mirpur-10, Dhaka';
+    document.getElementById('emg_name').value = 'Sample Emergency Contact';
+    document.getElementById('emg_relation').value = 'Relative';
+    document.getElementById('emg_phone').value = '01700000002';
+    document.getElementById('emg_address').value = 'Sample Address';
 
-    document.getElementById('maid_name').value = 'Fatema Begum';
-    document.getElementById('maid_nid').value = '19852691234560000';
-    document.getElementById('maid_phone').value = '01811223344';
-    document.getElementById('maid_address').value = 'Bhatara Bastee, Dhaka';
+    document.getElementById('maid_name').value = '';
+    document.getElementById('maid_nid').value = '';
+    document.getElementById('maid_phone').value = '';
+    document.getElementById('maid_address').value = '';
 
-    document.getElementById('prev_landlord_name').value = 'Engr. Mofizur Rahman';
-    document.getElementById('prev_landlord_phone').value = '01819223344';
-    document.getElementById('prev_landlord_address').value = 'House 14, Road 3, Dhanmondi, Dhaka';
+    document.getElementById('prev_landlord_name').value = '';
+    document.getElementById('prev_landlord_phone').value = '';
+    document.getElementById('prev_landlord_address').value = '';
+
+    membersTbody.textContent = '';
+    addMemberRow({ name: 'Sample Family Member', age: '25', relation: 'Spouse', occupation: 'Sample', phone: '01700000003' });
 
     feedback.style.display = 'block';
     feedback.style.background = '#dbeafe';
     feedback.style.color = '#1e40af';
     feedback.style.border = '1px solid #bfdbfe';
-    feedback.textContent = 'Sample data prefilled successfully! Click "Generate Official CIMS PDF Form" below.';
+    feedback.textContent = 'Clearly fictional sample data filled. Do not submit real personal data in demo mode.';
   });
 
   form.addEventListener('submit', async (e) => {
@@ -181,7 +202,7 @@ document.addEventListener('DOMContentLoaded', () => {
       feedback.style.border = '1px solid #fca5a5';
       feedback.textContent = `Error: ${err.message}`;
       submitBtn.disabled = false;
-      submitBtn.textContent = '👮 Generate Official CIMS PDF Form';
+      submitBtn.textContent = '📄 Save Printable DMP Form';
     }
   });
 });
