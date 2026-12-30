@@ -212,7 +212,9 @@ async function run() {
         ['POST', '/api/payments/checkout', demoLandlordJar, { package_name: 'Pro Landlord Monthly Subscription', payment_method: 'bkash' }],
         ['POST', '/api/subscriptions/select', demoLandlordJar, { plan_id: 'pro' }],
         ['POST', '/api/landlord/properties', demoLandlordJar, { title: 'Blocked', district: 'Dhaka', thana: 'Mirpur', area_address: 'R1', base_rent: 12000 }],
-        ['POST', '/api/leases', demoLandlordJar, { property_id: 1, tenant_name: 'Blocked', monthly_rent: 12000, start_date: '2027-01-01', end_date: '2027-12-31' }]
+        ['POST', '/api/leases', demoLandlordJar, { property_id: 1, tenant_name: 'Blocked', monthly_rent: 12000, start_date: '2027-01-01', end_date: '2027-12-31' }],
+        ['POST', '/api/calculator/save', demoTenantJar, { title: 'Blocked Split', total_rent: 20000, total_utilities: 5000, total_expense: 25000 }],
+        ['POST', '/api/calculator/save', demoLandlordJar, { title: 'Blocked Split', total_rent: 20000, total_utilities: 5000, total_expense: 25000 }]
       ];
       for (const [m, p, jar, body] of checks) {
         const res = await req(port, m, p, { jar, body });
@@ -369,6 +371,17 @@ async function run() {
 
       const afterDetail = await req(port, 'GET', `/api/properties/${propId}`, { jar: realTenantJar });
       assert.strictEqual(afterDetail.json.data.is_featured, 0);
+
+      // Legacy featured row without featured_until or promoted_at must also be treated as inactive
+      const stLegacy = JSON.parse(fs.readFileSync(storePath, 'utf8'));
+      const propLegacy = stLegacy.properties.find(p => Number(p.id) === Number(propId));
+      propLegacy.is_featured = 1;
+      delete propLegacy.featured_until;
+      delete propLegacy.promoted_at;
+      fs.writeFileSync(storePath, JSON.stringify(stLegacy, null, 2));
+
+      const legacyDetail = await req(port, 'GET', `/api/properties/${propId}`, { jar: realTenantJar });
+      assert.strictEqual(legacyDetail.json.data.is_featured, 0, 'Legacy featured flag without dates must be inactive');
     });
 
     await test('Package lockfile matches package.json (no multer) & Checkout/Pricing wording consistent', async () => {
@@ -382,6 +395,10 @@ async function run() {
       assert.ok(checkout.includes('Enterprise Builder Monthly Subscription'));
       assert.ok(checkout.includes('Featured Search Placement (30 Days)'));
       assert.ok(!checkout.includes('Homepage Banner Placement'));
+      assert.ok(checkout.includes('disabled'));
+
+      const checkoutJs = fs.readFileSync(path.join(__dirname, 'public', 'js', 'checkout.js'), 'utf8');
+      assert.ok(checkoutJs.includes('Complete Demo Payment — Demo Read-Only'));
 
       const pricingJs = fs.readFileSync(path.join(__dirname, 'public', 'js', 'pricing.js'), 'utf8');
       assert.ok(pricingJs.includes('if (!proceedCheckout)'));

@@ -5,7 +5,7 @@
  */
 const express = require('express');
 const router = express.Router();
-const { requireAuth } = require('../middleware/auth');
+const { requireAuth, rejectDemoWrite } = require('../middleware/auth');
 const { readStore, writeStore, handleWriteError, getCollection, nextId } = require('../utils/store');
 const {
   sanitizeString,
@@ -109,7 +109,7 @@ router.get('/saved', requireAuth, (req, res) => {
 });
 
 // POST /api/calculator/save - Save a validated split calculation owned by req.user.id
-router.post('/save', requireAuth, writeLimiter, (req, res) => {
+router.post('/save', requireAuth, rejectDemoWrite, writeLimiter, (req, res) => {
   try {
     const body = req.body || {};
     const store = readStore();

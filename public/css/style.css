@@ -1892,17 +1892,44 @@ html.auth-loading #nav-login-btn,
 html.auth-loading .cta-explore-auth,
 html.auth-loading .select-plan-btn,
 html.auth-loading #active-plan-banner,
+html.auth-loading #pricing-auth-guidance,
 html.auth-loading #submit-btn,
 html.auth-loading #pay-now-btn,
-html.auth-loading #btn-submit-review {
-  visibility: hidden;
+html.auth-loading #btn-submit-review,
+html.auth-loading #auth-alert,
+html.auth-loading #hero-stat-homes,
+html.auth-loading #hero-stat-districts,
+html.auth-loading #hero-stat-reality,
+html.auth-loading #landing-cta-stats {
+  position: relative;
+  color: transparent !important;
+  pointer-events: none !important;
+  border-color: transparent !important;
+  box-shadow: none !important;
+  background: linear-gradient(90deg, rgba(212, 200, 182, 0.35) 25%, rgba(242, 235, 224, 0.7) 50%, rgba(212, 200, 182, 0.35) 75%) !important;
+  background-size: 200% 100% !important;
+  border-radius: 8px !important;
+}
+
+html.auth-loading #nav-login-btn *,
+html.auth-loading .cta-explore-auth *,
+html.auth-loading #pay-now-btn *,
+html.auth-loading #active-plan-banner *,
+html.auth-loading #pricing-auth-guidance * {
+  visibility: hidden !important;
+}
+
+#nav-login-btn {
+  min-width: 112px;
+  justify-content: center;
 }
 
 #hero-stat-homes,
 #hero-stat-districts,
 #hero-stat-reality {
   display: inline-block;
-  min-width: 2.8ch;
+  min-width: 3.4ch;
+  min-height: 1.2em;
   text-align: center;
 }
 

@@ -82,7 +82,7 @@ document.addEventListener('DOMContentLoaded', async () => {
     if (locPrecisionEl) {
       locPrecisionEl.textContent = ver.location_precision === 'exact'
         ? '📍 Exact location confirmed.'
-        : '📍 Approximate location — exact flat address and holding number are shared after an accepted visit or conversation.';
+        : '📍 Approximate location shown for sample listings. On real verified listings in production, exact flat address and holding number are shared only after an accepted visit or conversation.';
     }
 
     document.getElementById('detail-title').textContent = p.title || '';
@@ -134,7 +134,7 @@ document.addEventListener('DOMContentLoaded', async () => {
           callBtn.classList.add('btn-secondary');
           callBtn.style.pointerEvents = 'none';
           callBtn.textContent = `🔒 Masked (${p.landlord_phone_masked || 'hidden in demo'})`;
-          if (privacyNoteEl) privacyNoteEl.textContent = 'Phone numbers stay masked in isolated Demo accounts to protect privacy.';
+          if (privacyNoteEl) privacyNoteEl.textContent = 'Phone numbers stay masked in isolated Demo accounts. On real accounts in a production deployment, contact details unlock only after an accepted visit or conversation.';
         } else if (reason === 'login_required') {
           callBtn.href = '/login';
           callBtn.textContent = `🔒 Sign in to request contact (${p.landlord_phone_masked || 'hidden'})`;
@@ -190,7 +190,9 @@ document.addEventListener('DOMContentLoaded', async () => {
           if (p.exact_location_hidden === false) {
             mapNoteEl.textContent = `Exact location authorized. GPS: ${p.latitude}, ${p.longitude}`;
           } else {
-            mapNoteEl.textContent = 'Approximate neighborhood pin shown on map. Exact flat address and coordinates are revealed only after an accepted visit or conversation (masked in demo accounts).';
+            mapNoteEl.textContent = p.contact_access_reason === 'demo_masked'
+              ? 'Approximate neighborhood pin shown for this sample demo listing. In a production deployment with real verified accounts, exact address and coordinates unlock only after an accepted visit or conversation.'
+              : 'Approximate neighborhood pin shown on map. Exact flat address and coordinates are revealed only for real verified accounts after an accepted visit or conversation.';
           }
         }
         const fullMapBtn = document.getElementById('open-full-map-btn');

@@ -119,7 +119,8 @@ function isPromotionActive(property, nowMs = Date.now()) {
     if (!Number.isFinite(startMs)) return false;
     return startMs + 14 * 24 * 60 * 60 * 1000 > nowMs;
   }
-  return true;
+  // Legacy/manual rows missing both featured_until and promoted_at are treated as inactive
+  return false;
 }
 
 function countActiveListings(store, userId) {

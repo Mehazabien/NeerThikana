@@ -57,8 +57,9 @@ document.addEventListener('DOMContentLoaded', async () => {
     if (payNowBtn) {
       if (isDemo) {
         payNowBtn.disabled = true;
-        payNowBtn.textContent = 'Demo account — read only';
+        payNowBtn.textContent = 'Complete Demo Payment — Demo Read-Only';
         payNowBtn.style.opacity = '0.68';
+        payNowBtn.style.cursor = 'not-allowed';
       } else if (isTenant && selectedType === 'subscription') {
         payNowBtn.disabled = true;
         payNowBtn.textContent = 'Landlord account required for plans';
