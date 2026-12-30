@@ -61,6 +61,27 @@
   transform: translateY(-1px);
 }
 
+.map-cluster-pin {
+  width: 40px;
+  height: 40px;
+  border-radius: 999px;
+  background: var(--color-primary);
+  color: var(--color-bg);
+  border: 2.5px solid var(--color-surface);
+  box-shadow: 0 3px 12px rgba(18, 51, 50, 0.35);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-weight: 800;
+  font-size: 0.88rem;
+  cursor: pointer;
+}
+
+.map-cluster-pin:hover {
+  background: var(--color-accent);
+  transform: scale(1.08);
+}
+
 .map-prop-thumb {
   width: 105px;
   height: 92px;

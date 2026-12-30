@@ -7,13 +7,14 @@
  */
 const express = require('express');
 const router = express.Router();
-const { requireAuth } = require('../middleware/auth');
+const { requireAuth, rejectDemoWrite } = require('../middleware/auth');
 const { readStore, writeStore, handleWriteError, getCollection } = require('../utils/store');
 const { sanitizeString, isValidEnum, sameUserId, createRateLimiter } = require('../utils/security');
 const {
   PLANS,
   getPlanByIdOrName,
   computeValidUntil,
+  isPlanExpired,
   getUserPlan,
   countActiveListings,
   countDmpFormsThisMonth
@@ -66,17 +67,21 @@ router.get('/current', requireAuth, (req, res) => {
     const isAdmin = req.user.role === 'admin' && !req.user.is_demo;
     const user = (isAdmin || req.user.is_demo) ? null : users.find(u => sameUserId(u.id, req.user.id));
 
-    const planDetail = getPlanByIdOrName(user ? user.subscription_plan : (req.user.subscription_plan || 'free'));
-    const validUntil = user && user.plan_valid_until
+    const expired = user ? isPlanExpired(user) : false;
+    const effectivePlan = getUserPlan(store, req.user);
+    const previousPlan = (expired && user) ? getPlanByIdOrName(user.subscription_plan).name : null;
+    const validUntil = (!expired && user && user.plan_valid_until)
       ? user.plan_valid_until
-      : computeValidUntil(planDetail, user && user.plan_updated_at ? new Date(user.plan_updated_at) : new Date());
+      : computeValidUntil(effectivePlan, user && user.plan_updated_at ? new Date(user.plan_updated_at) : new Date());
 
     res.json({
       success: true,
       data: {
         user_id: req.user.id,
-        plan: planDetail,
-        status: req.user.is_demo ? 'demo_readonly' : 'active',
+        plan: effectivePlan,
+        status: req.user.is_demo ? 'demo_readonly' : (expired ? 'expired_reverted' : 'active'),
+        expired,
+        previous_plan: previousPlan,
         valid_until: validUntil
       }
     });
@@ -87,14 +92,11 @@ router.get('/current', requireAuth, (req, res) => {
 
 // POST /api/subscriptions/select - Update authenticated landlord's own plan
 // Paid plans REQUIRE a completed matching demo payment record!
-router.post('/select', requireAuth, writeLimiter, (req, res) => {
+router.post('/select', requireAuth, rejectDemoWrite, writeLimiter, (req, res) => {
   try {
     const isAdmin = req.user.role === 'admin' && !req.user.is_demo;
     if (isAdmin) {
       return res.status(400).json({ success: false, message: 'Admin accounts do not use landlord subscriptions.' });
-    }
-    if (req.user.is_demo) {
-      return res.status(403).json({ success: false, message: 'Isolated demo accounts cannot modify persisted subscriptions.' });
     }
     if (req.user.role !== 'landlord') {
       return res.status(403).json({ success: false, message: 'Only landlord accounts can manage landlord subscription plans.' });
@@ -115,24 +117,27 @@ router.post('/select', requireAuth, writeLimiter, (req, res) => {
       return res.status(404).json({ success: false, message: 'Account not found.' });
     }
 
-    // Paid plans cannot be self-granted without a completed matching checkout record
+    const now = new Date();
+    // Paid plans require a NEW, unconsumed completed matching checkout record (no old-payment reuse!)
     if (selectedPlan.price_monthly > 0) {
-      const hasPaidCheckout = payments.some(p =>
+      const unusedPayment = payments.find(p =>
         sameUserId(p.user_id, req.user.id) &&
         p.status === 'completed' &&
+        !p.consumed_at &&
         p.plan_id === selectedPlan.id &&
         Number(p.amount) === Number(selectedPlan.price_monthly)
       );
-      if (!hasPaidCheckout) {
+      if (!unusedPayment) {
         return res.status(402).json({
           success: false,
           code: 'PAYMENT_REQUIRED',
-          message: `Please complete checkout for ${selectedPlan.name} (${selectedPlan.price_bdt}/month) before activating it.`
+          message: `Please complete a new checkout for ${selectedPlan.name} (${selectedPlan.price_bdt}/month) before activating or renewing it.`
         });
       }
+      unusedPayment.consumed_at = now.toISOString();
+      unusedPayment.consumed_for_plan = selectedPlan.id;
     }
 
-    const now = new Date();
     const validUntil = computeValidUntil(selectedPlan, now);
     user.subscription_plan = selectedPlan.name;
     user.plan_updated_at = now.toISOString();

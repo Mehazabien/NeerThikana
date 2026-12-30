@@ -190,33 +190,69 @@ async function run() {
       assert.strictEqual(badFloor.status, 400);
     });
 
+    // Seed temporary non-demo test landlord & tenant for write/validation tests (restored in finally)
+    const { signSessionToken, SESSION_COOKIE_NAME } = require('./utils/security');
+    const seedStore = JSON.parse(originalStore);
+    const qaLandlord = { id: 9801, full_name: 'QA Real Landlord', phone: '01788001122', email: 'qa.l@neerthikana.test', role: 'landlord', subscription_plan: 'Free Starter', is_demo: false };
+    const qaTenant = { id: 9802, full_name: 'QA Real Tenant', phone: '01788003344', email: 'qa.t@neerthikana.test', role: 'tenant', subscription_plan: 'Free Starter', is_demo: false };
+    seedStore.users.push(qaLandlord, qaTenant);
+    fs.writeFileSync(storePath, JSON.stringify(seedStore, null, 2));
+
+    const realLandlordJar = makeJar();
+    const realTenantJar = makeJar();
+    realLandlordJar.update([`${SESSION_COOKIE_NAME}=${signSessionToken({ sub: 9801, role: 'landlord', is_demo: false })}`, 'nt_csrf=qa-real-l-csrf']);
+    realTenantJar.update([`${SESSION_COOKIE_NAME}=${signSessionToken({ sub: 9802, role: 'tenant', is_demo: false })}`, 'nt_csrf=qa-real-t-csrf']);
+
+    await test('Demo read-only enforcement: ALL Demo Tenant/Landlord writes return 403 DEMO_READ_ONLY', async () => {
+      const checks = [
+        ['POST', '/api/appointments', demoTenantJar, { property_id: 1, preferred_date: '2027-02-01', time_slot: 'morning', tenant_phone: '01700000000' }],
+        ['POST', '/api/dmp/submit', demoTenantJar, { tenant_name: 'Demo', nid_number: '1000000000', phone: '01700000000', marital_status: 'Single', religion: 'Others' }],
+        ['POST', '/api/messages/send', demoTenantJar, { property_id: 1, message_text: 'Hi' }],
+        ['POST', '/api/reviews', demoTenantJar, { property_id: 1, rating: 4, review_text: 'Blocked demo review' }],
+        ['POST', '/api/payments/checkout', demoLandlordJar, { package_name: 'Pro Landlord Monthly Subscription', payment_method: 'bkash' }],
+        ['POST', '/api/subscriptions/select', demoLandlordJar, { plan_id: 'pro' }],
+        ['POST', '/api/landlord/properties', demoLandlordJar, { title: 'Blocked', district: 'Dhaka', thana: 'Mirpur', area_address: 'R1', base_rent: 12000 }],
+        ['POST', '/api/leases', demoLandlordJar, { property_id: 1, tenant_name: 'Blocked', monthly_rent: 12000, start_date: '2027-01-01', end_date: '2027-12-31' }]
+      ];
+      for (const [m, p, jar, body] of checks) {
+        const res = await req(port, m, p, { jar, body });
+        assert.strictEqual(res.status, 403, `${m} ${p} should return 403, got ${res.status}`);
+        assert.strictEqual(res.json.code, 'DEMO_READ_ONLY', `${m} ${p} missing DEMO_READ_ONLY code`);
+      }
+    });
+
+    await test('Public /api/reviews/recent requires authentication (401 anon, 200 signed-in)', async () => {
+      assert.strictEqual((await req(port, 'GET', '/api/reviews/recent')).status, 401);
+      const ok = await req(port, 'GET', '/api/reviews/recent', { jar: demoTenantJar });
+      assert.strictEqual(ok.status, 200);
+      assert.ok(Array.isArray(ok.json.data));
+    });
+
     await test('Validation: DMP enforces NID/phone/explicit enums, rejects arbitrary landlord access grant', async () => {
       const bad = await req(port, 'POST', '/api/dmp/submit', {
-        jar: demoTenantJar,
+        jar: realTenantJar,
         body: { tenant_name: 'Test', nid_number: '123', phone: '01700000000', marital_status: 'Single', religion: 'Others' }
       });
       assert.strictEqual(bad.status, 400);
 
       const noMarital = await req(port, 'POST', '/api/dmp/submit', {
-        jar: demoTenantJar,
+        jar: realTenantJar,
         body: { tenant_name: 'Test', nid_number: '1000000000', phone: '01700000000' }
       });
       assert.strictEqual(noMarital.status, 400);
 
       const ok = await req(port, 'POST', '/api/dmp/submit', {
-        jar: demoTenantJar,
-        body: { tenant_name: 'Demo', nid_number: '1000000000', phone: '01700000000', marital_status: 'Single', religion: 'Others', landlord_id: 1 }
+        jar: realTenantJar,
+        body: { tenant_name: 'Real Tenant', nid_number: '1000000000', phone: '01788003344', marital_status: 'Single', religion: 'Others', landlord_id: 1 }
       });
       assert.strictEqual(ok.status, 201);
-      // Landlord 1 must NOT gain access from client-supplied landlord_id without lease/conv/visit
       const stored = JSON.parse(fs.readFileSync(storePath, 'utf8'));
       const saved = stored.dmp_forms.find(f => f.id === ok.json.data.id);
       assert.strictEqual(saved.landlord_id, null);
 
-      // Plan limit: Free Starter allows 1 DMP form/month -> 2nd submission must fail with 403 PLAN_LIMIT_REACHED
       const second = await req(port, 'POST', '/api/dmp/submit', {
-        jar: demoTenantJar,
-        body: { tenant_name: 'Demo 2', nid_number: '1000000000', phone: '01700000000', marital_status: 'Single', religion: 'Others' }
+        jar: realTenantJar,
+        body: { tenant_name: 'Real Tenant 2', nid_number: '1000000000', phone: '01788003344', marital_status: 'Single', religion: 'Others' }
       });
       assert.strictEqual(second.status, 403);
       assert.strictEqual(second.json.code, 'PLAN_LIMIT_REACHED');
@@ -230,63 +266,129 @@ async function run() {
       assert.strictEqual(badLease.status, 400);
 
       const pastAppt = await req(port, 'POST', '/api/appointments', {
-        jar: demoTenantJar,
+        jar: realTenantJar,
         body: { property_id: 1, preferred_date: '2020-01-01', time_slot: 'morning' }
       });
       assert.strictEqual(pastAppt.status, 400);
     });
 
-    await test('Reviews: display name comes from session, duplicate blocked (409), self-review blocked', async () => {
+    await test('Reviews: display name comes from session, duplicate blocked (409), delete works', async () => {
       const r1 = await req(port, 'POST', '/api/reviews', {
-        jar: demoTenantJar,
-        body: { property_id: 1, user_name: 'Impersonated Admin', rating: 4, review_text: 'First demo review.' }
+        jar: realTenantJar,
+        body: { property_id: 1, user_name: 'Impersonated Admin', rating: 4, review_text: 'First real review.' }
       });
       assert.strictEqual(r1.status, 201);
-      assert.strictEqual(r1.json.data.user_name, 'Demo Tenant (Isolated)');
-      assert.strictEqual(r1.json.data.is_sample, true);
+      assert.strictEqual(r1.json.data.user_name, 'QA Real Tenant');
+      assert.strictEqual(r1.json.data.is_sample, false);
       assert.strictEqual(r1.json.data.verified_tenant, false);
 
       const dup = await req(port, 'POST', '/api/reviews', {
-        jar: demoTenantJar,
+        jar: realTenantJar,
         body: { property_id: 1, rating: 5, review_text: 'Duplicate review.' }
       });
       assert.strictEqual(dup.status, 409);
 
-      const del = await req(port, 'DELETE', `/api/reviews/${r1.json.data.id}`, { jar: demoTenantJar });
+      const del = await req(port, 'DELETE', `/api/reviews/${r1.json.data.id}`, { jar: realTenantJar });
       assert.strictEqual(del.status, 200);
     });
 
     await test('Pricing plan limits enforced server-side (Free Starter max 2 active listings)', async () => {
       const p1 = await req(port, 'POST', '/api/landlord/properties', {
-        jar: demoLandlordJar,
-        body: { title: 'Demo Listing 1', district: 'Dhaka', thana: 'Mirpur', area_address: 'Road 1', base_rent: 12000 }
+        jar: realLandlordJar,
+        body: { title: 'Listing 1', district: 'Dhaka', thana: 'Mirpur', area_address: 'Road 1', base_rent: 12000 }
       });
       assert.strictEqual(p1.status, 201);
       const p2 = await req(port, 'POST', '/api/landlord/properties', {
-        jar: demoLandlordJar,
-        body: { title: 'Demo Listing 2', district: 'Dhaka', thana: 'Mirpur', area_address: 'Road 2', base_rent: 14000 }
+        jar: realLandlordJar,
+        body: { title: 'Listing 2', district: 'Dhaka', thana: 'Mirpur', area_address: 'Road 2', base_rent: 14000 }
       });
       assert.strictEqual(p2.status, 201);
       const p3 = await req(port, 'POST', '/api/landlord/properties', {
-        jar: demoLandlordJar,
-        body: { title: 'Demo Listing 3', district: 'Dhaka', thana: 'Mirpur', area_address: 'Road 3', base_rent: 16000 }
+        jar: realLandlordJar,
+        body: { title: 'Listing 3', district: 'Dhaka', thana: 'Mirpur', area_address: 'Road 3', base_rent: 16000 }
       });
       assert.strictEqual(p3.status, 403);
       assert.strictEqual(p3.json.code, 'PLAN_LIMIT_REACHED');
     });
 
-    await test('Checkout HTML has no prefilled PINs/phones and pricing cancel fix is in place', async () => {
+    await test('Subscription expiry reverts to Free Starter & blocks old payment reuse', async () => {
+      // Pay for Pro Landlord
+      const pay1 = await req(port, 'POST', '/api/payments/checkout', {
+        jar: realLandlordJar,
+        body: { package_name: 'Pro Landlord Monthly Subscription', payment_method: 'bkash', account_number: 'demo1' }
+      });
+      assert.strictEqual(pay1.status, 200);
+
+      // Force expiry in store
+      const st = JSON.parse(fs.readFileSync(storePath, 'utf8'));
+      const u = st.users.find(x => x.id === 9801);
+      u.plan_valid_until = '2020-01-01T00:00:00.000Z';
+      fs.writeFileSync(storePath, JSON.stringify(st, null, 2));
+
+      const curExpired = await req(port, 'GET', '/api/subscriptions/current', { jar: realLandlordJar });
+      assert.strictEqual(curExpired.json.data.plan.id, 'free');
+      assert.strictEqual(curExpired.json.data.expired, true);
+      assert.strictEqual(curExpired.json.data.previous_plan, 'Pro Landlord');
+
+      // Re-selecting Pro using the old consumed payment must fail with 402
+      const reuse = await req(port, 'POST', '/api/subscriptions/select', {
+        jar: realLandlordJar,
+        body: { plan_id: 'pro' }
+      });
+      assert.strictEqual(reuse.status, 402);
+
+      // Fresh renewal checkout activates Pro again with future validity
+      const renew = await req(port, 'POST', '/api/payments/checkout', {
+        jar: realLandlordJar,
+        body: { package_name: 'Pro Landlord Monthly Subscription', payment_method: 'nagad', account_number: 'demo2' }
+      });
+      assert.strictEqual(renew.status, 200);
+      const curRenewed = await req(port, 'GET', '/api/subscriptions/current', { jar: realLandlordJar });
+      assert.strictEqual(curRenewed.json.data.plan.id, 'pro');
+      assert.strictEqual(curRenewed.json.data.expired, false);
+    });
+
+    await test('Promotion expiry: expired Featured Search Placement stops boosting search results', async () => {
+      const inv = await req(port, 'GET', '/api/landlord/inventory', { jar: realLandlordJar });
+      const propId = inv.json.data[0].id;
+      const promo = await req(port, 'POST', '/api/payments/checkout', {
+        jar: realLandlordJar,
+        body: { package_name: 'Featured Search Placement (30 Days)', property_id: propId, payment_method: 'bkash' }
+      });
+      assert.strictEqual(promo.status, 200);
+
+      const liveList = await req(port, 'GET', '/api/properties', { jar: realTenantJar });
+      assert.strictEqual(Number(liveList.json.data[0].id), Number(propId));
+      assert.strictEqual(liveList.json.data[0].is_featured, 1);
+
+      // Expire the promotion
+      const st = JSON.parse(fs.readFileSync(storePath, 'utf8'));
+      const prop = st.properties.find(p => Number(p.id) === Number(propId));
+      prop.featured_until = '2020-01-01T00:00:00.000Z';
+      fs.writeFileSync(storePath, JSON.stringify(st, null, 2));
+
+      const afterDetail = await req(port, 'GET', `/api/properties/${propId}`, { jar: realTenantJar });
+      assert.strictEqual(afterDetail.json.data.is_featured, 0);
+    });
+
+    await test('Package lockfile matches package.json (no multer) & Checkout/Pricing wording consistent', async () => {
+      const pkg = fs.readFileSync(path.join(__dirname, 'package.json'), 'utf8');
+      const lock = fs.readFileSync(path.join(__dirname, 'package-lock.json'), 'utf8');
+      assert.ok(!pkg.includes('"multer"') && !lock.includes('"multer"'));
+
       const checkout = fs.readFileSync(path.join(__dirname, 'public', 'checkout.html'), 'utf8');
       assert.ok(!checkout.includes('value="12345"') && !checkout.includes('value="1234"'));
       assert.ok(!checkout.includes('value="01711223344"'));
       assert.ok(checkout.includes('Enterprise Builder Monthly Subscription'));
+      assert.ok(checkout.includes('Featured Search Placement (30 Days)'));
+      assert.ok(!checkout.includes('Homepage Banner Placement'));
 
       const pricingJs = fs.readFileSync(path.join(__dirname, 'public', 'js', 'pricing.js'), 'utf8');
-      assert.ok(pricingJs.includes('if (!proceedCheckout) {\n          return;\n        }') || pricingJs.includes('if (!proceedCheckout)'));
+      assert.ok(pricingJs.includes('if (!proceedCheckout)'));
       assert.ok(pricingJs.includes('Demo account — read only'));
     });
 
-    console.log(`\nSummary: ${passed}/11 committed QA tests passed.`);
+    console.log(`\nSummary: ${passed}/15 committed QA tests passed.`);
   } finally {
     server.close();
     fs.writeFileSync(storePath, originalStore, 'utf8');

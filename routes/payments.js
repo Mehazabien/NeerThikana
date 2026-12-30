@@ -9,7 +9,7 @@
 const express = require('express');
 const crypto = require('crypto');
 const router = express.Router();
-const { requireAuth } = require('../middleware/auth');
+const { requireAuth, rejectDemoWrite } = require('../middleware/auth');
 const { readStore, writeStore, handleWriteError, getCollection, nextId } = require('../utils/store');
 const {
   parsePositiveInt,
@@ -51,15 +51,8 @@ router.get('/packages', (req, res) => {
 });
 
 // POST /api/payments/checkout - Process simulated demo payment
-router.post('/checkout', writeLimiter, (req, res) => {
+router.post('/checkout', rejectDemoWrite, writeLimiter, (req, res) => {
   try {
-    if (req.user.is_demo) {
-      return res.status(403).json({
-        success: false,
-        message: 'Isolated demo accounts are read-only and cannot complete persisted checkouts.'
-      });
-    }
-
     const method = sanitizeString(req.body.payment_method, 20).toLowerCase() || 'bkash';
     if (!isValidEnum(method, ALLOWED_METHODS)) {
       return res.status(400).json({ success: false, message: 'Invalid payment method.' });
@@ -96,8 +89,11 @@ router.post('/checkout', writeLimiter, (req, res) => {
       if (!admin && !sameUserId(prop.landlord_id, req.user.id)) {
         return res.status(403).json({ success: false, message: 'Forbidden: you can only promote properties you own.' });
       }
+      const promotedAt = new Date();
+      const featuredUntil = new Date(promotedAt.getTime() + pkg.duration_days * 24 * 60 * 60 * 1000);
       prop.is_featured = 1;
-      prop.promoted_at = new Date().toISOString();
+      prop.promoted_at = promotedAt.toISOString();
+      prop.featured_until = featuredUntil.toISOString();
     } else if (pkg.type === 'subscription') {
       if (admin) {
         return res.status(400).json({ success: false, message: 'Admin accounts do not use landlord subscriptions.' });
@@ -141,6 +137,9 @@ router.post('/checkout', writeLimiter, (req, res) => {
         user.subscription_plan = planObj.name;
         user.plan_updated_at = now.toISOString();
         user.plan_valid_until = computeValidUntil(planObj, now);
+        // Mark payment immediately consumed so it cannot be reused after downgrade/expiry
+        paymentRecord.consumed_at = now.toISOString();
+        paymentRecord.consumed_for_plan = planObj.id;
         updatedPlan = { id: planObj.id, name: planObj.name, valid_until: user.plan_valid_until };
       }
     }

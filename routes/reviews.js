@@ -7,7 +7,7 @@
  */
 const express = require('express');
 const router = express.Router();
-const { requireAuth } = require('../middleware/auth');
+const { requireAuth, rejectDemoWrite } = require('../middleware/auth');
 const { readStore, writeStore, handleWriteError, getCollection, nextId } = require('../utils/store');
 const {
   parsePositiveInt,
@@ -133,7 +133,7 @@ router.get('/property/:id', (req, res) => {
 });
 
 // POST /api/reviews
-router.post('/', requireAuth, writeLimiter, (req, res) => {
+router.post('/', requireAuth, rejectDemoWrite, writeLimiter, (req, res) => {
   try {
     const propId = parsePositiveInt(req.body.property_id);
     const reviewText = sanitizeString(req.body.review_text, 1500);
@@ -198,7 +198,7 @@ router.post('/', requireAuth, writeLimiter, (req, res) => {
 });
 
 // PUT /api/reviews/:id - Author can edit their own review
-router.put('/:id', requireAuth, writeLimiter, (req, res) => {
+router.put('/:id', requireAuth, rejectDemoWrite, writeLimiter, (req, res) => {
   try {
     const id = parsePositiveInt(req.params.id);
     if (!id) return res.status(400).json({ success: false, message: 'Invalid review ID.' });
@@ -238,7 +238,7 @@ router.put('/:id', requireAuth, writeLimiter, (req, res) => {
 });
 
 // DELETE /api/reviews/:id
-router.delete('/:id', requireAuth, (req, res) => {
+router.delete('/:id', requireAuth, rejectDemoWrite, (req, res) => {
   try {
     const id = parsePositiveInt(req.params.id);
     if (!id) return res.status(400).json({ success: false, message: 'Invalid review ID.' });
@@ -258,8 +258,8 @@ router.delete('/:id', requireAuth, (req, res) => {
   }
 });
 
-// GET /api/reviews/recent
-router.get('/recent', (req, res) => {
+// GET /api/reviews/recent - Login-gated to match catalogue privacy
+router.get('/recent', requireAuth, (req, res) => {
   try {
     const store = readStore();
     const reviews = getCollection(store, 'reviews').slice(0, 10).map(whitelistReview);

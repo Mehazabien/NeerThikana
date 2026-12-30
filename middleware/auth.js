@@ -306,6 +306,17 @@ function requireAdminPage(req, res, next) {
   return next();
 }
 
+function rejectDemoWrite(req, res, next) {
+  if (req.user && req.user.is_demo) {
+    return res.status(403).json({
+      success: false,
+      code: 'DEMO_READ_ONLY',
+      message: 'Isolated demo accounts are read-only. This action is disabled in demo mode.'
+    });
+  }
+  return next();
+}
+
 module.exports = {
   DEMO_TENANT_ID,
   DEMO_LANDLORD_ID,
@@ -318,6 +329,7 @@ module.exports = {
   requireAuth,
   requireRole,
   requireAdmin,
+  rejectDemoWrite,
   requireAuthPage,
   requireRolePage,
   requireAdminPage

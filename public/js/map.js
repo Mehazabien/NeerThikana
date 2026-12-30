@@ -6,6 +6,7 @@ document.addEventListener('DOMContentLoaded', async () => {
   const safeUrl = (u) => window.NeerSafe.safeUrl(u);
 
   let allProperties = [];
+  let filteredProperties = [];
   let mapMarkers = [];
   let currentMap = null;
 
@@ -65,6 +66,9 @@ document.addEventListener('DOMContentLoaded', async () => {
       maxZoom: 19,
       attribution: '&copy; OpenStreetMap contributors | NeerThikana'
     }).addTo(currentMap);
+    currentMap.on('zoomend', () => {
+      if (filteredProperties.length > 0) drawMapPins(filteredProperties);
+    });
   }
 
   async function loadData() {
@@ -92,6 +96,99 @@ document.addEventListener('DOMContentLoaded', async () => {
     }
   }
 
+  function drawMapPins(filtered) {
+    mapMarkers.forEach(m => currentMap.removeLayer(m));
+    mapMarkers = [];
+
+    const zoom = currentMap.getZoom();
+    const shouldCluster = zoom < 11 && filtered.length > 12;
+
+    if (shouldCluster) {
+      // Zero-dependency zoom-aware grid clustering (works under strict CSP)
+      const cellSize = zoom <= 7 ? 0.8 : (zoom <= 8 ? 0.45 : (zoom <= 9 ? 0.25 : 0.12));
+      const cells = new Map();
+      filtered.forEach(p => {
+        if (!p.latitude || !p.longitude) return;
+        const lat = Number(p.latitude);
+        const lng = Number(p.longitude);
+        const key = `${Math.floor(lat / cellSize)}:${Math.floor(lng / cellSize)}`;
+        if (!cells.has(key)) cells.set(key, []);
+        cells.get(key).push(p);
+      });
+
+      cells.forEach(group => {
+        if (group.length === 1) {
+          addSingleMarker(group[0], 0);
+          return;
+        }
+        const avgLat = group.reduce((s, p) => s + Number(p.latitude), 0) / group.length;
+        const avgLng = group.reduce((s, p) => s + Number(p.longitude), 0) / group.length;
+        const clusterIcon = L.divIcon({
+          className: 'custom-cluster-container',
+          html: `<div class="map-cluster-pin" title="${group.length} sample homes (click to zoom)">${group.length}</div>`,
+          iconSize: [40, 40],
+          iconAnchor: [20, 20]
+        });
+        const cm = L.marker([avgLat, avgLng], { icon: clusterIcon }).addTo(currentMap);
+        cm.on('click', () => currentMap.flyTo([avgLat, avgLng], Math.min(13, zoom + 2), { duration: 0.6 }));
+        mapMarkers.push(cm);
+      });
+      return;
+    }
+
+    // Individual pins with deterministic visual jitter for shared rounded approximate coords
+    const coordCount = new Map();
+    filtered.forEach(p => {
+      if (!p.latitude || !p.longitude) return;
+      const baseKey = `${Number(p.latitude).toFixed(2)},${Number(p.longitude).toFixed(2)}`;
+      const idx = coordCount.get(baseKey) || 0;
+      coordCount.set(baseKey, idx + 1);
+      addSingleMarker(p, idx);
+    });
+  }
+
+  function addSingleMarker(p, idx) {
+    const angle = idx * 1.1;
+    const radius = idx === 0 ? 0 : Math.min(0.012, 0.003 * Math.ceil(idx / 6));
+    const drawLat = Number(p.latitude) + Math.sin(angle) * radius;
+    const drawLng = Number(p.longitude) + Math.cos(angle) * radius;
+
+    const pinIcon = L.divIcon({
+      className: 'custom-pin-container',
+      html: `<div class="custom-pin">🏠 ${esc(formatBDT(p.total_monthly_cost))}</div>`,
+      iconSize: [85, 30],
+      iconAnchor: [42, 15],
+      popupAnchor: [0, -15]
+    });
+
+    const marker = L.marker([drawLat, drawLng], { icon: pinIcon }).addTo(currentMap);
+
+    const popupEl = document.createElement('div');
+    popupEl.innerHTML = `
+      <img src="${esc(safeUrl(p.cover_image))}" alt="${esc(p.title)}" class="popup-img" data-fallback="${esc(window.NeerSafe.DEFAULT_PROP_IMG)}" />
+      <div class="popup-body">
+        <div style="margin-bottom:6px;">${renderRealityBadge(p.reality_score, p.review_count)}</div>
+        <h3 class="popup-title">${esc(p.title)}</h3>
+        <div class="popup-loc">📍 ${esc(p.thana)}, ${esc(p.district)} · Approximate location • ${esc(p.bedrooms)} Beds</div>
+        <div class="popup-cost-box">
+          <div>
+            <div class="popup-cost-label">Total Monthly Cost</div>
+            <div class="popup-cost-val">${esc(formatBDT(p.total_monthly_cost))}<span style="font-family:var(--font-family);font-size:0.75rem;font-weight:normal;color:var(--color-text-muted);">/mo</span></div>
+          </div>
+          <div style="font-size:0.74rem; color:var(--color-success); font-weight:700;">Rent + Utilities</div>
+        </div>
+        <div class="popup-actions">
+          <a href="/property?id=${encodeURIComponent(p.id)}" class="btn btn-primary btn-sm" style="text-align:center;">View Home Details ➜</a>
+        </div>
+      </div>
+    `;
+    window.NeerSafe.bindImageFallbacks(popupEl);
+
+    marker.bindPopup(popupEl);
+    marker.propertyId = Number(p.id);
+    mapMarkers.push(marker);
+  }
+
   function renderMapAndListings() {
     const selectedDist = districtSelect.value;
     const selectedCat = categorySelect.value;
@@ -109,64 +206,20 @@ document.addEventListener('DOMContentLoaded', async () => {
       return true;
     });
 
+    filteredProperties = filtered;
     counterEl.textContent = `${filtered.length} ${filtered.length === 1 ? 'Home' : 'Homes'} Found`;
-
-    mapMarkers.forEach(m => currentMap.removeLayer(m));
-    mapMarkers = [];
     listingsContainer.textContent = '';
 
     if (filtered.length === 0) {
+      mapMarkers.forEach(m => currentMap.removeLayer(m));
+      mapMarkers = [];
       listingsContainer.innerHTML = '<div style="padding: 40px 20px; text-align: center; color: var(--color-text-muted);"><div style="font-size: 2rem; margin-bottom: 8px;">🔍</div><p style="font-weight: 700; color: var(--color-text-main);">No homes match these filters</p><p style="font-size: 0.85rem;">Try choosing All Bangladesh or widening your budget.</p></div>';
       return;
     }
 
-    // Deterministic small visual jitter for pins sharing rounded approximate coords
-    const coordCount = new Map();
+    drawMapPins(filtered);
+
     filtered.forEach(p => {
-      if (!p.latitude || !p.longitude) return;
-      const baseKey = `${Number(p.latitude).toFixed(2)},${Number(p.longitude).toFixed(2)}`;
-      const idx = coordCount.get(baseKey) || 0;
-      coordCount.set(baseKey, idx + 1);
-      const angle = idx * 1.1;
-      const radius = idx === 0 ? 0 : Math.min(0.012, 0.003 * Math.ceil(idx / 6));
-      const drawLat = Number(p.latitude) + Math.sin(angle) * radius;
-      const drawLng = Number(p.longitude) + Math.cos(angle) * radius;
-
-      const pinIcon = L.divIcon({
-        className: 'custom-pin-container',
-        html: `<div class="custom-pin">🏠 ${esc(formatBDT(p.total_monthly_cost))}</div>`,
-        iconSize: [85, 30],
-        iconAnchor: [42, 15],
-        popupAnchor: [0, -15]
-      });
-
-      const marker = L.marker([drawLat, drawLng], { icon: pinIcon }).addTo(currentMap);
-
-      const popupEl = document.createElement('div');
-      popupEl.innerHTML = `
-        <img src="${esc(safeUrl(p.cover_image))}" alt="${esc(p.title)}" class="popup-img" data-fallback="${esc(window.NeerSafe.DEFAULT_PROP_IMG)}" />
-        <div class="popup-body">
-          <div style="margin-bottom:6px;">${renderRealityBadge(p.reality_score, p.review_count)}</div>
-          <h3 class="popup-title">${esc(p.title)}</h3>
-          <div class="popup-loc">📍 ${esc(p.thana)}, ${esc(p.district)} · Approximate location • ${esc(p.bedrooms)} Beds</div>
-          <div class="popup-cost-box">
-            <div>
-              <div class="popup-cost-label">Total Monthly Cost</div>
-              <div class="popup-cost-val">${esc(formatBDT(p.total_monthly_cost))}<span style="font-family:var(--font-family);font-size:0.75rem;font-weight:normal;color:var(--color-text-muted);">/mo</span></div>
-            </div>
-            <div style="font-size:0.74rem; color:var(--color-success); font-weight:700;">Rent + Utilities</div>
-          </div>
-          <div class="popup-actions">
-            <a href="/property?id=${encodeURIComponent(p.id)}" class="btn btn-primary btn-sm" style="text-align:center;">View Home Details ➜</a>
-          </div>
-        </div>
-      `;
-      window.NeerSafe.bindImageFallbacks(popupEl);
-
-      marker.bindPopup(popupEl);
-      marker.propertyId = Number(p.id);
-      mapMarkers.push(marker);
-
       const card = document.createElement('div');
       card.className = 'map-property-card';
       card.setAttribute('data-id', String(p.id));
@@ -199,19 +252,20 @@ document.addEventListener('DOMContentLoaded', async () => {
   }
 
   function focusPropertyOnMap(propId) {
-    const marker = mapMarkers.find(m => m.propertyId === propId);
     const prop = allProperties.find(p => Number(p.id) === propId);
-    if (marker && prop && prop.latitude && prop.longitude) {
-      currentMap.flyTo([Number(prop.latitude), Number(prop.longitude)], 15, { duration: 1 });
-      setTimeout(() => marker.openPopup(), 800);
-      document.querySelectorAll('.map-property-card').forEach(c => {
-        c.classList.remove('active');
-        if (parseInt(c.getAttribute('data-id'), 10) === propId) {
-          c.classList.add('active');
-          c.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
-        }
-      });
-    }
+    if (!prop || !prop.latitude || !prop.longitude) return;
+    currentMap.flyTo([Number(prop.latitude), Number(prop.longitude)], 15, { duration: 0.8 });
+    setTimeout(() => {
+      const marker = mapMarkers.find(m => m.propertyId === propId);
+      if (marker) marker.openPopup();
+    }, 950);
+    document.querySelectorAll('.map-property-card').forEach(c => {
+      c.classList.remove('active');
+      if (parseInt(c.getAttribute('data-id'), 10) === propId) {
+        c.classList.add('active');
+        c.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+      }
+    });
   }
 
   if (districtSelect) districtSelect.addEventListener('change', renderMapAndListings);

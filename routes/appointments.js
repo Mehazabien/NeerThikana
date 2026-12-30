@@ -5,7 +5,7 @@
  */
 const express = require('express');
 const router = express.Router();
-const { requireAuth } = require('../middleware/auth');
+const { requireAuth, rejectDemoWrite } = require('../middleware/auth');
 const { readStore, writeStore, handleWriteError, getCollection, nextId } = require('../utils/store');
 const {
   parsePositiveInt,
@@ -99,7 +99,7 @@ router.get('/', (req, res) => {
 });
 
 // POST /api/appointments
-router.post('/', writeLimiter, (req, res) => {
+router.post('/', rejectDemoWrite, writeLimiter, (req, res) => {
   try {
     if (isAdminUser(req.user)) {
       return res.status(403).json({ success: false, message: 'Admin accounts cannot book tenant visits.' });
@@ -183,7 +183,7 @@ router.post('/', writeLimiter, (req, res) => {
 });
 
 // PATCH /api/appointments/:id/status
-router.patch('/:id/status', writeLimiter, (req, res) => {
+router.patch('/:id/status', rejectDemoWrite, writeLimiter, (req, res) => {
   try {
     const id = parsePositiveInt(req.params.id);
     const status = sanitizeString(req.body.status, 20).toLowerCase();

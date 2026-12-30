@@ -8,7 +8,7 @@
 const express = require('express');
 const router = express.Router();
 const db = require('../config/db');
-const { requireRole } = require('../middleware/auth');
+const { requireRole, rejectDemoWrite } = require('../middleware/auth');
 const { readStore, handleWriteError, getCollection } = require('../utils/store');
 const {
   sanitizeString,
@@ -98,7 +98,7 @@ router.get('/inventory', async (req, res) => {
 });
 
 // POST /api/landlord/properties
-router.post('/properties', writeLimiter, async (req, res) => {
+router.post('/properties', rejectDemoWrite, writeLimiter, async (req, res) => {
   try {
     const isAdmin = req.user.role === 'admin' && !req.user.is_demo;
     const store = readStore();
@@ -257,7 +257,7 @@ router.post('/properties', writeLimiter, async (req, res) => {
 });
 
 // PATCH /api/landlord/properties/:id/status
-router.patch('/properties/:id/status', writeLimiter, async (req, res) => {
+router.patch('/properties/:id/status', rejectDemoWrite, writeLimiter, async (req, res) => {
   try {
     const propId = parsePositiveInt(req.params.id);
     if (!propId) {
@@ -293,7 +293,7 @@ router.patch('/properties/:id/status', writeLimiter, async (req, res) => {
 });
 
 // DELETE /api/landlord/properties/:id
-router.delete('/properties/:id', writeLimiter, async (req, res) => {
+router.delete('/properties/:id', rejectDemoWrite, writeLimiter, async (req, res) => {
   try {
     const propId = parsePositiveInt(req.params.id);
     if (!propId) {

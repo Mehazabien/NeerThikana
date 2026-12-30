@@ -5,7 +5,7 @@
  */
 const express = require('express');
 const router = express.Router();
-const { requireAuth } = require('../middleware/auth');
+const { requireAuth, rejectDemoWrite } = require('../middleware/auth');
 const { readStore, writeStore, handleWriteError, getCollection, nextId } = require('../utils/store');
 const {
   parsePositiveInt,
@@ -168,7 +168,7 @@ router.get('/conversations/:id', (req, res) => {
 });
 
 // POST /api/messages/send - Send message as authenticated user (participants or admin only)
-router.post('/send', sendLimiter, (req, res) => {
+router.post('/send', rejectDemoWrite, sendLimiter, (req, res) => {
   try {
     const messageText = sanitizeString(req.body.message_text, 2000);
     if (!messageText) {

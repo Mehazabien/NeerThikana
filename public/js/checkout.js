@@ -30,6 +30,7 @@ document.addEventListener('DOMContentLoaded', async () => {
 
   const session = await window.NeerAuth.getSession();
   const isDemo = Boolean(session.authenticated && session.user && session.user.is_demo);
+  const isTenant = Boolean(session.authenticated && session.user && session.user.role === 'tenant' && !isDemo);
 
   if (isDemo && demoBanner) {
     demoBanner.style.display = 'flex';
@@ -58,9 +59,17 @@ document.addEventListener('DOMContentLoaded', async () => {
         payNowBtn.disabled = true;
         payNowBtn.textContent = 'Demo account — read only';
         payNowBtn.style.opacity = '0.68';
+      } else if (isTenant && selectedType === 'subscription') {
+        payNowBtn.disabled = true;
+        payNowBtn.textContent = 'Landlord account required for plans';
+        payNowBtn.style.opacity = '0.68';
+      } else if (isTenant && selectedType === 'featured') {
+        payNowBtn.disabled = true;
+        payNowBtn.textContent = 'Landlord account required for promotions';
+        payNowBtn.style.opacity = '0.68';
       } else {
         payNowBtn.disabled = false;
-        payNowBtn.textContent = `Complete Demo Checkout (৳${selectedAmount.toLocaleString('en-IN')})`;
+        payNowBtn.textContent = `Complete Demo Payment (৳${selectedAmount.toLocaleString('en-IN')})`;
         payNowBtn.style.opacity = '1';
       }
     }
@@ -119,7 +128,7 @@ document.addEventListener('DOMContentLoaded', async () => {
   } catch {}
 
   payNowBtn.addEventListener('click', async () => {
-    if (isDemo) return;
+    if (isDemo || isTenant) return;
 
     const propId = selectedType === 'featured' && propertySelect ? propertySelect.value : null;
     if (selectedType === 'featured' && !propId) {

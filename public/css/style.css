@@ -1889,8 +1889,21 @@ select.form-control {
    Trust, Reality Score, Sample-Data Disclosure & Auth Loading Consistency
    ========================================================================== */
 html.auth-loading #nav-login-btn,
-html.auth-loading .cta-explore-auth {
+html.auth-loading .cta-explore-auth,
+html.auth-loading .select-plan-btn,
+html.auth-loading #active-plan-banner,
+html.auth-loading #submit-btn,
+html.auth-loading #pay-now-btn,
+html.auth-loading #btn-submit-review {
   visibility: hidden;
+}
+
+#hero-stat-homes,
+#hero-stat-districts,
+#hero-stat-reality {
+  display: inline-block;
+  min-width: 2.8ch;
+  text-align: center;
 }
 
 .reality-badge-none {

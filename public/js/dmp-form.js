@@ -13,8 +13,9 @@ document.addEventListener('DOMContentLoaded', async () => {
   const isDemo = Boolean(session.authenticated && session.user && session.user.is_demo);
   if (isDemo && submitBtn) {
     submitBtn.disabled = true;
-    submitBtn.textContent = 'Demo account — read only';
+    submitBtn.textContent = 'Save Form — Demo Read-Only';
     submitBtn.style.opacity = '0.68';
+    submitBtn.style.cursor = 'not-allowed';
     if (feedback) {
       feedback.style.display = 'block';
       feedback.style.background = '#fefce8';

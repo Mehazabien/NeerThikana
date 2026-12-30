@@ -440,6 +440,7 @@ function whitelistPropertyPublic(p, options = {}) {
     status: p.status || 'available',
     available_from: p.available_from || null,
     is_featured: Number(p.is_featured ? 1 : 0),
+    featured_until: Number(p.is_featured) ? (p.featured_until || null) : null,
     latitude: lat,
     longitude: lng,
     exact_location_hidden: !includeExactLocation,

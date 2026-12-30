@@ -6,7 +6,7 @@
  */
 const express = require('express');
 const router = express.Router();
-const { requireAuth } = require('../middleware/auth');
+const { requireAuth, rejectDemoWrite } = require('../middleware/auth');
 const { readStore, writeStore, handleWriteError, getCollection, nextId } = require('../utils/store');
 const {
   parsePositiveInt,
@@ -159,7 +159,7 @@ router.get('/:id', (req, res) => {
 });
 
 // POST /api/leases - Draft a new agreement (owning landlord or admin; NO client-supplied tenant_id grant)
-router.post('/', writeLimiter, (req, res) => {
+router.post('/', rejectDemoWrite, writeLimiter, (req, res) => {
   try {
     const admin = isAdminUser(req.user);
     if (!admin && req.user.role !== 'landlord') {
@@ -253,7 +253,7 @@ router.post('/', writeLimiter, (req, res) => {
 });
 
 // POST /api/leases/:id/accept - Tenant consent to bind their own account & activate lease
-router.post('/:id/accept', writeLimiter, (req, res) => {
+router.post('/:id/accept', rejectDemoWrite, writeLimiter, (req, res) => {
   try {
     const id = parsePositiveInt(req.params.id);
     if (!id) return res.status(400).json({ success: false, message: 'Invalid lease ID.' });
@@ -287,7 +287,7 @@ router.post('/:id/accept', writeLimiter, (req, res) => {
 });
 
 // PATCH /api/leases/:id/status
-router.patch('/:id/status', writeLimiter, (req, res) => {
+router.patch('/:id/status', rejectDemoWrite, writeLimiter, (req, res) => {
   try {
     const id = parsePositiveInt(req.params.id);
     const status = sanitizeString(req.body.status, 20).toLowerCase();

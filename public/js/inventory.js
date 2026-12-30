@@ -79,7 +79,11 @@ document.addEventListener('DOMContentLoaded', async () => {
     tbody.textContent = '';
 
     if (items.length === 0) {
-      tbody.innerHTML = '<tr><td colspan="7" style="text-align: center; padding: 40px; color: var(--color-text-muted);">No properties found in your inventory. <a href="/post-property" style="color: var(--color-primary); font-weight: 700; margin-left: 6px;">Add your first property now &rarr;</a></td></tr>';
+      if (isDemo) {
+        tbody.innerHTML = '<tr><td colspan="7" style="text-align: center; padding: 40px; color: var(--color-text-muted);">No sample properties in this demo inventory. Adding listings is disabled in read-only demo mode.</td></tr>';
+      } else {
+        tbody.innerHTML = '<tr><td colspan="7" style="text-align: center; padding: 40px; color: var(--color-text-muted);">No properties found in your inventory. <a href="/post-property" style="color: var(--color-primary); font-weight: 700; margin-left: 6px;">Add your first property now &rarr;</a></td></tr>';
+      }
       return;
     }
 

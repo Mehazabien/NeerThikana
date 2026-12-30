@@ -13,6 +13,7 @@ const {
   getPropertyRealityStats,
   getPlatformReviewSummary
 } = require('../utils/realityScore');
+const { isPromotionActive } = require('../utils/planLimits');
 const {
   sanitizeString,
   parsePositiveInt,
@@ -160,6 +161,7 @@ router.get('/', requireAuth, async (req, res) => {
       };
       return {
         ...item,
+        is_featured: isPromotionActive(item) ? 1 : 0,
         reality_score: rStats.reality_score,
         reality_breakdown: rStats.reality_breakdown,
         overall_rating: rStats.average_rating,
@@ -362,6 +364,7 @@ router.get('/:id', requireAuth, async (req, res) => {
     const safeProperty = whitelistPropertyPublic(
       {
         ...property,
+        is_featured: isPromotionActive(property) ? 1 : 0,
         reality_score: realityStats.reality_score,
         reality_breakdown: realityStats.reality_breakdown,
         overall_rating: realityStats.average_rating,

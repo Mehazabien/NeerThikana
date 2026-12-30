@@ -7,7 +7,7 @@
  */
 const express = require('express');
 const router = express.Router();
-const { requireAuth } = require('../middleware/auth');
+const { requireAuth, rejectDemoWrite } = require('../middleware/auth');
 const { readStore, writeStore, handleWriteError, getCollection, nextId } = require('../utils/store');
 const {
   parsePositiveInt,
@@ -74,7 +74,7 @@ function serializeDmpSummary(f) {
 }
 
 // POST /api/dmp/submit
-router.post('/submit', writeLimiter, (req, res) => {
+router.post('/submit', rejectDemoWrite, writeLimiter, (req, res) => {
   try {
     const formData = req.body || {};
     const store = readStore();

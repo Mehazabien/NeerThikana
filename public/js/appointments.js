@@ -100,7 +100,10 @@ document.addEventListener('DOMContentLoaded', async () => {
     countMeta.textContent = `${items.length} ${items.length === 1 ? 'Visit' : 'Visits'} Scheduled`;
 
     if (items.length === 0) {
-      grid.innerHTML = '<div class="no-results"><div class="no-results-icon">📅</div><h3>No visit appointments found</h3><p>Schedule your first physical apartment visit using the button above.</p></div>';
+      const hint = isDemo
+        ? 'Demo account is read-only — scheduling new visits is disabled in demo mode.'
+        : 'Schedule your first physical apartment visit using the button above.';
+      grid.innerHTML = `<div class="no-results"><div class="no-results-icon">📅</div><h3>No visit appointments found</h3><p>${hint}</p></div>`;
       return;
     }
 

@@ -149,10 +149,23 @@ document.addEventListener('DOMContentLoaded', async () => {
       }
     }
 
+    const isDemoViewer = p.contact_access_reason === 'demo_masked';
     const msgBtn = document.getElementById('message-landlord-btn');
-    if (msgBtn) msgBtn.href = `/messages?property_id=${encodeURIComponent(p.id)}`;
+    if (msgBtn) {
+      msgBtn.href = `/messages?property_id=${encodeURIComponent(p.id)}`;
+      if (isDemoViewer) {
+        msgBtn.textContent = '💬 Message Landlord (Read-Only Demo)';
+        msgBtn.title = 'Demo accounts can preview messaging in read-only mode';
+      }
+    }
     const visitBtn = document.getElementById('book-visit-btn');
-    if (visitBtn) visitBtn.href = `/appointments?book_property_id=${encodeURIComponent(p.id)}`;
+    if (visitBtn) {
+      visitBtn.href = `/appointments?book_property_id=${encodeURIComponent(p.id)}`;
+      if (isDemoViewer) {
+        visitBtn.textContent = '📅 Book Physical Visit (Read-Only Demo)';
+        visitBtn.title = 'Demo accounts can preview visits in read-only mode';
+      }
+    }
 
     // Mini Map (escaped popup content)
     if (p.latitude && p.longitude && typeof L !== 'undefined') {
